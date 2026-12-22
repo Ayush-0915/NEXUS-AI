@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>NexusAICore</AssemblyName>
+    <ApplicationIcon>..\..\assets\nexus.ico</ApplicationIcon>
+    <RootNamespace>NexusAI.Service</RootNamespace>
+    <ApplicationManifest>..\NexusAI.Shell\app.manifest</ApplicationManifest>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.4" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.*" />
+    <ProjectReference Include="..\NexusAI.Core\NexusAI.Core.csproj" />
+    <ProjectReference Include="..\NexusAI.Hands\NexusAI.Hands.csproj" />
+    <InternalsVisibleTo Include="NexusAI.Tests" />
+  </ItemGroup>
+</Project>

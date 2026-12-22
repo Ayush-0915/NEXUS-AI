@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>nexus-cli</AssemblyName><RootNamespace>NexusAI.Cli</RootNamespace></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\NexusAI.Core\NexusAI.Core.csproj" /></ItemGroup>
+</Project>

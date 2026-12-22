@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>NexusAI.Live</RootNamespace>
+    <ApplicationManifest>..\..\src\NexusAI.Shell\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NexusAI.Hands\NexusAI.Hands.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>NexusAISettings</AssemblyName>
+    <ApplicationIcon>..\..\assets\nexus.ico</ApplicationIcon>
+    <RootNamespace>NexusAI.Control</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>..\NexusAI.Shell\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\fonts\Anek.ttf" Link="Anek.ttf" />
+    <PackageReference Include="QRCoder" Version="1.*" />
+    <ProjectReference Include="..\NexusAI.Core\NexusAI.Core.csproj" />
+  </ItemGroup>
+</Project>
