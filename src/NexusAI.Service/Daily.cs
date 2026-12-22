@@ -18,13 +18,32 @@ public sealed partial class Assistant
     void Offer(IEnumerable<Choice> c, int at = 0) { _choices = [.. c]; _at = at; _offered = k.Clock.Now; }
     void Did(string what) { lock (_did) { _did.Enqueue((k.Clock.Now, what)); while (_did.Count > 8) _did.Dequeue(); } }
 
-    static readonly Dictionary<string, string> Sites = new(StringComparer.OrdinalIgnoreCase)
+    internal static readonly Dictionary<string, string> Sites = new(StringComparer.OrdinalIgnoreCase)
     {
         ["youtube"] = "https://www.youtube.com", ["youtube studio"] = "https://studio.youtube.com", ["yt studio"] = "https://studio.youtube.com", ["gmail"] = "https://mail.google.com", ["mail"] = "https://mail.google.com", ["google"] = "https://www.google.com", ["google drive"] = "https://drive.google.com", ["drive"] = "https://drive.google.com",
         ["google calendar"] = "https://calendar.google.com", ["google docs"] = "https://docs.google.com", ["google sheets"] = "https://sheets.google.com", ["google maps"] = "https://maps.google.com", ["maps"] = "https://maps.google.com", ["github"] = "https://github.com", ["chatgpt"] = "https://chatgpt.com", ["claude"] = "https://claude.ai", ["gemini"] = "https://gemini.google.com",
         ["whatsapp"] = "https://web.whatsapp.com", ["whatsapp web"] = "https://web.whatsapp.com", ["instagram"] = "https://www.instagram.com", ["twitter"] = "https://x.com", ["x"] = "https://x.com", ["facebook"] = "https://www.facebook.com", ["linkedin"] = "https://www.linkedin.com", ["reddit"] = "https://www.reddit.com", ["netflix"] = "https://www.netflix.com", ["spotify"] = "https://open.spotify.com",
-        ["amazon"] = "https://www.amazon.in", ["flipkart"] = "https://www.flipkart.com", ["यूट्यूब"] = "https://www.youtube.com", ["जीमेल"] = "https://mail.google.com",
+        ["amazon"] = "https://www.amazon.in", ["flipkart"] = "https://www.flipkart.com", ["hotstar"] = "https://www.hotstar.com", ["jiohotstar"] = "https://www.hotstar.com", ["jio hotstar"] = "https://www.hotstar.com", ["wikipedia"] = "https://www.wikipedia.org", ["twitch"] = "https://www.twitch.tv", ["discord"] = "https://discord.com/app", ["telegram"] = "https://web.telegram.org", ["notion"] = "https://www.notion.so", ["यूट्यूब"] = "https://www.youtube.com", ["जीमेल"] = "https://mail.google.com",
     };
+
+    static string BareHost(string host) => host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host[4..].ToLowerInvariant() : host.ToLowerInvariant();
+    static readonly HashSet<string> SiteHosts = [.. Sites.Values.Select(v => BareHost(new Uri(v).Host))];
+    internal static string? FindSite(string name)
+    {
+        var s = name.Trim().TrimEnd('.', '!', '?');
+        if (Sites.TryGetValue(s, out var url)) return url;
+        if (Regex.IsMatch(s, @"^(https?://)?[\w-]+(\.[\w-]+)+(/\S*)?$", RegexOptions.IgnoreCase))
+            return s.Contains("://") ? s : "https://" + s;
+        return null;
+    }
+    /// <summary>A known site's bare homepage has no path or query, so opening it cannot carry private information out.</summary>
+    internal static bool IsKnownBareSite(string url) =>
+        Uri.TryCreate(url.Contains("://") ? url : "https://" + url, UriKind.Absolute, out var u)
+        && u.Scheme is "http" or "https"
+        && u.AbsolutePath is "" or "/"
+        && string.IsNullOrEmpty(u.Query)
+        && string.IsNullOrEmpty(u.Fragment)
+        && SiteHosts.Contains(BareHost(u.Host));
 
     /// <summary>Handles an everyday command, or returns null when it isn't one.</summary>
     async Task<Reply?> Everyday(Intent i, string text, CancellationToken c)

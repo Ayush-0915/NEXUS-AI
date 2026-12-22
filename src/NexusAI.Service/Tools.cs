@@ -89,7 +89,7 @@ public static class Tools
     public static string Doing(string tool) => tool switch
     {
         "web_read" => "Reading a page", "news_search" => "Checking the news", "look_up" => "Looking it up", "github_search" => "Searching GitHub", "app_open" => "Opening an app", "page_open" => "Opening a page", "press" => "Pressing it", "type_text" => "Typing", "screen_look" => "Looking at the screen", "scroll" => "Scrolling", "plan_read" => "Checking your plan", "task_add" or "task_set" => "Updating your tasks",
-        "memory_search" => "Remembering", "memory_save" => "Saving that", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "window" => "Arranging windows", "file_find" => "Looking for the file", "file_open" => "Opening a file", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "video_plan" => "Planning the video", _ => "Working on it",
+        "memory_search" => "Remembering", "memory_save" => "Saving that", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "window" => "Arranging windows", "file_find" => "Looking for the file", "file_open" => "Opening a file", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "current_time" => "Checking the time", "video_plan" => "Planning the video", _ => "Working on it",
     };
 
     /// <summary>Tools that do something to a window, so they are judged by what the owner said.</summary>
@@ -169,8 +169,18 @@ public static class Tools
             new("news_search", "Recent news headlines with dates and links.", Obj(new { query = S("topic") }, "query"), async (e, c) => Wrap("news feeds", string.Join("\n", (await Feeds.News(Need(e, "query"), c)).Take(10).Select(n => $"{n.At:d MMM yyyy} | {n.Title} | {n.Source} | {n.Url}")))),
             new("github_search", "Public GitHub repositories by popularity.", Obj(new { query = S("topic") }, "query"), async (e, c) => Wrap("GitHub", string.Join("\n", (await Feeds.Repos(Need(e, "query"), c)).Take(8).Select(r => $"{r.Name} | {r.Stars} stars | updated {r.Updated:d MMM yyyy} | {r.About} | {r.Url}")))),
             new("web_read", "Read the text of one public web page.", Obj(new { url = S("full address") }, "url"), async (e, c) => run.MayVisit(Need(e, "url")) ? Wrap(Need(e, "url"), Web.Plain(await Web.Text(Need(e, "url"), c: c))) : "I only read addresses that you or a source gave exactly, because a composed one could carry private information out."),
-            new("app_open", "Open a program on this PC, or bring it to the front.", Obj(new { app = S("its name") }, "app"), async (e, c) => { var x = Need(e, "app"); var r = await Act("app.launch", new { app = x }, $"Open {x}", t => k.Hands.Open(x, t), c); if (Desk.Find(x) is { } w) run.On(w.Handle); return r; }),
-            new("page_open", "Open a web page in the owner's browser.", Obj(new { url = S("full address") }, "url"), (e, c) => { var u = Need(e, "url"); return Act(run.MayVisit(u) ? "url.open" : "data.share", new { host = u }, $"Open {u}", t => k.Hands.Browse(u, t), c); }),
+            new("app_open", "Open a program or well-known website (like YouTube, Instagram, Gmail) on this PC, or bring it to the front.", Obj(new { app = S("its name") }, "app"), async (e, c) =>
+            {
+                var x = Need(e, "app");
+                if (Assistant.FindSite(x) is { } siteUrl && Desk.Find(x) == null && !(await Task.Run(HandsService.Apps, c)).Any(a => NexusAI.Hands.Match.Score(x, a.Name) >= .9))
+                    return await Act("url.open", new { host = new Uri(siteUrl).Host }, $"Open {x}", t => k.Hands.Browse(siteUrl, t), c);
+                var r = await Act("app.launch", new { app = x }, $"Open {x}", t => k.Hands.Open(x, t), c); if (Desk.Find(x) is { } w) run.On(w.Handle); return r;
+            }),
+            new("page_open", "Open any web page or search URL in the owner's browser (for example https://www.youtube.com/results?search_query=...).", Obj(new { url = S("full address") }, "url"), (e, c) =>
+            {
+                var u = Need(e, "url"); var full = u.Contains("://") ? u : "https://" + u;
+                return Act(run.MayVisit(u) || run.MayVisit(full) || Assistant.IsKnownBareSite(full) ? "url.open" : "data.share", new { host = full }, $"Open {full}", t => k.Hands.Browse(full, t), c);
+            }),
             new("screen_look", "See inside any open app: its title and a numbered list of every button, link, chat, message, file name, text and field visible now. Use it before pressing, and whenever they ask what is on screen. Name the app whenever they mention one, such as WhatsApp. Look again after scrolling or pressing.", Obj(new { app = S("only if they named another open window") }), async (e, c) =>
             {
                 var f = Where(e); return f == null ? Absent(e) : Down(f) ?? Seen(await k.Hands.Look(f.Handle, c, true, true));
@@ -226,6 +236,7 @@ public static class Tools
             new("battery", "The laptop's current battery percentage, charging state, battery saver state, and estimated time remaining.", Obj(new { }), (_, _) => Task.FromResult(ReadBattery())),
             new("storage", "How much disk storage space is free, used, and total on each drive of this PC.", Obj(new { }), (_, _) => Task.FromResult(ReadStorage())),
             new("system_info", "Live PC/laptop stats: RAM/memory usage, CPU usage, GPU usage/temperature/VRAM, battery, storage, uptime, and hardware specs.", Obj(new { part = new { type = "string", description = "all, ram, cpu, gpu, battery, storage, or specs" } }), (e, _) => Task.FromResult(ReadSystem(e.Str("part")))),
+            new("current_time", "The exact current local time, date, day of week, and timezone on this PC right now. Always call this before answering any time, date, or countdown question.", Obj(new { }), (_, _) => { var n = k.Clock.Now; return Task.FromResult($"{n.LocalDateTime:dddd, d MMMM yyyy, h:mm:ss tt} ({n:zzz}, {TimeZoneInfo.Local.StandardName})."); }),
             new("show", "Put a comparison or a list of facts on screen while you speak. Only values you got from tools or the owner.", Obj(new { title = S("heading"), columns = new { type = "array", items = new { type = "string" } }, rows = new { type = "array", items = new { type = "array", items = new { type = "string" } } }, source = S("where the values come from") }, "title", "columns", "rows"), (e, _) =>
             {
                 var cols = e.GetProperty("columns").EnumerateArray().Select(x => x.ToString()).ToArray(); var rows = e.GetProperty("rows").EnumerateArray().Select(r => r.EnumerateArray().Select(x => x.ToString()).ToArray()).ToArray(); Part body = cols.Length == 2 ? new Facts([.. rows.Select(r => new FactItem(r[0], r[1]))]) : new Comparison(cols, rows);

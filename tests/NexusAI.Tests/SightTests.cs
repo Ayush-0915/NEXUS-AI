@@ -21,7 +21,7 @@ public class SightTests : IDisposable
     [InlineData("NexusAI, turn on your Mangekyou Sharingan", true)]
     [InlineData("Mangekyou Sharingan mode on", true)]
     [InlineData("mangekyo sharingan", true)]
-    [InlineData("Sharingan", true)] [InlineData("deep focus on", true)] [InlineData("turn off deep focus", false)] [InlineData("deep focus mode off", false)] [InlineData("I need deep focus music", null)]
+    [InlineData("Sharingan", true)] [InlineData("Switch back to sarangan mode.", true)] [InlineData("Turn back to the sarangan mode.", true)] [InlineData("sarangan mode off", false)] [InlineData("deep focus on", true)] [InlineData("turn off deep focus", false)] [InlineData("deep focus mode off", false)] [InlineData("I need deep focus music", null)]
     [InlineData("activate sharingan", true)]
     [InlineData("sharingan mode on karo", true)]
     [InlineData("apna mangekyu sharingan chalu kar", true)]

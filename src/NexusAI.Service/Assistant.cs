@@ -451,6 +451,8 @@ public sealed class Run
     /// <summary>Something other than the window in front was read, such as a page or a mail, so nothing may be pressed on the strength of it.</summary>
     public bool Foreign; public int Presses;
     public bool Tainted, Private; public int Verified, Failed; public string? Why; readonly HashSet<string> _given = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Resets per-turn taint and seen-URL tracking when the owner starts a new spoken turn.</summary>
+    public void ResetTurn() { Foreign = false; Tainted = false; Private = false; Presses = 0; _given.Clear(); }
     /// <summary>Remembers addresses that appeared word for word in the request or in a source.</summary>
     public void Seen(string text) { foreach (System.Text.RegularExpressions.Match m in Regex.Matches(text, @"https?://[^\s""'<>|\])]+")) _given.Add(m.Value.TrimEnd('.', ',', ';')); }
     /// <summary>

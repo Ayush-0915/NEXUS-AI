@@ -35,7 +35,7 @@ sealed partial class Window_
         if (ready && !voice) Put(Row("Natural voice", "Without a Gemini key I speak and listen with what is on this PC.", Do("Set up the voice", () => Go("Voice"))));
         Put(Head("2.  About you")); You_(true);
         Put(Head("3.  How to call me"), Keys("Ctrl+Alt+V", "Talk to me. Press it again to stop."), Keys("Ctrl+Alt+Space", "Type to me. If another program uses that key, it is Ctrl+Alt+I."), Keys("Ctrl+Alt+H", "Open or close the cockpit."), Keys("Ctrl+Alt+X", "Close everything and stop speaking."), Keys("Ctrl+Alt+Y  or  N", "Say yes or no when I ask for permission."), Keys("Ctrl+Alt+End", "Emergency stop, until you type “resume”."));
-        Put(Row("Call me by name", "The microphone then stays open on this PC, waiting for “NexusAI” or “Jarvis”.", Switch("Call me by name", On("voice.wake"), Keep("voice.wake"))), Row("Start with Windows", null, Switch("Start with Windows", Startup.On, v => { Startup.Set(v == "true"); Say?.Invoke("Saved."); return Task.CompletedTask; })));
+        Put(Row("Call me by name", "The microphone then stays open on this PC, waiting for “Nexus” or “Nexus AI”.", Switch("Call me by name", On("voice.wake"), Keep("voice.wake"))), Row("Start with Windows", null, Switch("Start with Windows", Startup.On, v => { Startup.Set(v == "true"); Say?.Invoke("Saved."); return Task.CompletedTask; })));
         Put(Text("Everything here can be changed later. Type “settings” to me to come back.", 15, Mist).Gap(t: 24), Do("Done", () => { Close(); return Task.CompletedTask; }, size: 19).Gap(t: 10, b: 30));
     }
     static FrameworkElement Keys(string key, string what) => Row(key, null, Text(what, 15, Mist));

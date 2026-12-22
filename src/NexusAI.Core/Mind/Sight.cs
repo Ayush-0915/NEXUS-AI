@@ -6,8 +6,8 @@ namespace NexusAI.Core.Mind;
 /// <summary>The owner's own switch for the Mangekyo state. Speech recognition rarely spells it right, so near misses count.</summary>
 public static partial class Sharingan
 {
-    // Heard from the owner on 18 December 2026: "Shining on mode on.", "नेक्सस का शारिंगन, मांगेक्यो शारिंगन मोड ऑन।"
-    [GeneratedRegex(@"(?<!\w)sh?[aeh]+r+[iey]+n+ ?g+[aeou]+n+\w*|(?<!\w)sharing(?: ?gun| ?gan| on)(?= mode)|(?<!\w)sh[ai]+ning? on(?= mode)|(?<!\w)(?:शा?|श्या|सा)रि?ी?[ंनँ]+्?ग[ाे]?न?\w*|(?<!\w)शे?यरिंग ?ग[नण]|(?<!\w)deep focus(?= (?:mode|on|off))|(?<=(?:turn|switch) o(?:n|ff) (?:your |the )?)deep focus", RegexOptions.IgnoreCase)] private static partial Regex Eye();
+    // Heard from the owner on 18 December 2026: "Shining on mode on.", "नेक्सस का शारिंगन, मांगेक्यो शारिंगन मोड ऑन।", and on 22 December 2026: "sarangan mode".
+    [GeneratedRegex(@"(?<!\w)sh?[aeh]+r+[aeiuy]+n+ ?g+[aeiou]+n+\w*|(?<!\w)sharing(?: ?gun| ?gan| on)(?= mode)|(?<!\w)sh[ai]+ning? on(?= mode)|(?<!\w)(?:शा?|श्या|सा|स)रि?ी?[ंनँ]?्?ग[ाे]?न?\w*|(?<!\w)शे?यरिंग ?ग[नण]|(?<!\w)deep focus(?= (?:mode|on|off))|(?<=(?:turn|switch) o(?:n|ff) (?:your |the )?)deep focus", RegexOptions.IgnoreCase)] private static partial Regex Eye();
     [GeneratedRegex(@"(?<!\w)m[aeu]+n+g[aeiy]* ?k+[yeio]+[aou]*\w*|(?<!\w)magic ?(?:q|cue|kyo)\w*|(?<!\w)म[ाैे]?[ंँन]?्?ग[ेीि]?ं? ?(?:क्?यू?ो?ों?|क्यु|की|को)(?!\w)", RegexOptions.IgnoreCase)] private static partial Regex Wheel();
     [GeneratedRegex(@"(?<!\w)(?:off|deactivate|disable|stop|close|end|band|bandh|hata\w*|normal|बंद|बन्द|ऑफ|ऑफ़|हटा\w*|नॉर्मल|रोक\w*)(?!\w)", RegexOptions.IgnoreCase)] private static partial Regex Off();
     [GeneratedRegex(@"(?<!\w)(?:on|activate\w*|enable|start|turn|switch|use|show|mode|chalu|chaalu|dikha\w*|khol\w*|laga\w*|ऑन|ओन|आन|चालू|एक्टिवेट|मोड|शुरू|दिखा\w*|लगा\w*|खोल\w*|जगा\w*)(?!\w)", RegexOptions.IgnoreCase)] private static partial Regex On();

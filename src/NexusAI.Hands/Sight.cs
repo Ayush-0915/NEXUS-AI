@@ -169,7 +169,7 @@ public sealed partial class HandsService
         _overlap = exact || moved <= 2;
         if (exact && pages <= 1) { var one = Math.Clamp(moved / notches, 20, 400); if (one > _step * .95 || Math.Abs(one - _less) < one * .1) (_step, _less) = (one, 0); else _less = one; } // the end of a page cuts a scroll short, so a smaller figure must be seen twice
         else if (!_overlap && pages <= 1) _step = Math.Min(_step * 1.6, 400);
-        pointer?.Clear(); _sight = null; return marks.Count == 0 ? new(true, "Scrolled.", false) : moved > 2 ? new(true, $"Scrolled {(down ? "down" : "up")}.", true, new { pixels = Math.Round(moved), exact, notches, step = Math.Round(_step) }) : new(false, down ? "It won't go any further down." : "It won't go any further up.", Evidence: new { notches, marks = marks.Count, moved, step = _step, at, window, top = Desk.Name(Desk.Of(Win.GetAncestor(Win.WindowFromPoint(new Point { X = x, Y = y }), 2))) });
+        pointer?.Clear(); _sight = null; return marks.Count == 0 ? new(true, "Scrolled.", false) : moved > 2 ? new(true, $"Scrolled {(down ? "down" : "up")}.", true, new { pixels = Math.Round(moved), exact, notches, step = Math.Round(_step) }) : new(false, down ? "It won't go any further down." : "It won't go any further up.", Evidence: new { notches, marks = marks.Count, moved, step = _step, at = (long)at, window = (long)window, top = Desk.Name(Desk.Of(Win.GetAncestor(Win.WindowFromPoint(new Point { X = x, Y = y }), 2))) });
     }
     /// <summary>
     /// How far the page travelled. Things that stay put, such as a fixed header, must not outvote a page that moved away

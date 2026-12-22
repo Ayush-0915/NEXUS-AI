@@ -45,8 +45,8 @@ public sealed partial class App
             case "talk": if (_online) _ = Send("listen"); else return "the core isn't connected"; break;
             case "type": TypeLine(); break;
             case "stop": CloseAll(false); if (_online) _ = Send("stop"); else _s.Play("warning"); break;
-            case "listen": Demonstrated(State.Listening, "Jarvis, what's left to do today?", ""); if (_eye.State == State.Listening) _s.Play("listen"); break;
-            case "speak": Demonstrated(State.Speaking, "Jarvis, what's left to do today?", "Two things. Finish the script first, then film it before the light goes."); break;
+            case "listen": Demonstrated(State.Listening, "Nexus, what's left to do today?", ""); if (_eye.State == State.Listening) _s.Play("listen"); break;
+            case "speak": Demonstrated(State.Speaking, "Nexus, what's left to do today?", "Two things. Finish the script first, then film it before the light goes."); break;
             case "work":
                 _preview = true; _levelDemo = false; _speakTill = 0; _cap.To = 0; if (_eye.Deep) { _eye.Relax(); _s.Play("relax"); _eye.Set(State.Thinking); } else if (_eye.State == State.Thinking) _eye.Set(State.Ambient); else { _eye.Set(State.Thinking); _s.Play("activate"); } Home(); break;
             case "eye.original": case "eye.sharingan": _e.Original = id == "eye.original"; break;
