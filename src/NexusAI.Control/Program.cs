@@ -99,7 +99,7 @@ sealed partial class Window_ : Window
                 found.Children.Add(Row(f.Str("key")!, $"{char.ToUpper(f.Str("certainty")![0])}{f.Str("certainty")![1..]}. {(f.Str("source") is "you told me" or "owner" ? "You told me" : "From " + f.Str("source"))}, {When(f, "updated")}", row));
             }
         }
-        var box = (TextBox)Field("Search memory", "", Find, 420); box.TextAlignment = TextAlignment.Left; box.HorizontalAlignment = HorizontalAlignment.Left; Put(Text("Search what I remember, change it, or make me forget it. Press Enter.", 15, Mist), box, found); await Find("");
+        var box = Field("Search memory", "", Find, 420); box.HorizontalAlignment = HorizontalAlignment.Left; if (box is Grid g) { if (g.Children.OfType<TextBox>().FirstOrDefault() is { } tb) tb.TextAlignment = TextAlignment.Left; if (g.Children.OfType<TextBlock>().FirstOrDefault() is { } hint) hint.HorizontalAlignment = HorizontalAlignment.Left; } Put(Text("Search what I remember, change it, or make me forget it. Press Enter.", 15, Mist), box, found); await Find("");
     }
 
     async Task Voice()

@@ -118,8 +118,9 @@ public static class Desk
 
     public static Win32Window? Find(string app)
     {
-        var q = Match.Norm(app);
-        return All().Where(w => !Own.Contains(w.Pid)).Select(w => (w, s: Math.Max(Match.Score(q, Name(w)), Math.Max(Match.Score(q, w.App), Match.Score(q, w.Title) * .8)))).Where(x => x.s >= .72).OrderByDescending(x => x.s).Select(x => x.w).FirstOrDefault();
+        var q = Match.Norm(app); var qc = q.Replace(" ", "").Replace("-", "");
+        double Best(string target) { var t = Match.Norm(target); return Math.Max(Match.Score(q, t), Match.Score(qc, t.Replace(" ", "").Replace("-", ""))); }
+        return All().Where(w => !Own.Contains(w.Pid)).Select(w => (w, s: Math.Max(Best(Name(w)), Math.Max(Best(w.App), Best(w.Title) * .8)))).Where(x => x.s >= .72).OrderByDescending(x => x.s).Select(x => x.w).FirstOrDefault();
     }
 
     /// <returns>True only when the window is really in front afterwards.</returns>

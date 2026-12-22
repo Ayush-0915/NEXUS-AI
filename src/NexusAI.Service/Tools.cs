@@ -26,10 +26,70 @@ public static class Tools
         return $"Battery is at {p.Percent}%, {state}{left}{saver}.";
     }
 
+    [StructLayout(LayoutKind.Sequential)] struct MemStatus { public uint Length, Load; public ulong TotalPhys, AvailPhys, TotalPage, AvailPage, TotalVirt, AvailVirt, AvailExt; }
+    [DllImport("kernel32")] static extern bool GlobalMemoryStatusEx(ref MemStatus m);
+    [DllImport("kernel32")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+
+    public static string ReadMemory()
+    {
+        var m = new MemStatus { Length = (uint)Marshal.SizeOf<MemStatus>() };
+        if (!GlobalMemoryStatusEx(ref m)) return "Unable to read memory usage.";
+        static string Gb(ulong b) => $"{b / 1073741824.0:0.0} GB";
+        var used = m.TotalPhys - m.AvailPhys;
+        return $"RAM usage is {m.Load}%: {Gb(used)} used of {Gb(m.TotalPhys)} ({Gb(m.AvailPhys)} free).";
+    }
+
+    public static string ReadCpu()
+    {
+        if (!GetSystemTimes(out var i1, out var k1, out var u1)) return "Unable to read CPU usage.";
+        Thread.Sleep(150);
+        if (!GetSystemTimes(out var i2, out var k2, out var u2)) return "Unable to read CPU usage.";
+        double all = (k2 - k1) + (u2 - u1), idle = i2 - i1;
+        var pct = all > 0 ? Math.Clamp((1 - idle / all) * 100, 0, 100) : 0;
+        return $"CPU usage is {pct:0}% across {Environment.ProcessorCount} logical cores.";
+    }
+
+    public static string ReadGpu()
+    {
+        try
+        {
+            var exe = Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe");
+            if (!File.Exists(exe)) return "No NVIDIA GPU tool detected.";
+            using var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+            var line = p.StandardOutput.ReadLine(); p.WaitForExit(3000);
+            if (line?.Split(',').Select(x => x.Trim()).ToArray() is [var name, var util, var temp, var used, var total])
+                return $"GPU {name}: {util}% load, {temp}°C, VRAM {used} MB used of {total} MB.";
+            return "Unable to read GPU stats.";
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return "Unable to read GPU stats."; }
+    }
+
+    public static string ReadSystem(string? part = null)
+    {
+        var p = (part ?? "all").Trim().ToLowerInvariant();
+        if (p is "ram" or "memory") return ReadMemory();
+        if (p is "cpu" or "processor") return ReadCpu();
+        if (p is "gpu" or "graphics" or "vram" or "temp" or "temperature") return ReadGpu();
+        if (p is "battery" or "charge") return ReadBattery();
+        if (p is "storage" or "disk" or "drive") return ReadStorage();
+        var up = TimeSpan.FromMilliseconds(Environment.TickCount64);
+        var uptime = $"Uptime: {(int)up.TotalHours}h {up.Minutes}m.";
+        if (p is "specs" or "hardware" or "info") return $"{Environment.MachineName}, Windows {Environment.OSVersion.Version}, {Environment.ProcessorCount} logical cores. {ReadMemory()} {ReadGpu()} {ReadStorage()} {ReadBattery()} {uptime}";
+        return $"{ReadCpu()} {ReadMemory()} {ReadGpu()} {ReadStorage()} {ReadBattery()} {uptime}";
+    }
+
+    public static string ReadStorage()
+    {
+        var drives = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady && d.TotalSize > 1e9).ToList();
+        if (drives.Count == 0) return "No fixed storage drives were detected.";
+        static string Gb(long b) => $"{b / 1073741824.0:0.0} GB";
+        return string.Join(" ", drives.Select(d => $"Drive {d.Name.TrimEnd('\\')}: {Gb(d.AvailableFreeSpace)} free of {Gb(d.TotalSize)} ({Gb(d.TotalSize - d.AvailableFreeSpace)} used)."));
+    }
+
     public static string Doing(string tool) => tool switch
     {
         "web_read" => "Reading a page", "news_search" => "Checking the news", "look_up" => "Looking it up", "github_search" => "Searching GitHub", "app_open" => "Opening an app", "page_open" => "Opening a page", "press" => "Pressing it", "type_text" => "Typing", "screen_look" => "Looking at the screen", "scroll" => "Scrolling", "plan_read" => "Checking your plan", "task_add" or "task_set" => "Updating your tasks",
-        "memory_search" => "Remembering", "memory_save" => "Saving that", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "window" => "Arranging windows", "file_find" => "Looking for the file", "file_open" => "Opening a file", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "video_plan" => "Planning the video", _ => "Working on it",
+        "memory_search" => "Remembering", "memory_save" => "Saving that", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "window" => "Arranging windows", "file_find" => "Looking for the file", "file_open" => "Opening a file", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "video_plan" => "Planning the video", _ => "Working on it",
     };
 
     /// <summary>Tools that do something to a window, so they are judged by what the owner said.</summary>
@@ -164,6 +224,8 @@ public static class Tools
             }),
             new("weather", "Today's and the next two days' weather for a place.", Obj(new { place = S("city; leave out for the owner's own") }), async (e, c) => { var p = e.Str("place") ?? k.Settings.Get("city"); if (string.IsNullOrWhiteSpace(p)) return "The owner's city isn't known. Ask for it."; var w = await Sky.Look(p, c); return w == null ? "No such place found." : $"{w.Place} now {w.Temp:0}°C, {Sky.Words(w.Code)}, humidity {w.Humidity}%. " + string.Join(" ", w.Days.Select((d, i) => $"{(i == 0 ? "Today" : i == 1 ? "Tomorrow" : "The day after")}: {d.Min:0} to {d.Max:0}°C, {Sky.Words(d.Code)}, {d.Rain}% chance of rain.")); }),
             new("battery", "The laptop's current battery percentage, charging state, battery saver state, and estimated time remaining.", Obj(new { }), (_, _) => Task.FromResult(ReadBattery())),
+            new("storage", "How much disk storage space is free, used, and total on each drive of this PC.", Obj(new { }), (_, _) => Task.FromResult(ReadStorage())),
+            new("system_info", "Live PC/laptop stats: RAM/memory usage, CPU usage, GPU usage/temperature/VRAM, battery, storage, uptime, and hardware specs.", Obj(new { part = new { type = "string", description = "all, ram, cpu, gpu, battery, storage, or specs" } }), (e, _) => Task.FromResult(ReadSystem(e.Str("part")))),
             new("show", "Put a comparison or a list of facts on screen while you speak. Only values you got from tools or the owner.", Obj(new { title = S("heading"), columns = new { type = "array", items = new { type = "string" } }, rows = new { type = "array", items = new { type = "array", items = new { type = "string" } } }, source = S("where the values come from") }, "title", "columns", "rows"), (e, _) =>
             {
                 var cols = e.GetProperty("columns").EnumerateArray().Select(x => x.ToString()).ToArray(); var rows = e.GetProperty("rows").EnumerateArray().Select(r => r.EnumerateArray().Select(x => x.ToString()).ToArray()).ToArray(); Part body = cols.Length == 2 ? new Facts([.. rows.Select(r => new FactItem(r[0], r[1]))]) : new Comparison(cols, rows);

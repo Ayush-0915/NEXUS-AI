@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.2.0 (Nexus AI Version 0.2), December 2026
+
+This Nexus AI release is developed by Ayushh. (Based on `techgptoffical/ITACHI` 0.9.0, MIT License.)
+
+- Added unified **`system_info`** tool and fast-path intent for live **RAM/memory usage, CPU load, GPU load/temperature/VRAM, storage, battery, uptime, and PC specs** (English, Hinglish, and Hindi).
+- Added **`storage`** tool and instant fast-path intent showing free, used, and total GB per drive.
+- Added **`creator`** fast-path intent and voice persona rule (`"I was developed by Ayushh."`).
+- Fixed **Settings → Memory** tab crash (`InvalidCastException`: `Grid` → `TextBox` in `NexusAI.Control/Program.cs`).
+- Fixed space/hyphen app-window matching in `Desk.Find(...)` (so spoken `"anti-gravity"` opens **Antigravity**) and updated live voice persona to always try `app_open` / `window` instead of reading the Windows taskbar.
+
 ## 0.1.0 (Nexus AI Version 0.1), December 2026
 
 First Nexus AI release (based on `techgptoffical/ITACHI` 0.9.0, MIT License).

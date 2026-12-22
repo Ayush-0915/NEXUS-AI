@@ -153,6 +153,9 @@ public sealed partial class Assistant(Kernel k)
                 k.Settings.Set("quiet.mode", "Break", Origin.Owner); k.Settings.Set("quiet.until", (now + d).ToString("O"), Origin.Owner); return Say($"Enjoy it. I'll leave you alone until {Phrase.Clock(now + d)}.", $"Enjoy kijiye. {Phrase.Clock(now + d)} tak disturb nahi karunga.", $"आराम कीजिए। {Phrase.Clock(now + d)} तक परेशान नहीं करूँगा।");
             }
             case "time": { var d = now.LocalDateTime.ToString("dddd, d MMMM", System.Globalization.CultureInfo.InvariantCulture); return Say($"It's {Phrase.Clock(now)}, {d}.", $"{Phrase.Clock(now)} ho rahe hain, {d}.", $"{Phrase.Clock(now)} हो रहे हैं, {now.LocalDateTime.ToString("dddd, d MMMM", new System.Globalization.CultureInfo("hi-IN"))}।"); }
+            case "creator": return Say("I was developed by Ayushh.", "Mujhe Ayushh ne develop kiya hai.", "मुझे आयुष ने डेवलप किया है।");
+            case "storage": { var s = Tools.ReadStorage(); return new(s, null, g); }
+            case "system.info": { var p = i["part"]?.ToLowerInvariant(); return new(Tools.ReadSystem(p), null, g); }
             case "agenda":
             {
                 var p = k.Plan(); var s = k.Issues(p); var b = k.Briefer.Start(p, s, null, null); var first = p.On(now.LocalDateTime.Date).FirstOrDefault();

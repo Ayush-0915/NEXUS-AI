@@ -9,7 +9,7 @@
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <WarningsAsErrors>nullable</WarningsAsErrors>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Company>PROJECT NEXUS AI</Company>
     <Product>Nexus AI</Product>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
