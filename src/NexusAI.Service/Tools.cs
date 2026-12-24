@@ -83,7 +83,7 @@ public static class Tools
         var drives = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady && d.TotalSize > 1e9).ToList();
         if (drives.Count == 0) return "No fixed storage drives were detected.";
         static string Gb(long b) => $"{b / 1073741824.0:0.0} GB";
-        return string.Join(" ", drives.Select(d => $"Drive {d.Name.TrimEnd('\\')}: {Gb(d.AvailableFreeSpace)} free of {Gb(d.TotalSize)} ({Gb(d.TotalSize - d.AvailableFreeSpace)} used)."));
+        return string.Join(" ", drives.Select(d => $"Drive {d.Name.TrimEnd('\\', ':')}: {Gb(d.AvailableFreeSpace)} free of {Gb(d.TotalSize)} ({Gb(d.TotalSize - d.AvailableFreeSpace)} used)."));
     }
 
     public static string Doing(string tool) => tool switch
