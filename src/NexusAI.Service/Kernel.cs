@@ -22,6 +22,8 @@ public interface IVoice
     void Release() { }
     /// <summary>Stops talking through it; the window stays.</summary>
     void Pause() { }
+    /// <summary>Closes the microphone and keeps it muted until the owner unmutes it.</summary>
+    void MuteMic() { }
 }
 
 /// <summary>Everything that exists once. Each part can be tested alone; this only introduces them to each other.</summary>

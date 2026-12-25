@@ -139,6 +139,15 @@ public class LiveVoiceTests : IDisposable
         g.Script = async (w, _) => { await FakeGemini.Send(w, Heard("बंद हो जा")); await FakeGemini.Send(w, Over); }; await v.Listen(); await Until(() => v.State is Talk.Off or Talk.Waiting, "it rests");
     }
 
+    [Fact] public async Task Saying_wait_mutes_the_microphone_even_with_wake_word_on()
+    {
+        k.Settings.Set("voice.wake", "true", Origin.Owner); v.Arm(); await Until(() => _mic.Running && v.State == Talk.Waiting, "waiting");
+        g.Script = async (w, _) => { await FakeGemini.Send(w, Heard("wait")); await FakeGemini.Send(w, Over); };
+        await v.Listen(); await Until(() => !_mic.Running && v.State == Talk.Off, "mic muted");
+        await Task.Delay(2600); Assert.False(_mic.Running); Assert.Equal(Talk.Off, v.State);
+        await v.Listen(); await Until(() => _mic.Running && v.State == Talk.Listening, "unmuted on Listen");
+    }
+
     [Fact] public async Task A_dropped_session_resumes_with_its_handle()
     {
         g.Script = async (w, n) => { if (n > 1) return; await FakeGemini.Send(w, new { sessionResumptionUpdate = new { newHandle = "h-123", resumable = true } }); await Task.Delay(80); await w.CloseAsync(WebSocketCloseStatus.NormalClosure, "bye", default); }; await v.Listen(); await Until(() => g.Connections == 2 && v.Provider == "gemini-live", "reconnected"); Assert.True(g.Any(m => m.TryGetProperty("setup", out var s) && s.GetProperty("sessionResumption").Str("handle") == "h-123"));

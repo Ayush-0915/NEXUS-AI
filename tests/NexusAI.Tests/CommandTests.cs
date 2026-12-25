@@ -9,6 +9,7 @@ public class CommandTests
     public static TheoryData<string, string> Said => new()
     {
         { "Jarvis, stop.", "stop" }, { "Wait, stop.", "stop" }, { "Cancel everything.", "stop" },
+        { "wait", "mic.mute" }, { "wait a second", "mic.mute" }, { "wait a minute", "mic.mute" }, { "hold on", "mic.mute" }, { "mute mic", "mic.mute" }, { "mute your mic", "mic.mute" }, { "mute my microphone", "mic.mute" }, { "pause listening", "mic.mute" }, { "thoda ruko", "mic.mute" }, { "ek second", "mic.mute" }, { "माइक म्यूट करो", "mic.mute" }, { "थोड़ा रुको", "mic.mute" },
         { "Jarvis, close that window.", "panels" }, { "close chrome", "window" }, { "minimize chrome", "window" }, { "maximise this window", "window" }, { "chrome band karo", "window" }, { "put chrome on the left", "window" }, { "show the desktop", "window" },
         { "Jarvis, turn the volume down.", "volume" }, { "volume up", "volume" }, { "set the volume to 40", "volume" }, { "awaaz kam karo", "volume" }, { "आवाज़ कम करो", "volume" }, { "mute the sound", "volume" },
         { "Jarvis, continue what you were doing.", "continue" }, { "continue", "continue" }, { "carry on", "continue" },
@@ -34,6 +35,7 @@ public class CommandTests
     [InlineData("remind me to record a 10 minute video", "task.add")] [InlineData("remind me to buy milk and eggs", "task.add")] [InlineData("2026-12-18", "(model)")] [InlineData("12/25", "(model)")] [InlineData("3 + 4 * 2", "sum")] [InlineData("45,000 ka 18 percent", "sum")] [InlineData("what is a 4 x 4 engine", "knowledge")]
     [InlineData("actually, my editor's name is Meera", "correct")] [InlineData("no", "(model)")] [InlineData("no, the second one", "refer")] [InlineData("Actually, open the other video.", "refer")] [InlineData("doosra wala kholo", "refer")]
     [InlineData("sab band karo", "panels")] [InlineData("close everything", "panels")] [InlineData("close the system window", "panels")] [InlineData("close premiere pro", "window")] [InlineData("switch to eco mode", "profile")] [InlineData("switch to chrome", "window")]
+    [InlineData("wait, how tall?", "(model)")] [InlineData("wait, open chrome", "app.open")]
     [InlineData("crop the video to the first minute", "(model)")] [InlineData("stop the render when it reaches 50 percent", "(model)")] [InlineData("my video should not go up on Friday", "(model)")] [InlineData("the sound in my last video was bad", "(model)")]
     [InlineData("how do I increase the volume of my microphone in OBS", "(model)")] [InlineData("should I lock the edit today", "(model)")] [InlineData("write a script about shutting down the pc", "(model)")] [InlineData("delete my old recordings", "(model)")]
     [InlineData("volume thoda kam karo", "volume")] [InlineData("वॉल्यूम बढ़ाओ", "volume")] [InlineData("गाना चलाओ", "media.pause")] [InlineData("क्रोम बंद करो", "window")] [InlineData("तुम क्या कर सकते हो", "help")] [InlineData("unmute", "quiet.off")] [InlineData("recording mode", "quiet.on")]
