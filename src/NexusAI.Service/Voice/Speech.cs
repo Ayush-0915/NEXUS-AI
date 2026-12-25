@@ -50,7 +50,7 @@ public sealed class Ears : IDisposable
     {
         var known = File.ReadLines(Where.Kws("tokens.txt")).Select(l => l.Split(' ')[0]).ToHashSet();
         // Verified wordpiece spellings for "Nexus" / "Hey Nexus" / "Okay Nexus" against gigaspeech tokens.txt.
-        string[] say = [
+        string[] wake = [
             "▁NE X US", "▁NE X S", "▁NE X AS", "▁NE X IS", "▁NE X ES",
             "▁NE K S US", "▁NE CK S US", "▁NE C S US", "▁NE K US",
             "▁NEXT ▁US", "▁NEXT ▁IS", "▁NEXT US",
@@ -58,7 +58,15 @@ public sealed class Ears : IDisposable
             "▁HE Y ▁NEXT ▁US", "▁HE Y ▁NEXT US", "▁HE Y ▁NE K S US",
             "▁OKAY ▁NE X US", "▁OKAY ▁NEXT ▁US",
         ];
-        return string.Join('\n', say.Where(s => s.Split(' ').All(known.Contains)).Select(s => s + " @NEXUS"));
+        // Also wake on "listen" / "hey listen" after pausing with "wait".
+        string[] listen = [
+            "▁LI S T EN", "▁LI S TE N", "▁LI S T E N", "▁LE S T EN",
+            "▁HE Y ▁LI S T EN", "▁HE Y ▁LI S TE N",
+            "▁OKAY ▁LI S T EN",
+        ];
+        return string.Join('\n',
+            wake.Where(s => s.Split(' ').All(known.Contains)).Select(s => s + " @NEXUS")
+                .Concat(listen.Where(s => s.Split(' ').All(known.Contains)).Select(s => s + " @LISTEN")));
     }
 
     public void Hear(float[] frame)

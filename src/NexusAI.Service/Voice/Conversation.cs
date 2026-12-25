@@ -44,14 +44,14 @@ public sealed class Conversation : IVoice, IDisposable
     // ------------------------------------------------------------ the microphone
 
     /// <summary>Opens the microphone only for the wake word, if the owner turned that on, or for a conversation.</summary>
-    public void Arm() { _wake = k.Settings.Flag("voice.wake"); if (!_wake) _micMuted = false; try { if (_wake && !_micMuted || _open && State is not (Talk.Off or Talk.Waiting)) Mic_(true); else Mic_(false); if (State is Talk.Off or Talk.Waiting) State = _wake && !_micMuted ? Talk.Waiting : Talk.Off; } catch (Exception e) { Log.Error("wake", e); if (_wake && !_micMuted) State = Talk.Waiting; } }
+    public void Arm() { _wake = k.Settings.Flag("voice.wake"); if (!_wake) _micMuted = false; try { if (_wake || _open && State is not (Talk.Off or Talk.Waiting)) Mic_(true); else Mic_(false); if (State is Talk.Off or Talk.Waiting) State = _wake ? Talk.Waiting : Talk.Off; } catch (Exception e) { Log.Error("wake", e); if (_wake) State = Talk.Waiting; } }
 
     volatile bool _open; // the owner started a conversation. Without one, nothing Nexus AI says by itself opens the microphone, however many things it says at once
-    volatile bool _micMuted; // the owner asked to mute the mic (e.g. "wait"); stays closed until they press Ctrl+Alt+V, click Talk, or toggle wake word
+    volatile bool _micMuted; // the owner paused listening (e.g. "wait"); stays paused until they say "listen"/"Hey Nexus"/"Nexus", press Ctrl+Alt+V, or click Talk
     /// <summary>A USB or wireless microphone can drop out for a moment. If it should be open and isn't, it is opened again, at most every two seconds, so Nexus AI never goes deaf without a word.</summary>
     void Reopen()
     {
-        if (_gone || _micMuted || _mic.Running || !_wake && (!_open || State is Talk.Off or Talk.Waiting) || DateTime.UtcNow < _again) return; _again = DateTime.UtcNow.AddSeconds(Math.Min(15, 2 + 2 * _tries));
+        if (_gone || _mic.Running || !_wake && (_micMuted || !_open || State is Talk.Off or Talk.Waiting) || DateTime.UtcNow < _again) return; _again = DateTime.UtcNow.AddSeconds(Math.Min(15, 2 + 2 * _tries));
         try { if (Mic_(true)) Log.Info($"microphone open again: {_mic.Name}"); _tries = 0; } catch (Exception e) { if (_tries++ == 0) { Log.Error("microphone is gone; still trying", e); k.Pipe.Broadcast("mic", new { open = false }); } }
     }
     readonly Lock _micGate = new(); // the first opening takes over a second, and the timer must not open it a second time meanwhile
@@ -81,13 +81,13 @@ public sealed class Conversation : IVoice, IDisposable
     {
         // Music, a video or a fan can count as one long sentence, and people repeat a name that got no answer, so the name counts wherever it is heard.
         // Only while Nexus AI itself is talking out loud, with no echo cancelling, might it be hearing its own voice.
-        if (State is Talk.Listening or Talk.Thinking || !_wake || _micMuted) return;
+        if (State is Talk.Listening or Talk.Thinking || !_wake) return;
         if (State == Talk.Speaking && !_mic.Echo && !k.Settings.Flag("voice.headphones") && DateTime.UtcNow - _speechAt > TimeSpan.FromSeconds(1.9)) { Log.Info("heard the name while talking; it may have been my own voice, so I carried on"); return; }
         var mode = k.Attention.Mode(k.Presence).Mode;
         if (mode is Quiet.Meeting or Quiet.Recording or Quiet.Privacy) { Log.Info($"heard the name, but {mode} mode is on"); return; }
-        // Saying "Hey Nexus" wakes it out of sleep / quiet mode so it starts listening right away.
+        // Saying "Hey Nexus", "Nexus", or "listen" wakes it out of wait/sleep/quiet mode so it starts listening right away.
         if (mode is Quiet.Quiet or Quiet.DoNotDisturb or Quiet.Break) k.Settings.Set("quiet.mode", "None", Origin.Owner);
-        Log.Info("heard the name"); _held = [.. _past]; _wokenNow = _named = true; _wokeAt = DateTime.UtcNow; if (State == Talk.Speaking) Hush(); Task.Run(Listen);
+        Log.Info("heard the wake word"); _micMuted = false; _held = [.. _past]; _wokenNow = _named = true; _wokeAt = DateTime.UtcNow; if (State == Talk.Speaking) Hush(); Task.Run(Listen);
     }
     void Began()
     {
@@ -127,8 +127,15 @@ public sealed class Conversation : IVoice, IDisposable
     /// <summary>Loads the offline voice and prepares the phrases that have to come instantly.</summary>
     async Task Rehearse() { foreach (var (t, l) in new[] { ("One moment.", "en"), ("Yes?", "en"), ("एक क्षण।", "hi") }) await foreach (var _ in _local.Speak(t, l, default)) { } }
     bool Cloud => k.Settings.Get("voice.provider", "gemini") == "gemini" && k.Secrets.Has("gemini");
-    void Rest() { _open = _named = false; _held = null; Pause(); _turn.Cancel(); Set(Talk.Off); State = _wake && !_micMuted ? Talk.Waiting : Talk.Off; if (!_wake || _micMuted) Mic_(false); k.Core("close"); }
-    public void MuteMic() { _micMuted = true; _open = _named = _wokenNow = false; _held = null; Pause(); _turn.Cancel(); Hush(); _live?.Close(); _live = null; Mic_(false); Set(Talk.Off); State = Talk.Off; k.Core("close"); }
+    void Rest() { _open = _named = false; _held = null; Pause(); _turn.Cancel(); Set(Talk.Off); State = _wake ? Talk.Waiting : Talk.Off; if (!_wake) Mic_(false); k.Core("close"); }
+    public void MuteMic()
+    {
+        _micMuted = true; _open = _named = _wokenNow = false; _held = null;
+        Pause(); _turn.Cancel(); Hush(); _live?.Close(); _live = null;
+        if (_wake) { try { Mic_(true); } catch (Exception e) { Log.Error("wake", e); } Set(Talk.Off); State = Talk.Waiting; }
+        else { Mic_(false); Set(Talk.Off); State = Talk.Off; }
+        k.Core("close");
+    }
     public void Release() { Hush(); _asr.Trim(TimeSpan.Zero); _local.Trim(TimeSpan.Zero); }
     public void Hush() { Pause(); _say.Cancel(); _out.Cut(); }
 
@@ -193,8 +200,8 @@ public sealed class Conversation : IVoice, IDisposable
         catch (Exception e) { Log.Error("voice tick", e); }
     }
 
-    /// <summary>Whether a name of mine, or a near spelling of one, is among the first words.</summary>
-    public static bool Called(string heard) => Regex.IsMatch(string.Join(' ', heard.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(4)), @"(?<!\w)(?:nex[aeiu]s|nek+s[aeiu]s|next\s+(?:us|is))(\s+AI)?(?!\w)|नेक?सस|(?<!\w)j[aeu]\w*[rvw]\w*s(?!\w)|ज[ाे][\w\p{M}]*[वब][\w\p{M}]*स", RegexOptions.IgnoreCase);
+    /// <summary>Whether a name of mine, "listen", or a near spelling of one, is among the first words.</summary>
+    public static bool Called(string heard) => Regex.IsMatch(string.Join(' ', heard.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(4)), @"(?<!\w)(?:nex[aeiu]s|nek+s[aeiu]s|next\s+(?:us|is)|listen|suno)(\s+AI)?(?!\w)|नेक?सस|सुनो|(?<!\w)j[aeu]\w*[rvw]\w*s(?!\w)|ज[ाे][\w\p{M}]*[वब][\w\p{M}]*स", RegexOptions.IgnoreCase);
 
     // ------------------------------------------------------------ on this PC
 
@@ -203,7 +210,7 @@ public sealed class Conversation : IVoice, IDisposable
         _turn.Cancel(); var cts = _turn = new(); var w = Stopwatch.StartNew(); Set(Talk.Thinking);
         try
         {
-            var h = early is { IsFaulted: false, IsCanceled: false } ? await early : await _asr.Read(audio, cts.Token); Took("recognise", w.Elapsed.TotalMilliseconds); var text = Regex.Replace(h.Text, @"^\s*(hey |ok |okay |hi |हे |सुनो )?((Nexus(\s+AI)?|Jarvis|जार्विस|नेक्सस)[,.!?। ]*)+", "", RegexOptions.IgnoreCase).Trim();
+            var h = early is { IsFaulted: false, IsCanceled: false } ? await early : await _asr.Read(audio, cts.Token); Took("recognise", w.Elapsed.TotalMilliseconds); var text = Regex.Replace(h.Text, @"^\s*(hey |ok |okay |hi |हे |सुनो )?((Nexus(\s+AI)?|Jarvis|जार्विस|नेक्सस|listen|suno)[,.!?। ]*)+", "", RegexOptions.IgnoreCase).Trim();
             // The spotter is quick and can be fooled; the recogniser has the whole sentence. If the name isn't in it, nobody called.
             if (_named) { _named = false; if (!Called(h.Text)) { Log.Info("woken by something that wasn't the name; ignored"); Rest(); return; } }
             if (text.Length < 2) { if (h.Text.Length > 0) await Answer("Yes?", "en", w); Set(Talk.Listening); return; }
@@ -237,7 +244,7 @@ public sealed class Conversation : IVoice, IDisposable
             await _out.Drained().WaitAsync(c.Token);
         }
         catch (OperationCanceledException) { _out.Cut(); }
-        finally { _mouth.Release(); if (State == Talk.Speaking && _busy) Set(Talk.Thinking); else if (State == Talk.Speaking) Set(_open && _mic.Running && DateTime.UtcNow < _until.AddSeconds(30) ? Talk.Listening : Talk.Off); if (State == Talk.Off && _wake && !_micMuted) State = Talk.Waiting; if (!_mic.Running && (!_wake || _micMuted)) State = Talk.Off; }
+        finally { _mouth.Release(); if (State == Talk.Speaking && _busy) Set(Talk.Thinking); else if (State == Talk.Speaking) Set(_open && _mic.Running && DateTime.UtcNow < _until.AddSeconds(30) ? Talk.Listening : Talk.Off); if (State == Talk.Off && _wake) State = Talk.Waiting; if (!_mic.Running && !_wake) State = Talk.Off; }
     }
 
     public async Task Say(string text, string lang, CancellationToken c = default)
@@ -298,7 +305,7 @@ public sealed class Conversation : IVoice, IDisposable
     void Spoken(string heard, string said)
     {
         if (heard.Trim().Length == 0) return; k.Db.Exec("INSERT INTO turns(at,who,text,lang,session) VALUES($now,'owner',$heard,'','voice'),($now,'nexus',$said,'','voice')", new { now = k.Clock.Now, heard = heard.Trim(), said = said.Trim() });
-        var i = Router.Read(heard.Trim()); if (i?.Name is "stop") { k.Assistant.Interrupt(); Rest(); } else if (i?.Name is "mic.mute") { k.Pipe.Broadcast("caption", new { who = "nexus", text = "Microphone muted. Press Ctrl+Alt+V or click Talk to unmute.", more = false }); MuteMic(); } else if (i?.Name is "rest") { Hush(); Rest(); } else if (_yes == null && i?.Name is ("approve" or "decline") && k.Guardian.Pending().Count > 0) _ = k.Assistant.Ask(heard.Trim(), "voice", false);
+        var i = Router.Read(heard.Trim()); if (i?.Name is "stop") { k.Assistant.Interrupt(); Rest(); } else if (i?.Name is "mic.mute") { k.Pipe.Broadcast("caption", new { who = "nexus", text = _wake ? "Paused. Say “listen”, “Hey Nexus”, or press Ctrl+Alt+V to wake me." : "Microphone muted. Press Ctrl+Alt+V or click Talk to unmute.", more = false }); MuteMic(); } else if (i?.Name is "rest") { Hush(); Rest(); } else if (_yes == null && i?.Name is ("approve" or "decline") && k.Guardian.Pending().Count > 0) _ = k.Assistant.Ask(heard.Trim(), "voice", false);
     }
 
     string Persona()

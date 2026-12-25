@@ -73,7 +73,11 @@ public sealed partial class Assistant
             case "scroll": return await Scroll(i, text, g, c);
             case "sharingan": return Eye(i, g);
             case "rest": k.Voice?.Hush(); return new(L(g, "Okay.", "Theek hai.", "ठीक है।"), null, g, "rest");
-            case "mic.mute": k.Voice?.MuteMic(); return new(L(g, "Microphone muted. Press Ctrl+Alt+V or click Talk to unmute.", "Mic mute kar diya. Unmute ke liye Ctrl+Alt+V dabayein ya Talk click karein.", "माइक म्यूट कर दिया। अनम्यूट करने के लिए Ctrl+Alt+V दबाएँ या Talk पर क्लिक करें।"), null, g, "mic.mute");
+            case "mic.mute":
+                k.Voice?.MuteMic();
+                return k.Settings.Flag("voice.wake")
+                    ? new(L(g, "Paused. Say “listen”, “Hey Nexus”, or press Ctrl+Alt+V to wake me.", "Ruk gaya. Wapas jagane ke liye “listen”, “Hey Nexus” bolein, ya Ctrl+Alt+V dabayein.", "रुक गया। वापस जगाने के लिए “listen”, “Hey Nexus” बोलें, या Ctrl+Alt+V दबाएँ।"), null, g, "mic.mute")
+                    : new(L(g, "Microphone muted. Press Ctrl+Alt+V or click Talk to unmute.", "Mic mute kar diya. Unmute ke liye Ctrl+Alt+V dabayein ya Talk click karein.", "माइक म्यूट कर दिया। अनम्यूट करने के लिए Ctrl+Alt+V दबाएँ या Talk पर क्लिक करें।"), null, g, "mic.mute");
             case "look": return await Look(g, c);
             case "pick":
             {

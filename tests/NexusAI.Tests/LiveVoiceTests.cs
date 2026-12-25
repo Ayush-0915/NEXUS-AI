@@ -58,7 +58,7 @@ public class LiveVoiceTests : IDisposable
         for (int i = 0; i < 5; i++) _mic.Feed(new float[512]); await Until(() => v.State == Talk.Listening && g.Connections == 1, "listening"); _mic.Feed(new float[512]); await Until(() => Sent() == 16, "everything from just before the name on");
     }
 
-    [Theory] [InlineData("जार्विस", true)] [InlineData("जार्विस, क्रोम खोलो", true)] [InlineData("Jarvis Jarvis", true)] [InlineData("जाओ वापस", false)] [InlineData("the Java service", false)]
+    [Theory] [InlineData("जार्विस", true)] [InlineData("जार्विस, क्रोम खोलो", true)] [InlineData("Jarvis Jarvis", true)] [InlineData("listen", true)] [InlineData("Hey Nexus", true)] [InlineData("Nexus", true)] [InlineData("सुनो", true)] [InlineData("जाओ वापस", false)] [InlineData("the Java service", false)]
     public void The_name_is_recognised_in_both_scripts(string heard, bool called) => Assert.Equal(called, Conversation.Called(heard));
 
     [Fact] public async Task The_microphone_is_opened_once_even_if_two_ask_at_the_same_time()
@@ -139,13 +139,24 @@ public class LiveVoiceTests : IDisposable
         g.Script = async (w, _) => { await FakeGemini.Send(w, Heard("बंद हो जा")); await FakeGemini.Send(w, Over); }; await v.Listen(); await Until(() => v.State is Talk.Off or Talk.Waiting, "it rests");
     }
 
-    [Fact] public async Task Saying_wait_mutes_the_microphone_even_with_wake_word_on()
+    [Fact] public async Task Saying_wait_pauses_listening_and_wakes_on_listen_or_name()
     {
+        // With wake word ON: stays in local Waiting mode, sends zero cloud audio, wakes on wake word.
         k.Settings.Set("voice.wake", "true", Origin.Owner); v.Arm(); await Until(() => _mic.Running && v.State == Talk.Waiting, "waiting");
         g.Script = async (w, _) => { await FakeGemini.Send(w, Heard("wait")); await FakeGemini.Send(w, Over); };
-        await v.Listen(); await Until(() => !_mic.Running && v.State == Talk.Off, "mic muted");
+        await v.Listen(); await Until(() => v.State == Talk.Waiting && v.Provider == "local", "paused to waiting");
+        int AudioSent() { lock (g.Got) return g.Got.Count(m => m.TryGetProperty("realtimeInput", out var r) && r.TryGetProperty("audio", out _)); }
+        var before = AudioSent(); for (int i = 0; i < 8; i++) _mic.Feed(new float[512]); await Task.Delay(200);
+        Assert.Equal(before, AudioSent()); Assert.True(_mic.Running); Assert.Equal(Talk.Waiting, v.State);
+        // Simulate wake word ("listen" / "Hey Nexus" / "Nexus").
+        const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        typeof(Conversation).GetField("_speechAt", own)!.SetValue(v, DateTime.UtcNow.AddSeconds(-30));
+        typeof(Conversation).GetMethod("Woke", own)!.Invoke(v, null);
+        await Until(() => v.State == Talk.Listening && v.Provider == "gemini-live", "woke back up");
+        // With wake word OFF: closes microphone completely and does not reopen it.
+        k.Settings.Set("voice.wake", "false", Origin.Owner); v.Arm(); v.MuteMic();
+        await Until(() => !_mic.Running && v.State == Talk.Off, "mic closed");
         await Task.Delay(2600); Assert.False(_mic.Running); Assert.Equal(Talk.Off, v.State);
-        await v.Listen(); await Until(() => _mic.Running && v.State == Talk.Listening, "unmuted on Listen");
     }
 
     [Fact] public async Task A_dropped_session_resumes_with_its_handle()
