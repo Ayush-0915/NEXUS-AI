@@ -126,15 +126,41 @@ public static class Ocr
     }
 
     /// <summary>The words on a PDF's first page, read here on this PC. Empty when it is locked or unreadable.</summary>
-    public static async Task<string> FirstPage(string path, CancellationToken c = default)
+    public static async Task<string> FirstPage(string path, CancellationToken c = default) => (await ReadPdf(path, 1, 1, c)).Text;
+
+    /// <summary>Reads text from a range of pages of a PDF on this PC using Windows PDF rendering and OCR (works for scanned PDFs too).</summary>
+    public static async Task<(int TotalPages, int From, int To, string Text, string? Error)> ReadPdf(string path, int fromPage = 1, int maxPages = 5, CancellationToken c = default)
     {
         try
         {
-            var engine = OcrEngine.TryCreateFromUserProfileLanguages(); if (engine == null) return ""; var file = await Windows.Storage.StorageFile.GetFileFromPathAsync(path).AsTask(c); var pdf = await Windows.Data.Pdf.PdfDocument.LoadFromFileAsync(file).AsTask(c); if (pdf.PageCount == 0) return "";
-            using var page = pdf.GetPage(0); using var s = new Windows.Storage.Streams.InMemoryRandomAccessStream(); await page.RenderToStreamAsync(s, new() { DestinationWidth = 1300 }).AsTask(c); var d = await BitmapDecoder.CreateAsync(s).AsTask(c); if (d.PixelHeight > OcrEngine.MaxImageDimension) return "";
-            using var bmp = await d.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore).AsTask(c); return (await engine.RecognizeAsync(bmp).AsTask(c)).Text;
+            if (!File.Exists(path)) return (0, 0, 0, "", "File not found.");
+            var engine = OcrEngine.TryCreateFromUserProfileLanguages();
+            if (engine == null) return (0, 0, 0, "", "Windows has no text-recognition language installed.");
+            var file = await Windows.Storage.StorageFile.GetFileFromPathAsync(path).AsTask(c);
+            var pdf = await Windows.Data.Pdf.PdfDocument.LoadFromFileAsync(file).AsTask(c);
+            var total = (int)pdf.PageCount;
+            if (total == 0) return (0, 0, 0, "", "This PDF has no pages.");
+            var start = Math.Clamp(fromPage, 1, total);
+            var end = Math.Clamp(start + Math.Clamp(maxPages, 1, 10) - 1, start, total);
+            var sb = new System.Text.StringBuilder();
+            for (int p = start; p <= end; p++)
+            {
+                c.ThrowIfCancellationRequested();
+                using var page = pdf.GetPage((uint)(p - 1));
+                using var s = new Windows.Storage.Streams.InMemoryRandomAccessStream();
+                await page.RenderToStreamAsync(s, new() { DestinationWidth = 1400 }).AsTask(c);
+                var d = await BitmapDecoder.CreateAsync(s).AsTask(c);
+                var h = d.PixelHeight;
+                if (h > OcrEngine.MaxImageDimension) { sb.AppendLine($"[Page {p}: skipped, too tall to OCR]"); continue; }
+                using var bmp = await d.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore).AsTask(c);
+                var text = (await engine.RecognizeAsync(bmp).AsTask(c)).Text.Trim();
+                if (end > start) sb.AppendLine($"[Page {p} of {total}]");
+                sb.AppendLine(text.Length > 0 ? text : "(No readable text detected on this page.)");
+            }
+            return (total, start, end, sb.ToString().Trim(), null);
         }
-        catch (Exception e) when (e is COMException or UnauthorizedAccessException or IOException or ArgumentException or InvalidOperationException) { return ""; }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException or IOException or ArgumentException or InvalidOperationException) { return (0, 0, 0, "", $"Couldn't read PDF: {e.Message}"); }
     }
 
     public static async Task<List<Word>> Read(Box b, byte[]? picture = null)

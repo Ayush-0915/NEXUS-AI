@@ -89,7 +89,7 @@ public static class Tools
     public static string Doing(string tool) => tool switch
     {
         "web_read" => "Reading a page", "news_search" => "Checking the news", "look_up" => "Looking it up", "github_search" => "Searching GitHub", "app_open" => "Opening an app", "page_open" => "Opening a page", "press" => "Pressing it", "type_text" => "Typing", "screen_look" => "Looking at the screen", "scroll" => "Scrolling", "plan_read" => "Checking your plan", "task_add" or "task_set" => "Updating your tasks",
-        "memory_search" => "Remembering", "memory_save" => "Saving that", "conversation_search" => "Looking through past conversations", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "window" => "Arranging windows", "file_find" => "Looking for the file", "file_open" => "Opening a file", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "current_time" => "Checking the time", "video_plan" => "Planning the video", _ => "Working on it",
+        "memory_search" => "Remembering", "memory_save" => "Saving that", "conversation_search" => "Looking through past conversations", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "window" => "Arranging windows", "file_find" => "Looking for the file", "file_open" => "Opening a file", "pdf_read" => "Reading your PDF", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "current_time" => "Checking the time", "video_plan" => "Planning the video", _ => "Working on it",
     };
 
     /// <summary>Tools that do something to a window, so they are judged by what the owner said.</summary>
@@ -246,6 +246,28 @@ public static class Tools
             {
                 var p = Path.GetFullPath(Need(e, "path")); if (!Files.Roots(k).Any(r => p.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(r)) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))) return Task.FromResult("I only open files from the owner's own folders."); if (!HandsService.Openable(p)) return Task.FromResult("That kind of file can run code, so only the owner opens it.");
                 return Act("file.open", new { path = p }, $"Open {Path.GetFileName(p)}", t => k.Hands.OpenFile(p, t), c);
+            }),
+            new("pdf_read", "Read text from a college assignment, exam paper, notes PDF, or .txt/.md file inside the owner's folders (works on scanned PDFs via Windows OCR). Use file_find first if you don't have the full path. Use from_page and pages (max 10) to read longer PDFs in chunks.", Obj(new { path = S("full path to the PDF or .txt/.md file"), from_page = new { type = "integer", description = "1-indexed start page, default 1" }, pages = new { type = "integer", description = "number of pages to read (1-10), default 5" } }, "path"), async (e, c) =>
+            {
+                run.Private = true;
+                var p = Path.GetFullPath(Need(e, "path"));
+                if (!Files.Roots(k).Any(r => p.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(r)) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)))
+                    return "I only read study files from the owner's own folders (Downloads, Desktop, Documents, etc.).";
+                if (!File.Exists(p)) return "File not found. Use file_find to locate it first.";
+                var ext = Path.GetExtension(p).ToLowerInvariant();
+                if (ext is ".txt" or ".md" or ".csv")
+                {
+                    var body = await File.ReadAllTextAsync(p, c);
+                    return Wrap(Path.GetFileName(p), body.Length > 6500 ? body[..6500] + "\n…(truncated)" : body);
+                }
+                if (ext != ".pdf") return "pdf_read supports .pdf, .txt, .md, and .csv files.";
+                var from = (int)Math.Max(1, e.Num("from_page") ?? 1);
+                var count = (int)Math.Clamp(e.Num("pages") ?? 5, 1, 10);
+                var (total, start, end, text, err) = await Ocr.ReadPdf(p, from, count, c);
+                if (err != null) return $"NOT DONE. {err}";
+                var more = end < total ? $"\n[More pages left: call pdf_read with from_page={end + 1} to continue.]" : "";
+                var body2 = text.Length > 6500 ? text[..6500] + "\n…(truncated; read fewer pages at a time)" : text;
+                return Wrap($"{Path.GetFileName(p)} (pages {start}-{end} of {total})", body2 + more);
             }),
             new("remind", "Remind the owner of something at a time. It needs no matching task: use their own words.", Obj(new { about = S("what"), when = S("e.g. 'in 20 minutes' or 'tomorrow 5 pm'") }, "about", "when"), (e, c) =>
             {
