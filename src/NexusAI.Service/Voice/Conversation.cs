@@ -299,7 +299,7 @@ public sealed class Conversation : IVoice, IDisposable
         var recent = k.Db.Query("SELECT who, text FROM turns WHERE session <> 'screen' AND at > $since AND LENGTH(TRIM(text)) > 0 ORDER BY id DESC LIMIT 8", new { since = now.AddHours(-12) }, r => $"{(r.Str("who") == "owner" ? "Owner" : "Nexus")}: {(r.Str("text").Length > 140 ? r.Str("text")[..138] + "…" : r.Str("text"))}");
         recent.Reverse();
         var recentLine = recent.Count == 0 ? "" : "\nRecent conversation context:\n" + string.Join("\n", recent);
-        var facts = k.Db.Query("SELECT e.name, f.key, f.value FROM facts f JOIN entities e ON e.id=f.entity WHERE f.replaced_by IS NULL ORDER BY f.updated DESC LIMIT 40", null, r => $"{r.Str("name")} | {r.Str("key")}: {(r.Str("value").Length > 120 ? r.Str("value")[..118] + "…" : r.Str("value"))}");
+        var facts = k.Db.Query("SELECT e.name, f.key, f.value FROM facts f JOIN entities e ON e.id=f.entity WHERE f.replaced_by IS NULL AND f.origin <> 'external' ORDER BY f.updated DESC LIMIT 40", null, r => $"{r.Str("name")} | {r.Str("key")}: {(r.Str("value").Length > 120 ? r.Str("value")[..118] + "…" : r.Str("value"))}");
         var factsLine = facts.Count == 0 ? "" : "\nSaved memory facts (match these across English, Hindi Devanagari, and Hinglish spellings):\n" + string.Join("\n", facts);
         return $"""
             You are the voice of Nexus AI, the personal intelligence system of one person{k.Assistant.About}. You are calm, exact and quietly witty, never servile. Call them "{k.Settings.Get("address", "sir")}" occasionally. Your name is said NEK-sus.

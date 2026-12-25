@@ -414,7 +414,7 @@ public sealed partial class Assistant(Kernel k)
         lock (_did) { var d = _did.Where(x => now - x.At < TimeSpan.FromMinutes(30)).TakeLast(5).ToList(); if (d.Count > 0) s.Append(" Just done: " + string.Join("; ", d.Select(x => x.What)) + "."); }
         // Local-only mode: include matching Owner facts plus a compact snapshot of saved facts (so Hindi/Hinglish/English names match without tool search).
         var f = k.Memory.Search(text, 12).Where(x => x.Fact.Origin == Origin.Owner && !x.Fact.Stale(now)).Take(5).ToList(); if (f.Count > 0) s.Append(" From memory: " + string.Join("; ", f.Select(x => $"{x.Entity.Name}, {x.Fact.Key}: {(x.Fact.Value.Length > 160 ? x.Fact.Value[..160] + "…" : x.Fact.Value)}")) + ".");
-        var snap = k.Db.Query("SELECT e.name, f.key, f.value FROM facts f JOIN entities e ON e.id=f.entity WHERE f.replaced_by IS NULL ORDER BY f.updated DESC LIMIT 35", null, r => $"{r.Str("name")} | {r.Str("key")}: {(r.Str("value").Length > 100 ? r.Str("value")[..98] + "…" : r.Str("value"))}");
+        var snap = k.Db.Query("SELECT e.name, f.key, f.value FROM facts f JOIN entities e ON e.id=f.entity WHERE f.replaced_by IS NULL AND f.origin <> 'external' ORDER BY f.updated DESC LIMIT 35", null, r => $"{r.Str("name")} | {r.Str("key")}: {(r.Str("value").Length > 100 ? r.Str("value")[..98] + "…" : r.Str("value"))}");
         if (snap.Count > 0) s.Append(" All saved memory facts (match across English/Hindi/Hinglish): " + string.Join("; ", snap) + ".");
         return s.Append("]\n").ToString();
     }
@@ -437,7 +437,7 @@ public sealed partial class Assistant(Kernel k)
         var ctx = Context(text, lang);
         if (privateMemory)
         {
-            var snap = k.Db.Query("SELECT e.name, f.key, f.value FROM facts f JOIN entities e ON e.id=f.entity WHERE f.replaced_by IS NULL ORDER BY f.updated DESC LIMIT 35", null, r => $"{r.Str("name")} | {r.Str("key")}: {(r.Str("value").Length > 100 ? r.Str("value")[..98] + "…" : r.Str("value"))}");
+            var snap = k.Db.Query("SELECT e.name, f.key, f.value FROM facts f JOIN entities e ON e.id=f.entity WHERE f.replaced_by IS NULL AND f.origin <> 'external' ORDER BY f.updated DESC LIMIT 35", null, r => $"{r.Str("name")} | {r.Str("key")}: {(r.Str("value").Length > 100 ? r.Str("value")[..98] + "…" : r.Str("value"))}");
             if (snap.Count > 0) ctx += "[Saved memory facts (match across English/Hindi/Hinglish; answer directly without calling tools if a fact matches): " + string.Join("; ", snap) + ".]\n";
         }
         talk.Add(("user", ctx + text));

@@ -12,10 +12,13 @@ $small = Join-Path $root 'models\audio'; $kws = 'sherpa-onnx-kws-zipformer-gigas
 Copy-Item (Join-Path $small 'silero_vad.onnx'), (Join-Path $small 'gtcrn_simple.onnx') (Join-Path $stage 'models\audio'); New-Item -ItemType Directory (Join-Path $stage "models\audio\$kws") | Out-Null
 $speech = Get-Content (Join-Path $root 'src\NexusAI.Service\Voice\Speech.cs') -Raw; foreach ($f in ([regex]::Matches($speech, 'Where\.Kws\("([^"]+)"\)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)) { Copy-Item (Join-Path $small "$kws\$f") (Join-Path $stage "models\audio\$kws") }
 foreach ($f in 'INTEGRATIONS.md', 'SECURITY.md', 'THIRD_PARTY_LICENSES.md') { Copy-Item (Join-Path $root "docs\$f") (Join-Path $stage 'docs') }; Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'NOTICE.md') $stage; Copy-Item -Recurse (Join-Path $root 'extension'), (Join-Path $root 'cloud') $stage
+New-Item -ItemType Directory -Force (Join-Path $stage 'scripts') | Out-Null
+Copy-Item (Join-Path $root 'scripts\edge_speak.py'), (Join-Path $root 'scripts\requirements-voice.txt') (Join-Path $stage 'scripts')
 
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'; $src = Join-Path $root 'src\NexusAI.Setup\Setup.cs'; $icon = Join-Path $root 'assets\nexus.ico'; $manifest = Join-Path $root 'src\NexusAI.Setup\app.manifest'
 $refs = '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll', '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Core.dll'
 & $csc /nologo /target:winexe /optimize+ /platform:x64 "/win32icon:$icon" "/win32manifest:$manifest" $refs "/out:$(Join-Path $stage 'Uninstall.exe')" $src; if ($LASTEXITCODE) { throw 'Building the uninstaller failed.' }
-$zip = Join-Path $root 'dist\payload.zip'; if (Test-Path $zip) { Remove-Item $zip }; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, 'SmallestSize', $false)
+$zip = Join-Path $root 'dist\payload.zip'; if (Test-Path $zip) { Remove-Item $zip }; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
+$portable = Join-Path $out "NexusAI-$version-win-x64.zip"; Copy-Item $zip $portable -Force
 $exe = Join-Path $out "NexusAI-Setup-$version.exe"; & $csc /nologo /target:winexe /optimize+ /platform:x64 "/win32icon:$icon" "/win32manifest:$manifest" $refs "/resource:$zip,payload.zip" "/out:$exe" $src; if ($LASTEXITCODE) { throw 'Building the installer failed.' }; Remove-Item $zip
 "{0}  {1:0} MB, installed {2:0} MB" -f $exe, ((Get-Item $exe).Length / 1MB), ((Get-ChildItem -Recurse $stage | Measure-Object Length -Sum).Sum / 1MB)

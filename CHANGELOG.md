@@ -2,6 +2,21 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.3.0 (Nexus AI Version 0.3), December 2026
+
+This Nexus AI release is developed by Ayushh. (Based on `techgptoffical/ITACHI` 0.9.0, MIT License.)
+
+- Added free **Microsoft Edge Neural TTS** fallback voice (`EdgeVoice`, `scripts/edge_speak.py`) right between **Gemini Live (`Charon`)** and offline **Kokoro** — streams natural English (`en-IN-PrabhatNeural`), Hindi, and Hinglish (`hi-IN-MadhurNeural`) at 24 kHz PCM with configurable voice pickers and toggle in **Settings → Voice**.
+- Added **`current_time`** tool and live persona instruction so Gemini Live always answers time/countdown questions accurately.
+- Added **`conversation_search`** tool + cross-script **Hindi / English / Hinglish** memory recall (loads saved facts directly into Gemini Live & local private recall, with full-list fallback in `memory_search`).
+- Permanently locked the owner name to **`Ayushh`** (blocks saving/changing any alternate or optional name for `Owner`, `Ayush`, `Ayushh`, `Ayush Singh`, or `Ayush Edits`).
+- Fixed website opening & YouTube search (`open youtube and search ...`, `FindSite` / `IsKnownBareSite`, turn taint reset `Run.ResetTurn()`, and aliases like `browser`, `jiohotstar`, `hotstar`, `wikipedia`, `discord`, `telegram`, `notion`).
+- Fixed **`System.IntPtr` JSON serialization crash** when scrolling past top/bottom of a window (`Sight.cs`).
+- Expanded **Sharingan** fuzzy matching (EN + Devanagari) to catch speech-recognition variants like `sarangan mode`.
+- Replaced remaining **`Say "Jarvis"`** UI labels with **`Say "Nexus"`** across HUD, Controls, and Settings.
+- Fixed double colon in storage output (**`Drive C:`** instead of `Drive C::`).
+- Updated README screenshots (`cockpit.jpg`, `research.jpg`, `deep-focus.jpg`) header branding from `ITACHI` to **`NEXUS AI`**.
+
 ## 0.2.0 (Nexus AI Version 0.2), December 2026
 
 This Nexus AI release is developed by Ayushh. (Based on `techgptoffical/ITACHI` 0.9.0, MIT License.)
