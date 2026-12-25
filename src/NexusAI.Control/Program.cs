@@ -28,7 +28,7 @@ sealed partial class Window_ : Window
     public Window_(string first)
     {
         Title = "Nexus AI settings"; Width = 1160; Height = 800; MinWidth = 860; MinHeight = 480; WindowStartupLocation = WindowStartupLocation.CenterScreen; Background = Ground; FontFamily = Anek; UseLayoutRounding = true; TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
-        _pages = [("Start", Start), ("You", You), ("AI", Ai), ("Offline", Offline), ("Voice", Voice), ("Connections", Connections), ("Permissions", Permissions), ("Memory", Memory_), ("Day", Day), ("Behaviour", Behaviour), ("History", History), ("Usage", Usage), ("About", About)];
+        _pages = [("Start", Start), ("Chat", Chat), ("You", You), ("AI", Ai), ("Offline", Offline), ("Voice", Voice), ("Connections", Connections), ("Permissions", Permissions), ("Memory", Memory_), ("Day", Day), ("Behaviour", Behaviour), ("History", History), ("Usage", Usage), ("About", About)];
         foreach (var (n, _) in _pages) { var b = Do(n, () => Go(n), Faint, 18); b.Margin = new(0, 0, 0, 7); _nav.Children.Add(b); }
         _scroll = new() { Content = _page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Focusable = false }; _scroll.Resources.Add(typeof(System.Windows.Controls.Primitives.ScrollBar), Thin); _scroll.SizeChanged += (_, e) => _page.Width = Math.Min(860, Math.Max(400, e.NewSize.Width - 40));
         var g = new Grid { Margin = new(48, 36, 32, 22) }; g.ColumnDefinitions.Add(new() { Width = new(168) }); g.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); g.RowDefinitions.Add(new() { Height = new(1, GridUnitType.Star) }); g.RowDefinitions.Add(new() { Height = GridLength.Auto });

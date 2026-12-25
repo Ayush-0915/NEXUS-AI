@@ -44,6 +44,13 @@ public sealed partial class App
             case "boot": Boot(); break;
             case "talk": if (_online) _ = Send("listen"); else return "the core isn't connected"; break;
             case "type": TypeLine(); break;
+            case "chat":
+            {
+                var exe = new[] { Path.Combine(AppContext.BaseDirectory, "NexusAISettings.exe"), Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "app", "NexusAISettings.exe")) }.FirstOrDefault(File.Exists);
+                if (exe == null) return "NexusAISettings.exe wasn't found.";
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "Chat") { UseShellExecute = false })?.Dispose();
+                break;
+            }
             case "stop": CloseAll(false); if (_online) _ = Send("stop"); else _s.Play("warning"); break;
             case "listen": Demonstrated(State.Listening, "Nexus, what's left to do today?", ""); if (_eye.State == State.Listening) _s.Play("listen"); break;
             case "speak": Demonstrated(State.Speaking, "Nexus, what's left to do today?", "Two things. Finish the script first, then film it before the light goes."); break;
