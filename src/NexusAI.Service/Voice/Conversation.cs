@@ -17,20 +17,20 @@ public enum Talk { Off, Waiting, Listening, Thinking, Speaking }
 /// </summary>
 public sealed class Conversation : IVoice, IDisposable
 {
-    readonly Kernel k; readonly IMic _mic; readonly ISpeaker _out; readonly Whisper _asr; readonly LocalVoice _local; readonly WindowsVoice _last = new(); readonly string? _endpoint;
+    readonly Kernel k; readonly IMic _mic; readonly ISpeaker _out; readonly Whisper _asr; readonly EdgeVoice _edge; readonly LocalVoice _local; readonly WindowsVoice _last = new(); readonly string? _endpoint;
     Ears? _ears; LiveSession? _live; readonly BlockingCollection<float[]> _frames = new(400); CancellationTokenSource _turn = new(); CancellationTokenSource _say = new(); readonly SemaphoreSlim _mouth = new(1), _door = new(1); readonly Timer _tick;
     DateTime _again; int _tries; DateTime _until, _rest, _wokeAt, _speechAt, _heardAt; string _said = "", _heard = "", _why = ""; volatile bool _wake, _wokenNow, _named, _replying, _busy, _gone; float _echo; Run _run = new(); readonly Continuity _thread = new(); readonly Queue<(string Stage, double Ms)> _lat = new(); long _levelAt;
     public Talk State { get; private set; } = Talk.Off; public string Provider => _live?.Open == true ? "gemini-live" : "local";
 
     public Conversation(Kernel kernel, IMic? mic = null, ISpeaker? speaker = null, string? endpoint = null)
     {
-        k = kernel; _endpoint = endpoint; _mic = mic ?? new Mic(() => k.Settings.Get("voice.microphone")); var sp = speaker ?? new Speaker(() => k.Settings.Get("voice.speakers"), () => k.Settings.Flag("mute") ? 0 : k.Settings.Number("volume.voice", .9)); _out = sp; _asr = new(k.Settings); _local = new(k.Settings);
+        k = kernel; _endpoint = endpoint; _mic = mic ?? new Mic(() => k.Settings.Get("voice.microphone")); var sp = speaker ?? new Speaker(() => k.Settings.Get("voice.speakers"), () => k.Settings.Flag("mute") ? 0 : k.Settings.Number("volume.voice", .9)); _out = sp; _asr = new(k.Settings); _edge = new(k.Settings); _local = new(k.Settings);
         _mic.Heard += f => { if (!_frames.IsAddingCompleted) _frames.TryAdd(f); }; new Thread(Listening) { IsBackground = true, Name = "ears", Priority = ThreadPriority.AboveNormal }.Start(); _tick = new(_ => Tick(), null, 1000, 500);
         if (sp is Speaker s) s.Levelled += v => Level(v, true);
         k.Events.Subscribe("settings.changed", e => { if (e.Payload.Str("key") is "voice.wake") Arm(); return Task.CompletedTask; });
     }
 
-    public object Status() => new { state = State, provider = Provider, liveModel = _live?.Model, liveConnectMs = _live?.ConnectMs, fallback = _why.Length > 0 ? _why : null, microphone = _mic.Running ? _mic.Name : null, echoCancellation = _mic.Echo, wakeWord = _wake, recogniser = Whisper.Installed ? _asr.Running ? "running" : "ready" : "not installed", offlineVoice = _local.Available ? "kokoro" : "windows", latency = Latency() };
+    public object Status() => new { state = State, provider = Provider, liveModel = _live?.Model, liveConnectMs = _live?.ConnectMs, fallback = _why.Length > 0 ? _why : null, microphone = _mic.Running ? _mic.Name : null, echoCancellation = _mic.Echo, wakeWord = _wake, recogniser = Whisper.Installed ? _asr.Running ? "running" : "ready" : "not installed", edgeVoice = _edge.Available ? _edge.VoiceFor("en") : "off", offlineVoice = _local.Available ? "kokoro" : "windows", latency = Latency() };
     /// <summary>Medians and worst cases of what was really measured in this run.</summary>
     object Latency() { lock (_lat) return _lat.GroupBy(x => x.Stage).ToDictionary(g => g.Key, g => { var o = g.Select(x => x.Ms).Order().ToArray(); return new { n = o.Length, median = Math.Round(o[o.Length / 2]), p95 = Math.Round(o[Math.Min(o.Length - 1, (int)(o.Length * .95))]) }; }); }
     void Took(string stage, double ms) { lock (_lat) { _lat.Enqueue((stage, ms)); while (_lat.Count > 600) _lat.Dequeue(); } k.Events.Publish("voice.latency", new { stage, ms = Math.Round(ms), provider = Provider }); }
@@ -215,7 +215,7 @@ public sealed class Conversation : IVoice, IDisposable
         await _mouth.WaitAsync(); var c = _say = new(); var started = false; if (State is Talk.Off or Talk.Waiting) _open = false; if (since != null && State == Talk.Listening) Set(Talk.Thinking);
         try
         {
-            foreach (var v in new ITalk[] { _local, _last })
+            foreach (var v in new ITalk[] { _edge, _local, _last })
             {
                 if (!v.Available) continue;
                 try

@@ -189,6 +189,56 @@ public sealed class LocalVoice(Settings settings) : ITalk, IDisposable
     public void Dispose() => _t?.Dispose();
 }
 
+/// <summary>Free Microsoft Edge Neural TTS fallback via scripts/edge_speak.py. Streams 24 kHz PCM so speech starts quickly.</summary>
+public sealed class EdgeVoice(Settings settings) : ITalk
+{
+    static string? Root
+    {
+        get
+        {
+            for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
+                if (File.Exists(Path.Combine(d.FullName, "nexus.root")) || File.Exists(Path.Combine(d.FullName, "scripts", "edge_speak.py")))
+                    return d.FullName;
+            return null;
+        }
+    }
+    static string? PythonPath => Root is { } r && Path.Combine(r, ".venv", "Scripts", "python.exe") is var p && File.Exists(p) ? p : null;
+    static string? ScriptPath => Root is { } r && Path.Combine(r, "scripts", "edge_speak.py") is var s && File.Exists(s) ? s : null;
+    public string Id => "edge";
+    public bool Available => settings.Get("voice.edge", "true") != "false" && PythonPath != null && ScriptPath != null;
+    public string VoiceFor(string lang) => lang is "hi" or "hinglish" ? settings.Get("voice.edge.hi", "hi-IN-MadhurNeural") : settings.Get("voice.edge.en", "en-IN-PrabhatNeural");
+    string Rate() { var pct = (int)Math.Round((Math.Clamp(settings.Number("voice.speed", 1), .5, 2.0) - 1.0) * 100); return pct >= 0 ? $"+{pct}%" : $"{pct}%"; }
+
+    public async IAsyncEnumerable<float[]> Speak(string text, string lang, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken c)
+    {
+        var py = PythonPath; var script = ScriptPath; if (py == null || script == null) throw new InvalidOperationException("Edge TTS helper isn't available.");
+        var psi = new System.Diagnostics.ProcessStartInfo(py) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        psi.ArgumentList.Add(script); psi.ArgumentList.Add("--voice"); psi.ArgumentList.Add(VoiceFor(lang)); psi.ArgumentList.Add("--rate"); psi.ArgumentList.Add(Rate());
+        using var p = System.Diagnostics.Process.Start(psi) ?? throw new InvalidOperationException("Could not start Edge TTS.");
+        using var reg = c.Register(() => { try { if (!p.HasExited) p.Kill(true); } catch (InvalidOperationException) { } });
+        var errTask = p.StandardError.ReadToEndAsync(c);
+        await p.StandardInput.BaseStream.WriteAsync(Encoding.UTF8.GetBytes(text), c);
+        p.StandardInput.Close();
+        var buf = new byte[9600]; var carry = 0; var any = false; var stream = p.StandardOutput.BaseStream;
+        while (true)
+        {
+            var n = await stream.ReadAsync(buf.AsMemory(carry, buf.Length - carry), c);
+            if (n == 0) break;
+            var total = carry + n; var even = total & ~1;
+            if (even > 0)
+            {
+                var samples = new float[even / 2];
+                for (int i = 0; i < samples.Length; i++) samples[i] = BitConverter.ToInt16(buf, i * 2) / 32768f;
+                any = true; yield return samples;
+            }
+            carry = total - even; if (carry == 1) buf[0] = buf[total - 1];
+        }
+        await p.WaitForExitAsync(c);
+        var err = (await errTask).Trim();
+        if (p.ExitCode != 0 || !any) throw new InvalidOperationException(err.Length > 0 ? err : "Edge TTS returned no audio.");
+    }
+}
+
 /// <summary>Windows' built-in speech. Only for emergencies, and always announced as a fallback.</summary>
 public sealed class WindowsVoice : ITalk
 {
