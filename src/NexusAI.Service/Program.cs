@@ -53,10 +53,11 @@ public sealed class Host : IDisposable
         k.On("turns", a =>
         {
             var q = (a.Str("query") ?? "").Trim();
-            var limit = (int)Math.Clamp(a.Num("limit") ?? 100, 1, 300);
+            var limit = (int)Math.Clamp(a.Num("limit") ?? 200, 1, 2000);
+            var before = a.Num("before") is { } b && b > 0 ? (long)b : long.MaxValue;
             var rows = q.Length == 0
-                ? k.Db.Query("SELECT id, at, who, text, session FROM turns WHERE session <> 'screen' AND LENGTH(TRIM(text)) > 0 ORDER BY id DESC LIMIT $limit", new { limit }, r => new { id = r.Int("id"), at = r.Time("at"), who = r.Str("who"), text = r.Str("text"), session = r.Str("session") })
-                : k.Db.Query("SELECT id, at, who, text, session FROM turns WHERE session <> 'screen' AND LOWER(text) LIKE $p ORDER BY id DESC LIMIT $limit", new { p = "%" + q.ToLowerInvariant() + "%", limit }, r => new { id = r.Int("id"), at = r.Time("at"), who = r.Str("who"), text = r.Str("text"), session = r.Str("session") });
+                ? k.Db.Query("SELECT id, at, who, text, session FROM turns WHERE session <> 'screen' AND LENGTH(TRIM(text)) > 0 AND id < $before ORDER BY id DESC LIMIT $limit", new { before, limit }, r => new { id = r.Int("id"), at = r.Time("at"), who = r.Str("who"), text = r.Str("text"), session = r.Str("session") })
+                : k.Db.Query("SELECT id, at, who, text, session FROM turns WHERE session <> 'screen' AND LENGTH(TRIM(text)) > 0 AND id < $before AND LOWER(text) LIKE $p ORDER BY id DESC LIMIT $limit", new { before, p = "%" + q.ToLowerInvariant() + "%", limit }, r => new { id = r.Int("id"), at = r.Time("at"), who = r.Str("who"), text = r.Str("text"), session = r.Str("session") });
             rows.Reverse();
             return Task.FromResult<object?>(rows);
         });

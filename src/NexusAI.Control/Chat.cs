@@ -61,13 +61,17 @@ sealed partial class Window_
 
         // --- Header row ---
         var header = new DockPanel { Margin = new(0, 0, 0, 12), LastChildFill = false };
+        var titleBlock = new StackPanel { Orientation = Orientation.Vertical };
         var title = Text("Chat & Study Files", 24, Ice, FontWeights.SemiBold);
-        DockPanel.SetDock(title, Dock.Left);
-        header.Children.Add(title);
+        var savedNote = Text("Auto-saved locally", 12, Faint);
+        titleBlock.Children.Add(title);
+        titleBlock.Children.Add(savedNote);
+        DockPanel.SetDock(titleBlock, Dock.Left);
+        header.Children.Add(titleBlock);
 
         var searchBox = new TextBox
         {
-            Width = 220, Height = 30, FontSize = 14, Foreground = Ice, Background = nexusBg,
+            Width = 180, Height = 30, FontSize = 14, Foreground = Ice, Background = nexusBg,
             BorderBrush = borderCol, BorderThickness = new(1), Padding = new(8, 4, 8, 4),
             VerticalContentAlignment = VerticalAlignment.Center, CaretBrush = Signal, FontFamily = Anek,
             Margin = new(10, 0, 0, 0),
@@ -82,54 +86,121 @@ sealed partial class Window_
         };
         msgScroll.Resources.Add(typeof(System.Windows.Controls.Primitives.ScrollBar), Thin);
 
+        var loadedLimit = 200;
+        UIElement MakeBubble(JsonElement r)
+        {
+            var who = r.Str("who") ?? "owner";
+            var isOwner = who == "owner";
+            var text = r.Str("text") ?? "";
+            var session = r.Str("session") ?? "";
+            var stamp = When(r, "at");
+            var meta = Text($"{(isOwner ? "You" : "Nexus AI")} · {stamp}{(session.Length > 0 ? $" · {session}" : "")}", 12, isOwner ? Signal : Faint);
+            meta.HorizontalAlignment = isOwner ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            meta.Margin = new(4, 0, 4, 3);
+
+            var body = new TextBox
+            {
+                Text = text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
+                BorderThickness = new(0), Background = Brushes.Transparent,
+                Foreground = Ice, FontSize = 15, FontFamily = Anek, Padding = new(0),
+                IsTabStop = false,
+            };
+            var bubble = new Border
+            {
+                Background = isOwner ? ownerBg : nexusBg,
+                BorderBrush = isOwner ? Signal : borderCol,
+                BorderThickness = new(1),
+                CornerRadius = new(10),
+                Padding = new(14, 10, 14, 10),
+                MaxWidth = 620,
+                HorizontalAlignment = isOwner ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+                Child = body,
+            };
+            var item = new StackPanel
+            {
+                Margin = new(isOwner ? 60 : 0, 0, isOwner ? 0 : 60, 12),
+                HorizontalAlignment = isOwner ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+            };
+            item.Children.Add(meta);
+            item.Children.Add(bubble);
+            return item;
+        }
+
         async Task LoadTurns(string query = "", bool scrollEnd = true)
         {
-            var rows = await Call("turns", new { query, limit = 120 });
+            var rows = await Call("turns", new { query, limit = loadedLimit });
+            var count = rows.GetArrayLength();
             msgList.Children.Clear();
-            if (rows.GetArrayLength() == 0)
+            if (count == 0)
             {
+                savedNote.Text = query.Length == 0 ? "Auto-saved locally" : "0 matches · auto-saved locally";
                 msgList.Children.Add(Text(query.Length == 0 ? "No conversations yet. Ask anything or attach a college PDF below." : $"No messages match “{query}”.", 16, Mist).Gap(t: 24));
                 return;
             }
-            foreach (var r in rows.EnumerateArray())
+            if (count >= loadedLimit && loadedLimit < 2000)
             {
-                var who = r.Str("who") ?? "owner";
-                var isOwner = who == "owner";
-                var text = r.Str("text") ?? "";
-                var session = r.Str("session") ?? "";
-                var stamp = When(r, "at");
-                var meta = Text($"{(isOwner ? "You" : "Nexus AI")} · {stamp}{(session.Length > 0 ? $" · {session}" : "")}", 12, isOwner ? Signal : Faint);
-                meta.HorizontalAlignment = isOwner ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-                meta.Margin = new(4, 0, 4, 3);
-
-                var body = new TextBox
+                var older = Do("Load older messages", async () =>
                 {
-                    Text = text, IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
-                    BorderThickness = new(0), Background = Brushes.Transparent,
-                    Foreground = Ice, FontSize = 15, FontFamily = Anek, Padding = new(0),
-                    IsTabStop = false,
-                };
-                var bubble = new Border
-                {
-                    Background = isOwner ? ownerBg : nexusBg,
-                    BorderBrush = isOwner ? Signal : borderCol,
-                    BorderThickness = new(1),
-                    CornerRadius = new(10),
-                    Padding = new(14, 10, 14, 10),
-                    MaxWidth = 620,
-                    HorizontalAlignment = isOwner ? HorizontalAlignment.Right : HorizontalAlignment.Left,
-                    Child = body,
-                };
-                var item = new StackPanel
-                {
-                    Margin = new(isOwner ? 60 : 0, 0, isOwner ? 0 : 60, 12),
-                    HorizontalAlignment = isOwner ? HorizontalAlignment.Right : HorizontalAlignment.Left,
-                };
-                item.Children.Add(meta);
-                item.Children.Add(bubble);
-                msgList.Children.Add(item);
+                    loadedLimit = Math.Min(2000, loadedLimit + 300);
+                    await LoadTurns(searchBox.Text.Trim(), false);
+                }, Signal, 13.5);
+                older.HorizontalAlignment = HorizontalAlignment.Center;
+                older.Margin = new(0, 0, 0, 12);
+                msgList.Children.Add(older);
             }
+            foreach (var r in rows.EnumerateArray()) msgList.Children.Add(MakeBubble(r));
+            savedNote.Text = $"{count} shown · auto-saved in local history";
             if (scrollEnd) _ = Dispatcher.BeginInvoke(() => msgScroll.ScrollToEnd());
+        }
+
+        async Task ExportChat()
+        {
+            var query = searchBox.Text.Trim();
+            var defaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Nexus Study");
+            Directory.CreateDirectory(defaultDir);
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Save Nexus AI chat history",
+                InitialDirectory = defaultDir,
+                FileName = $"Nexus-Chat-{DateTime.Now:yyyy-MM-dd-HHmm}.md",
+                Filter = "Markdown (*.md)|*.md|Text file (*.txt)|*.txt",
+            };
+            if (dlg.ShowDialog(this) != true) return;
+            try
+            {
+                var all = new List<JsonElement>();
+                long before = long.MaxValue;
+                while (true)
+                {
+                    var page = await Call("turns", new { query, limit = 1000, before });
+                    var n = page.GetArrayLength();
+                    if (n == 0) break;
+                    var batch = page.EnumerateArray().Select(x => x.Clone()).ToList();
+                    all.InsertRange(0, batch);
+                    if (n < 1000) break;
+                    var oldest = batch[0].Num("id");
+                    if (oldest == null || (long)oldest >= before) break;
+                    before = (long)oldest;
+                }
+                var md = dlg.FileName.EndsWith(".md", StringComparison.OrdinalIgnoreCase);
+                var sb = new System.Text.StringBuilder();
+                sb.AppendLine(md ? "# Nexus AI Chat History" : "NEXUS AI CHAT HISTORY");
+                if (query.Length > 0) sb.AppendLine(md ? $"_Filter: {query}_" : $"Filter: {query}");
+                sb.AppendLine(md ? $"_Exported: {DateTime.Now:yyyy-MM-dd HH:mm} ({all.Count} messages)_" : $"Exported: {DateTime.Now:yyyy-MM-dd HH:mm} ({all.Count} messages)");
+                sb.AppendLine();
+                foreach (var r in all)
+                {
+                    var speaker = (r.Str("who") ?? "owner") == "owner" ? "You" : "Nexus AI";
+                    var session = r.Str("session") ?? "";
+                    var stamp = When(r, "at");
+                    var text = r.Str("text") ?? "";
+                    if (md) sb.AppendLine($"**{speaker}** · {stamp}{(session.Length > 0 ? $" · {session}" : "")}  \n{text}\n");
+                    else sb.AppendLine($"[{stamp}] {speaker}{(session.Length > 0 ? $" ({session})" : "")}:\n{text}\n");
+                }
+                await File.WriteAllTextAsync(dlg.FileName, sb.ToString(), System.Text.Encoding.UTF8);
+                Say?.Invoke($"Saved {all.Count} messages to {Path.GetFileName(dlg.FileName)}.");
+            }
+            catch (Exception ex) { Say?.Invoke($"Couldn't save chat history: {ex.Message}"); }
         }
 
         var controls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -140,11 +211,14 @@ sealed partial class Window_
             if (speakToggle != null) ((TextBlock)speakToggle.Content).Text = _chatSpeak ? "Voice: On" : "Voice: Off";
             return Task.CompletedTask;
         }, Mist, 14);
-        speakToggle.Margin = new(0, 0, 14, 0);
+        speakToggle.Margin = new(0, 0, 12, 0);
+        var saveBtn = Do("Save chat", ExportChat, Signal, 14);
+        saveBtn.Margin = new(0, 0, 10, 0);
         var refreshBtn = Do("Refresh", () => LoadTurns(searchBox.Text.Trim()), Signal, 14);
         refreshBtn.Margin = new(0, 0, 8, 0);
-        searchBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await LoadTurns(searchBox.Text.Trim(), false); };
+        searchBox.KeyDown += async (_, e) => { if (e.Key == Key.Enter) { loadedLimit = 200; await LoadTurns(searchBox.Text.Trim(), false); } };
         controls.Children.Add(speakToggle);
+        controls.Children.Add(saveBtn);
         controls.Children.Add(refreshBtn);
         controls.Children.Add(searchBox);
         DockPanel.SetDock(controls, Dock.Right);
