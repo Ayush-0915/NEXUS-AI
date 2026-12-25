@@ -144,7 +144,7 @@ public static class Router
         ("knowledge", @"^(tell me about|who (is|was|are)|what (is|are|was)( an?| the)?|explain|define)\s+(?<topic>.+?)[?.!]*$|^(?<topic>.+?) (kaun (hai|the|tha|thi)|kya (hai|hota hai|hoti hai)|ke baare mein batao|ke bare me batao|कौन (है|थे|था|थी)|क्या (है|होता है|होती है)|के बारे में बताओ)[?.!।]*$"),
     }).Select(r => (r.Item1, new Regex(r.Item2.Normalize(), O))).ToArray();
 
-    static readonly Regex Wake = new(@"^\s*(hey|ok|okay|hi|arre|sun|suno|अरे|सुनो)?[ ,]*(?:(jarvis|जार्विस|जारविस|nexus|itaachi|नेक्सस|इटाची)(?!\w)[ ,.!:।]*)+", O);
+    static readonly Regex Wake = new(@"^\s*(hey|ok|okay|hi|arre|sun|suno|अरे|सुनो)?[ ,]*(?:(jarvis|जार्विस|जारविस|nex[aeiu]s|next\s+us|itaachi|नेक?सस|इटाची)(?!\w)[ ,.!:।]*)+", O);
     static readonly Regex Chain = new(@"(?<!\w)(and then|then|after that|aur phir|uske baad|और फिर|उसके बाद)(?!\w)", O);
     static readonly Regex Join = new(@"(?<!\w)(and|aur|और)(?!\w)", O);
     static readonly HashSet<string> HinglishWords = ["hai", "karo", "kar", "kya", "mujhe", "mera", "meri", "kholo", "khol", "ka", "ki", "ke", "ko", "aaj", "kal", "batao", "nahi", "haan", "aur", "mein", "yaad", "kaun", "kahan", "kitna", "raha", "gaya", "gayi", "abhi", "tum", "bhai", "dikhao", "wala", "wali", "chahiye", "dena", "lagao", "band", "ruko", "ruk", "jao", "bas", "chup", "raho"];

@@ -82,7 +82,10 @@ public sealed class Conversation : IVoice, IDisposable
         // Only while Nexus AI itself is talking out loud, with no echo cancelling, might it be hearing its own voice.
         if (State is Talk.Listening or Talk.Thinking || !_wake) return;
         if (State == Talk.Speaking && !_mic.Echo && !k.Settings.Flag("voice.headphones") && DateTime.UtcNow - _speechAt > TimeSpan.FromSeconds(1.9)) { Log.Info("heard the name while talking; it may have been my own voice, so I carried on"); return; }
-        if (k.Attention.Mode(k.Presence).Mode is (Quiet.Meeting or Quiet.Recording or Quiet.Privacy) and var quiet) { Log.Info($"heard the name, but {quiet} mode is on"); return; }
+        var mode = k.Attention.Mode(k.Presence).Mode;
+        if (mode is Quiet.Meeting or Quiet.Recording or Quiet.Privacy) { Log.Info($"heard the name, but {mode} mode is on"); return; }
+        // Saying "Hey Nexus" wakes it out of sleep / quiet mode so it starts listening right away.
+        if (mode is Quiet.Quiet or Quiet.DoNotDisturb or Quiet.Break) k.Settings.Set("quiet.mode", "None", Origin.Owner);
         Log.Info("heard the name"); _held = [.. _past]; _wokenNow = _named = true; _wokeAt = DateTime.UtcNow; if (State == Talk.Speaking) Hush(); Task.Run(Listen);
     }
     void Began()
@@ -188,7 +191,7 @@ public sealed class Conversation : IVoice, IDisposable
     }
 
     /// <summary>Whether a name of mine, or a near spelling of one, is among the first words.</summary>
-    public static bool Called(string heard) => Regex.IsMatch(string.Join(' ', heard.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(4)), @"Nexus(\s+AI)?|नेक्सस|(?<!\w)j[aeu]\w*[rvw]\w*s(?!\w)|ज[ाे][\w\p{M}]*[वब][\w\p{M}]*स", RegexOptions.IgnoreCase);
+    public static bool Called(string heard) => Regex.IsMatch(string.Join(' ', heard.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(4)), @"(?<!\w)(?:nex[aeiu]s|nek+s[aeiu]s|next\s+(?:us|is))(\s+AI)?(?!\w)|नेक?सस|(?<!\w)j[aeu]\w*[rvw]\w*s(?!\w)|ज[ाे][\w\p{M}]*[वब][\w\p{M}]*स", RegexOptions.IgnoreCase);
 
     // ------------------------------------------------------------ on this PC
 
