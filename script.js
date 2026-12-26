@@ -3,6 +3,29 @@
 const PRE_REG_ENDPOINT = "";
 const OWNER_EMAIL = "ayushofficaluse@gmail.com";
 
+// Live Nexus Blue / Mangekyō Sharingan theme toggle
+const themeBtn = document.getElementById("themeToggle");
+const themeLabel = document.getElementById("themeLabel");
+function applyTheme(mode, syncShot = false) {
+  const isRed = mode === "sharingan";
+  if (isRed) document.documentElement.setAttribute("data-theme", "sharingan");
+  else document.documentElement.removeAttribute("data-theme");
+  if (themeLabel) themeLabel.textContent = isRed ? "Nexus Blue" : "Sharingan";
+  try { localStorage.setItem("nexus_site_theme", mode); } catch {}
+  if (syncShot) {
+    const targetImg = isRed ? "assets/sharingan.jpg" : "assets/cockpit.jpg";
+    const tab = [...document.querySelectorAll(".stage-tab")].find((t) => t.dataset.img === targetImg);
+    tab?.click();
+  }
+}
+const savedTheme = (() => { try { return localStorage.getItem("nexus_site_theme"); } catch { return null; } })();
+if (savedTheme === "sharingan") applyTheme("sharingan", false);
+themeBtn?.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "sharingan" ? "blue" : "sharingan";
+  applyTheme(next, true);
+  showToast(next === "sharingan" ? "MANGEKYŌ SHARINGAN" : "NEXUS BLUE MODE");
+});
+
 // Live IST clock
 function updateClock() {
   const el = document.getElementById("istClock");
