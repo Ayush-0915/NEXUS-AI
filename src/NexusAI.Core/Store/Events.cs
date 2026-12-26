@@ -52,11 +52,12 @@ public sealed class Settings(Db db, IClock clock)
     public bool Flag(string key, bool fallback = false) => Get(key) is { } v ? v is "true" or "1" or "on" : fallback;
     public double Number(string key, double fallback) => double.TryParse(Get(key), System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : fallback;
     public TimeOnly Time(string key, string fallback) => TimeOnly.TryParse(Get(key), System.Globalization.CultureInfo.InvariantCulture, out var t) ? t : TimeOnly.Parse(fallback, System.Globalization.CultureInfo.InvariantCulture);
-    public Dictionary<string, string> All() => db.Query("SELECT key,value FROM settings ORDER BY key", null, r => (r.Str("key"), r.Str("value"))).ToDictionary(x => x.Item1, x => x.Item2);
+    public Dictionary<string, string> All() => db.Query("SELECT key,value FROM settings WHERE key IS NOT NULL ORDER BY key", null, r => (r.Str("key"), r.Str("value") ?? "")).ToDictionary(x => x.Item1, x => x.Item2);
 
     /// <summary>Settings decide what Nexus AI may do, so only the owner can change them.</summary>
     public void Set(string key, string value, Origin by)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
         if (by is not Origin.Owner) throw new UnauthorizedAccessException($"Only the owner can change settings (attempted by {by}: {key}).");
         db.Exec("INSERT INTO settings VALUES($key,$value,$now) ON CONFLICT(key) DO UPDATE SET value=$value, updated=$now", new { key, value, now = clock.Now });
     }
