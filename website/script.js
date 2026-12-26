@@ -97,6 +97,13 @@ document.getElementById("stageZoom")?.addEventListener("click", () => {
   lightboxCap.textContent = `${stageLabel.textContent} — ${stageCaption.textContent}`;
   lightbox.hidden = false;
 });
+document.querySelectorAll("[data-zoom]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    lightboxImg.src = btn.dataset.zoom;
+    lightboxCap.textContent = `${btn.dataset.label} — ${btn.dataset.cap}`;
+    lightbox.hidden = false;
+  });
+});
 document.getElementById("lightboxClose")?.addEventListener("click", () => (lightbox.hidden = true));
 lightbox?.addEventListener("click", (e) => {
   if (e.target === lightbox) lightbox.hidden = true;
