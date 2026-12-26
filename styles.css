@@ -383,13 +383,29 @@ code, kbd { font-family: var(--font-mono); font-size: 0.88em; }
   background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
   border-block: 1px solid var(--line);
 }
-/* Setup band now matches Nexus AI's deep glass HUD theme instead of white paper */
+/* Setup band: distinct Deep-Focus Amber Gold + Emerald palette (from Kit.cs) so Download & Launch pop */
 .band-paper {
+  --setup-bg: #100d08;
+  --setup-surface: #17130d;
+  --setup-code: #0a0806;
+  --setup-accent: #f5b85c;      /* Kit.Amber — Deep Focus gold */
+  --setup-accent-soft: rgba(245, 184, 92, 0.14);
+  --setup-accent-glow: rgba(245, 184, 92, 0.28);
+  --setup-line: rgba(245, 184, 92, 0.28);
+  --setup-go: #8cd6a8;          /* Kit.Good — emerald download CTA */
+  --setup-go-glow: rgba(140, 214, 168, 0.30);
+
   background:
-    radial-gradient(ellipse 65% 50% at 85% 20%, var(--volt-soft), transparent 70%),
-    var(--bg-2);
+    radial-gradient(ellipse 65% 55% at 15% 18%, rgba(245, 184, 92, 0.15), transparent 68%),
+    radial-gradient(ellipse 55% 45% at 88% 82%, rgba(140, 214, 168, 0.11), transparent 70%),
+    linear-gradient(180deg, #0e0b07 0%, #130f09 50%, #0d0a07 100%);
   color: var(--ink);
-  border-block: 1px solid var(--line);
+  border-block: 1px solid var(--setup-line);
+}
+.band-paper .tag-dark {
+  background: var(--setup-accent-soft);
+  color: var(--setup-accent);
+  border-color: var(--setup-accent);
 }
 .section-head { max-width: 720px; margin-bottom: 2.6rem; }
 .section-head h2 {
@@ -402,9 +418,10 @@ code, kbd { font-family: var(--font-mono); font-size: 0.88em; }
 }
 .section-head p { margin: 0; color: var(--ink-dim); font-size: 1.03rem; }
 .underline-volt {
-  color: var(--volt);
-  border-bottom: 3px solid var(--volt);
+  color: var(--setup-accent);
+  border-bottom: 3px solid var(--setup-accent);
   padding-inline: 0.05em;
+  text-shadow: 0 0 22px var(--setup-accent-soft);
 }
 
 .tag {
@@ -702,8 +719,8 @@ code, kbd { font-family: var(--font-mono); font-size: 0.88em; }
 }
 .tab-bar {
   display: inline-flex;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  border: 1px solid var(--setup-line);
+  background: var(--setup-code);
   border-radius: 9px;
   overflow: hidden;
   margin-bottom: 1.5rem;
@@ -715,10 +732,10 @@ code, kbd { font-family: var(--font-mono); font-size: 0.88em; }
   padding: 0.64rem 1.15rem;
   border: 0;
   background: transparent;
-  color: var(--ink-dim);
+  color: #c8bca8;
   cursor: pointer;
 }
-.tab-btn.active { background: var(--volt); color: var(--ink-dark); }
+.tab-btn.active { background: var(--setup-accent); color: #161006; box-shadow: 0 0 18px var(--setup-accent-soft); }
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2rem; }
@@ -726,35 +743,61 @@ code, kbd { font-family: var(--font-mono); font-size: 0.88em; }
   display: grid;
   grid-template-columns: 40px 1fr;
   gap: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--setup-surface);
+  border: 1px solid var(--setup-line);
   border-radius: 12px;
   padding: 1.25rem;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
+}
+.steps li.step-download {
+  border-color: rgba(140, 214, 168, 0.55);
+  background: linear-gradient(135deg, rgba(140, 214, 168, 0.08) 0%, var(--setup-surface) 60%);
+  box-shadow: 0 0 28px rgba(140, 214, 168, 0.14);
+}
+.steps li.step-download .step-num {
+  background: rgba(140, 214, 168, 0.16);
+  border-color: var(--setup-go);
+  color: var(--setup-go);
 }
 .step-num {
   width: 36px; height: 36px;
   display: grid; place-items: center;
   border-radius: 8px;
-  background: var(--volt-soft);
-  border: 1px solid var(--volt);
-  color: var(--volt);
+  background: var(--setup-accent-soft);
+  border: 1px solid var(--setup-accent);
+  color: var(--setup-accent);
   font-family: var(--font-mono);
   font-weight: 700;
 }
-.steps strong { font-size: 1.05rem; color: var(--ink); }
-.steps p { margin: 0.3rem 0 0.65rem; font-size: 0.93rem; color: var(--ink-dim); }
-.steps p a { color: var(--volt); text-decoration: underline; font-weight: 600; }
-.steps p code { color: var(--volt); background: var(--volt-soft); padding: 0.08rem 0.34rem; border-radius: 4px; }
-.inline-link { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: var(--volt); text-decoration: underline; }
+.steps strong { font-size: 1.05rem; color: #fbf7ef; }
+.steps p { margin: 0.3rem 0 0.65rem; font-size: 0.93rem; color: #c8bca8; }
+.steps p a { color: var(--setup-accent); text-decoration: underline; font-weight: 600; }
+.steps p code { color: var(--setup-accent); background: var(--setup-accent-soft); padding: 0.08rem 0.34rem; border-radius: 4px; }
+.inline-link { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700; color: var(--setup-go); text-decoration: underline; }
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--setup-go);
+  color: #071b11;
+  border: 1px solid var(--setup-go);
+  padding: 0.6rem 1.05rem;
+  border-radius: 8px;
+  box-shadow: 0 0 22px var(--setup-go-glow);
+  transition: transform 0.14s ease, box-shadow 0.16s ease;
+}
+.btn-download:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(140, 214, 168, 0.48); }
 .code-box {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  background: #06090e;
-  color: var(--volt);
-  border: 1px solid var(--line);
+  background: var(--setup-code);
+  color: var(--setup-accent);
+  border: 1px solid var(--setup-line);
   padding: 0.75rem 0.9rem;
   border-radius: 8px;
   font-family: var(--font-mono);
@@ -768,41 +811,41 @@ code, kbd { font-family: var(--font-mono); font-size: 0.88em; }
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--line);
+  background: var(--setup-surface);
+  color: #fbf7ef;
+  border: 1px solid var(--setup-line);
   border-radius: 5px;
   padding: 0.3rem 0.55rem;
   cursor: pointer;
 }
-.copy-btn:hover { background: var(--volt); color: var(--ink-dark); border-color: var(--volt); }
+.copy-btn:hover { background: var(--setup-go); color: #071b11; border-color: var(--setup-go); }
 
 .setup-side {
-  background: var(--surface);
+  background: var(--setup-surface);
   color: var(--ink);
   border-radius: var(--radius);
   padding: 1.5rem;
-  border: 1px solid var(--line);
-  box-shadow: 0 0 28px var(--volt-soft);
+  border: 1px solid var(--setup-line);
+  box-shadow: 0 0 30px var(--setup-accent-soft);
 }
-.setup-side h3 { margin: 0; font-family: var(--font-display); font-size: 1.45rem; }
-.side-note { margin: 0.25rem 0 1.1rem; font-size: 0.86rem; color: var(--ink-dim); }
+.setup-side h3 { margin: 0; font-family: var(--font-display); font-size: 1.45rem; color: #fbf7ef; }
+.side-note { margin: 0.25rem 0 1.1rem; font-size: 0.86rem; color: #c8bca8; }
 .key-list { display: grid; gap: 0.65rem; }
 .key-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.85rem; }
 .key-row kbd {
-  background: #06090e;
-  border: 1px solid var(--line);
+  background: var(--setup-code);
+  border: 1px solid var(--setup-line);
   border-bottom-width: 2px;
-  color: var(--volt);
+  color: var(--setup-accent);
   padding: 0.25rem 0.55rem;
   border-radius: 6px;
   font-size: 0.74rem;
   white-space: nowrap;
 }
-.key-row span { color: var(--ink-dim); text-align: right; }
+.key-row span { color: #d6cbb9; text-align: right; }
 .mini-shot { margin-top: 1.4rem; }
-.mini-shot img { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
-.mini-shot span { display: block; margin-top: 0.45rem; font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-faint); }
+.mini-shot img { width: 100%; border-radius: 8px; border: 1px solid var(--setup-line); display: block; }
+.mini-shot span { display: block; margin-top: 0.45rem; font-family: var(--font-mono); font-size: 0.7rem; color: #a89a84; }
 
 /* Contact + Pre-Reg Split */
 .split-grid {
