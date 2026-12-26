@@ -1,6 +1,6 @@
-// Optional: paste your Formspree / Web3Forms / Google Apps Script endpoint here to collect submissions online.
-// Leave empty to save locally + open a ready-to-send email draft to OWNER_EMAIL.
-const PRE_REG_ENDPOINT = "";
+// Free, zero-signup email backend (one-time Gmail activation link on the first submission).
+// Swap with a Formspree or Web3Forms URL anytime if you prefer a dashboard.
+const PRE_REG_ENDPOINT = "https://formsubmit.co/ajax/ayushofficaluse@gmail.com";
 const OWNER_EMAIL = "ayushofficaluse@gmail.com";
 
 // Live Nexus Blue / Mangekyō Sharingan theme toggle
@@ -269,18 +269,50 @@ form?.addEventListener("submit", async (e) => {
   submitBtn.disabled = true;
   submitBtn.textContent = "SAVING PASS...";
 
-  // Optional live backend submission
+  // Live backend submission (FormSubmit / Formspree / Web3Forms) with 8s timeout so UI never hangs
   let sentRemote = false;
+  let remoteNote = "";
   if (PRE_REG_ENDPOINT) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
     try {
+      const payload = PRE_REG_ENDPOINT.includes("formsubmit.co")
+        ? {
+            _subject: `Nexus AI Early Access (${entry.ticket}) — ${name}`,
+            _template: "table",
+            _captcha: "false",
+            _replyto: email,
+            "Pass ID": entry.ticket,
+            Name: name,
+            Email: email,
+            "Windows Version": os,
+            Handle: entry.handle,
+            "Using Nexus For": entry.interests.join(", "),
+            Note: entry.note,
+            "Submitted At": entry.createdAt,
+          }
+        : entry;
       const res = await fetch(PRE_REG_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(entry),
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
       });
-      sentRemote = res.ok;
+      const data = await res.json().catch(() => ({}));
+      const msg = String(data.message || "");
+      if (res.ok && (data.success === true || data.success === "true" || !PRE_REG_ENDPOINT.includes("formsubmit.co"))) {
+        sentRemote = true;
+      } else if (msg.toLowerCase().includes("activation")) {
+        sentRemote = true;
+        remoteNote = "Activation email sent to Ayushh — once activated, all signups arrive automatically.";
+      } else if (msg) {
+        remoteNote = `Email service note: ${msg} — click “Send via Email” below to deliver it right now.`;
+      }
     } catch {
       sentRemote = false;
+      remoteNote = "Couldn't reach the auto-mail service right now — click “Send via Email” below to send straight to Ayushh.";
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -306,7 +338,7 @@ form?.addEventListener("submit", async (e) => {
   document.getElementById("ticketName").textContent = `You're locked in, ${name.split(" ")[0]}.`;
   document.getElementById("ticketMeta").textContent =
     `${email} · ${os}\nFocus: ${entry.interests.join(", ")}\n` +
-    (sentRemote ? "Submitted online — check your inbox for the next drop." : "Saved locally! Hit “Send via Email” to send this straight to Ayushh.");
+    (remoteNote || (sentRemote ? "Sent straight to Ayushh's inbox — check your email for the next drop." : "Saved locally! Hit “Send via Email” to send this straight to Ayushh."));
 
   form.hidden = true;
   ticket.hidden = false;
