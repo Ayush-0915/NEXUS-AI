@@ -77,9 +77,9 @@
         </h1>
 
         <p class="hero-sub">
-          No bloat. No weird tracking. One glass-cockpit Windows assistant that wakes on
-          <kbd>“Hey Nexus”</kbd>, replies in English, Hindi, or Hinglish, reads your college PDFs,
-          catches bugs in your code, and asks before doing anything risky.
+          Think of Nexus AI as a smart helper that lives inside your Windows PC. Just talk to it — no mouse needed.
+          It saves every chat locally on your computer, lets you upload PDFs or code files to get answers,
+          helps you write and fix code, and automates your daily work using only your voice.
         </p>
 
         <div class="hero-cta">
@@ -183,6 +183,143 @@
             <div class="c-out" id="demoOutput">Wake word matched (@NEXUS). Quiet mode cleared, mic switched to Listening. What are we building, Ayushh?</div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Plain-word Visual Spotlight (with real screenshots) -->
+    <section class="section container" id="showcase">
+      <div class="section-head reveal">
+        <span class="tag tag-volt">IN PLAIN WORDS</span>
+        <h2>What Nexus AI actually does<br />for you every day.</h2>
+        <p>No tech jargon. Here are the 4 things you'll use most — shown straight from the real app.</p>
+      </div>
+
+      <div class="spotlights">
+        <!-- 1. Local Chat Saving + File Upload -->
+        <article class="spotlight reveal">
+          <div class="spot-media">
+            <button class="spot-img-btn" data-zoom="assets/chat.jpg" data-label="CHAT &amp; STUDY FILES" data-cap="Every voice and typed message is auto-saved locally. Upload PDFs or code files with Attach file and export the chat anytime.">
+              <img src="assets/chat.jpg" alt="Nexus AI Chat and Study Files window showing auto-saved history and Attach file button" />
+            </button>
+          </div>
+          <div class="spot-copy">
+            <span class="card-k">01 // SAVED CHATS &amp; FILE UPLOAD</span>
+            <h3>Your chats stay saved on your PC. Upload any file &amp; get answers.</h3>
+            <p>
+              Close Nexus AI, restart your laptop — your whole conversation is still right there inside the
+              <strong>Chat</strong> tab. You can search old talks, load older messages, or hit <strong>Save chat</strong>
+              to download them as a file.
+            </p>
+            <p>
+              Need help with homework or notes? Click <strong>Attach file</strong>, pick a college PDF, notes file,
+              or code file, and ask your question. Nexus reads it and explains it in simple steps.
+            </p>
+            <ul class="pill-list">
+              <li>Auto-saved locally on PC</li>
+              <li>Export to .md or .txt</li>
+              <li>Upload PDFs &amp; code files</li>
+              <li>Search past chats</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 2. Voice-Only Automation -->
+        <article class="spotlight spotlight-flip reveal">
+          <div class="spot-media">
+            <button class="spot-img-btn" data-zoom="assets/cockpit.jpg" data-label="HANDS-FREE VOICE CONTROL" data-cap="Control Windows with just your voice — open apps, search YouTube, check RAM/battery, and pause/wake hands-free.">
+              <img src="assets/cockpit.jpg" alt="Nexus AI live glass cockpit ready for hands-free voice commands" />
+            </button>
+          </div>
+          <div class="spot-copy">
+            <span class="card-k">02 // HANDS-FREE AUTOMATION</span>
+            <h3>Automate your work with just your voice. No mouse needed.</h3>
+            <p>
+              You don't have to click through menus anymore. Just say <strong>“Hey Nexus”</strong> and tell it what
+              to do — open apps, search YouTube, change volume, skip songs, check your battery/RAM/storage, snap windows,
+              or even click buttons on your screen.
+            </p>
+            <p>
+              Busy for a minute? Say <strong>“wait”</strong> and it pauses right away without sending any sound to
+              the internet. Say <strong>“listen”</strong> or <strong>“Hey Nexus”</strong> and it wakes right back up.
+            </p>
+            <ul class="pill-list">
+              <li>Hands-free PC control</li>
+              <li>English, Hindi &amp; Hinglish</li>
+              <li>“wait” pauses locally</li>
+              <li>“listen” wakes it up</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 3. Coding & Bug-Finding -->
+        <article class="spotlight reveal">
+          <div class="spot-media">
+            <div class="code-showcase" aria-label="Example coding and bug check session">
+              <div class="cs-head">
+                <span class="c-dots"><i></i><i></i><i></i></span>
+                <span>Documents\Nexus Code\ // bug check</span>
+                <span class="cs-pill">NO EXECUTION</span>
+              </div>
+              <pre class="cs-body"><code><span class="cs-dim">&gt; You: Check calc.py and find the bug</span>
+
+<span class="cs-bad">BUG FOUND</span> — calc.py (line 4):
+  4 | def add(a, b)
+                    ^ missing ':'
+
+<span class="cs-ok">FIXED &amp; SAVED</span> → Documents\Nexus Code\calc.py
+  4 | def add(a, b):
+  5 |     return a + b
+
+<span class="cs-ok">PASS</span> — Python syntax OK (0 syntax errors).</code></pre>
+            </div>
+          </div>
+          <div class="spot-copy">
+            <span class="card-k">03 // CODING &amp; BUG FINDER</span>
+            <h3>It writes programs and finds bugs for you.</h3>
+            <p>
+              Stuck on code? Tell Nexus what program you want (Python, C#, JavaScript, HTML, CSS, C++, Java, SQL)
+              and it writes clean code and saves it straight into <strong>Documents\Nexus Code\</strong>.
+            </p>
+            <p>
+              Already have code that isn't working? Attach the file in Chat or give its path. Nexus reads it line by line,
+              checks it safely <em>without running risky code</em>, shows the exact bug and line number, and helps you fix it.
+            </p>
+            <ul class="pill-list">
+              <li>Writes ready-to-use files</li>
+              <li>Line-by-line bug check</li>
+              <li>Safe static checks</li>
+              <li>Explains fixes simply</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 4. Connected Daily Apps (Safe & Local) -->
+        <article class="spotlight spotlight-flip reveal">
+          <div class="spot-media">
+            <button class="spot-img-btn" data-zoom="assets/connections.jpg" data-label="CONNECTED ACCOUNTS" data-cap="Gmail, Calendar, Drive, YouTube, and GitHub connected with your own encrypted keys — zero middleman servers.">
+              <img src="assets/connections.jpg" alt="Nexus AI Connections screen showing Gmail, Calendar, Drive, YouTube, and GitHub connected" />
+            </button>
+          </div>
+          <div class="spot-copy">
+            <span class="card-k">04 // DAILY APPS &amp; PRIVACY</span>
+            <h3>Your everyday apps in one place. Your data stays yours.</h3>
+            <p>
+              Connect <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Drive</strong>,
+              <strong>YouTube</strong>, and <strong>GitHub</strong> once. Nexus checks your updates and helps you
+              stay on top of work without jumping across ten browser tabs.
+            </p>
+            <p>
+              Every API key and password stays encrypted inside your own Windows PC — no tracking, no random cloud
+              database, and it always asks before doing anything risky.
+            </p>
+            <ul class="pill-list">
+              <li>5+ apps connected</li>
+              <li>Encrypted on your PC</li>
+              <li>Asks before risky actions</li>
+              <li>Emergency stop anytime</li>
+            </ul>
+          </div>
+        </article>
       </div>
     </section>
 
