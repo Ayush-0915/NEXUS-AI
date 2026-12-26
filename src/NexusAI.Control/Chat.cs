@@ -255,8 +255,8 @@ sealed partial class Window_
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Attach a PDF or notes file for Nexus AI",
-                Filter = "Study files (*.pdf;*.txt;*.md;*.csv)|*.pdf;*.txt;*.md;*.csv|All files (*.*)|*.*",
+                Title = "Attach a PDF, notes, or code file for Nexus AI",
+                Filter = "Study & code files (*.pdf;*.txt;*.md;*.csv;*.py;*.cs;*.js;*.ts;*.jsx;*.tsx;*.java;*.c;*.cpp;*.h;*.html;*.css;*.sql;*.json;*.xml;*.yaml;*.yml;*.ps1;*.sh;*.go;*.rs)|*.pdf;*.txt;*.md;*.csv;*.py;*.cs;*.js;*.ts;*.jsx;*.tsx;*.java;*.c;*.cpp;*.h;*.html;*.css;*.sql;*.json;*.xml;*.yaml;*.yml;*.ps1;*.sh;*.go;*.rs|All files (*.*)|*.*",
             };
             if (dlg.ShowDialog(this) != true) return Task.CompletedTask;
             try
@@ -291,11 +291,16 @@ sealed partial class Window_
             var raw = input.Text.Trim();
             var attached = _attachedPath;
             if (raw.Length == 0 && attached == null) return;
+            var isCode = attached != null && Path.GetExtension(attached).ToLowerInvariant() is ".py" or ".cs" or ".js" or ".mjs" or ".cjs" or ".ts" or ".jsx" or ".tsx" or ".java" or ".c" or ".cpp" or ".h" or ".hpp" or ".go" or ".rs" or ".php" or ".rb" or ".kt" or ".swift" or ".html" or ".css" or ".scss" or ".sql" or ".json" or ".xml" or ".xaml" or ".csproj" or ".yaml" or ".yml" or ".sh" or ".ps1";
             var prompt = attached == null
                 ? raw
                 : raw.Length == 0
-                    ? $"Read \"{attached}\" and teach me the key topics and questions step by step like a personal teacher."
-                    : $"Read \"{attached}\" and help me with: {raw}";
+                    ? isCode
+                        ? $"Read \"{attached}\" with code_read, run code_check, find any bugs or issues with exact line numbers, and explain how to fix them."
+                        : $"Read \"{attached}\" and teach me the key topics and questions step by step like a personal teacher."
+                    : isCode
+                        ? $"Check the code file \"{attached}\" (use code_read and code_check) and help me with: {raw}"
+                        : $"Read \"{attached}\" and help me with: {raw}";
             input.Clear();
             _attachedPath = null;
             chipPanel.Visibility = Visibility.Collapsed;

@@ -149,6 +149,7 @@ public class LiveVoiceTests : IDisposable
         var before = AudioSent(); for (int i = 0; i < 8; i++) _mic.Feed(new float[512]); await Task.Delay(200);
         Assert.Equal(before, AudioSent()); Assert.True(_mic.Running); Assert.Equal(Talk.Waiting, v.State);
         // Simulate wake word ("listen" / "Hey Nexus" / "Nexus").
+        g.Script = null;
         const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         typeof(Conversation).GetField("_speechAt", own)!.SetValue(v, DateTime.UtcNow.AddSeconds(-30));
         typeof(Conversation).GetMethod("Woke", own)!.Invoke(v, null);

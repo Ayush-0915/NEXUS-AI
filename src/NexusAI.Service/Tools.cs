@@ -89,7 +89,7 @@ public static class Tools
     public static string Doing(string tool) => tool switch
     {
         "web_read" => "Reading a page", "news_search" => "Checking the news", "look_up" => "Looking it up", "github_search" => "Searching GitHub", "app_open" => "Opening an app", "page_open" => "Opening a page", "press" => "Pressing it", "type_text" => "Typing", "screen_look" => "Looking at the screen", "scroll" => "Scrolling", "plan_read" => "Checking your plan", "task_add" or "task_set" => "Updating your tasks",
-        "memory_search" => "Remembering", "memory_save" => "Saving that", "conversation_search" => "Looking through past conversations", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "window" => "Arranging windows", "file_find" => "Looking for the file", "file_open" => "Opening a file", "pdf_read" => "Reading your PDF", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "current_time" => "Checking the time", "video_plan" => "Planning the video", _ => "Working on it",
+        "memory_search" => "Remembering", "memory_save" => "Saving that", "conversation_search" => "Looking through past conversations", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "window" => "Arranging windows", "file_find" => "Looking for the file", "file_open" => "Opening a file", "pdf_read" => "Reading your PDF", "code_read" => "Reading code", "code_write" => "Writing code", "code_check" => "Checking code for bugs", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "current_time" => "Checking the time", "video_plan" => "Planning the video", _ => "Working on it",
     };
 
     /// <summary>Tools that do something to a window, so they are judged by what the owner said.</summary>
@@ -268,6 +268,35 @@ public static class Tools
                 var more = end < total ? $"\n[More pages left: call pdf_read with from_page={end + 1} to continue.]" : "";
                 var body2 = text.Length > 6500 ? text[..6500] + "\n…(truncated; read fewer pages at a time)" : text;
                 return Wrap($"{Path.GetFileName(p)} (pages {start}-{end} of {total})", body2 + more);
+            }),
+            new("code_read", "Read a source code file with 1-indexed line numbers from the owner's folders (Downloads, Desktop, Documents, Nexus Code). Never ask the owner for the full path first: pass a bare filename directly (checks Documents\\Nexus Code) or call file_find.", Obj(new { path = S("full path or bare filename (e.g. 'app.py')") , from_line = new { type = "integer", description = "1-indexed start line, default 1" }, lines = new { type = "integer", description = "number of lines to read (1-400), default 200" } }, "path"), async (e, c) =>
+            {
+                run.Private = true;
+                var (full, err) = Coder.ResolveReadPath(Files.Roots(k), Need(e, "path"));
+                if (err != null || full == null) return $"NOT DONE. {err}";
+                var (total, start, end, body, readErr) = await Coder.ReadNumbered(full, (int)(e.Num("from_line") ?? 1), (int)(e.Num("lines") ?? 200), c);
+                if (readErr != null) return $"NOT DONE. {readErr}";
+                var more = end < total ? $"\n[More lines left: call code_read with from_line={end + 1} to continue.]" : "";
+                return Wrap($"{Path.GetFileName(full)} (lines {start}-{end} of {total})", body + more);
+            }),
+            new("code_write", "Write a new program or save fixed source code to a file. Relative filenames are saved inside Documents\\Nexus Code. Call code_check afterwards to verify syntax.", Obj(new { path = S("filename (e.g. 'calculator.py') or full path inside Documents/Desktop/Downloads"), content = S("complete source code to write") }, "path", "content"), async (e, c) =>
+            {
+                var (full, err) = Coder.ResolveWritePath(Files.Roots(k), Need(e, "path"));
+                if (err != null || full == null) return $"NOT DONE. {err}";
+                var code = e.Str("content") ?? throw new ArgumentException("“content” is required.");
+                return await Act("file.open", new { path = full, write = true }, $"Write code to {Path.GetFileName(full)}", async ct =>
+                {
+                    var (_, lines, wErr) = await Coder.WriteFile(full, code, ct);
+                    return wErr != null ? new Outcome(false, wErr) : new Outcome(true, $"Saved {lines} lines to {full}.", File.Exists(full));
+                }, c);
+            }),
+            new("code_check", "Check a source code file for real syntax/structure errors without running it (uses Python ast.parse for .py, node --check for .js, JSON/XML parsers, and bracket/comment balance checks for other languages). Never ask for the full path first: pass a bare filename directly or call file_find.", Obj(new { path = S("full path or bare filename (e.g. 'app.py')") }, "path"), async (e, c) =>
+            {
+                run.Private = true;
+                var (full, err) = Coder.ResolveReadPath(Files.Roots(k), Need(e, "path"));
+                if (err != null || full == null) return $"NOT DONE. {err}";
+                var (ok, summary) = await Coder.CheckSyntax(full, c);
+                return $"{(ok ? "PASS" : "BUG FOUND")} — {Path.GetFileName(full)}: {summary}";
             }),
             new("remind", "Remind the owner of something at a time. It needs no matching task: use their own words.", Obj(new { about = S("what"), when = S("e.g. 'in 20 minutes' or 'tomorrow 5 pm'") }, "about", "when"), (e, c) =>
             {
