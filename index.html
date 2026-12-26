@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus AI — Your Windows PC, Finally Listening | by Ayushh</title>
+  <meta name="description" content="Nexus AI is a local-first Windows AI assistant built by Ayushh. Talk in English, Hindi, or Hinglish, read college PDFs, write and debug code, and control your PC." />
+  <link rel="icon" href="assets/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Top kinetic ticker -->
+  <div class="ticker" role="marquee" aria-label="Project highlights">
+    <div class="ticker-track">
+      <span>NEXUS AI v0.3.0</span><span class="dot">//</span>
+      <span>WINDOWS 10 &amp; 11</span><span class="dot">//</span>
+      <span>BUILT BY AYUSHH</span><span class="dot">//</span>
+      <span>EN · HI · HINGLISH</span><span class="dot">//</span>
+      <span>VOICE + CODE + STUDY</span><span class="dot">//</span>
+      <span>LOCAL-FIRST · 0 TELEMETRY</span><span class="dot">//</span>
+      <span>OPEN SOURCE · MIT</span><span class="dot">//</span>
+      <span>NEXUS AI v0.3.0</span><span class="dot">//</span>
+      <span>WINDOWS 10 &amp; 11</span><span class="dot">//</span>
+      <span>BUILT BY AYUSHH</span><span class="dot">//</span>
+      <span>EN · HI · HINGLISH</span><span class="dot">//</span>
+      <span>VOICE + CODE + STUDY</span><span class="dot">//</span>
+      <span>LOCAL-FIRST · 0 TELEMETRY</span><span class="dot">//</span>
+      <span>OPEN SOURCE · MIT</span><span class="dot">//</span>
+    </div>
+  </div>
+
+  <!-- Sticky Nav -->
+  <header class="nav-wrap">
+    <nav class="nav container" aria-label="Main navigation">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>NEXUS<span class="volt">.AI</span></span>
+      </a>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#setup">Setup</a>
+        <a href="#contact">Contact</a>
+      </div>
+
+      <div class="nav-right">
+        <span class="live-clock" id="istClock" title="India Standard Time">--:-- IST</span>
+        <a href="#early-access" class="btn btn-volt btn-sm">Early Access ↗</a>
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Asymmetric Hero -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="pulse"></span>
+          <span>v0.3.0 LIVE · INDIE BUILD BY AYUSHH</span>
+        </div>
+
+        <h1 class="hero-title">
+          YOUR PC<br />
+          <span class="stroke">FINALLY</span><br />
+          LISTENS<span class="crimson">.</span>
+        </h1>
+
+        <p class="hero-sub">
+          No bloat. No weird tracking. One glass-cockpit Windows assistant that wakes on
+          <kbd>“Hey Nexus”</kbd>, replies in English, Hindi, or Hinglish, reads your college PDFs,
+          catches bugs in your code, and asks before doing anything risky.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#early-access" class="btn btn-volt">JOIN EARLY ACCESS ↗</a>
+          <a href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer" class="btn btn-outline">
+            DOWNLOAD v0.3.0
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <div><span class="meta-k">STACK</span><span class="meta-v">.NET 10 / C#</span></div>
+          <div><span class="meta-k">PLATFORM</span><span class="meta-v">Win 10 &amp; 11 (x64)</span></div>
+          <div><span class="meta-k">LICENCE</span><span class="meta-v">MIT · Open Source</span></div>
+          <div><span class="meta-k">TELEMETRY</span><span class="meta-v volt">Zero.</span></div>
+        </div>
+      </div>
+
+      <!-- Interactive Real Screenshot Stage -->
+      <div class="hero-stage">
+        <div class="stage-frame">
+          <div class="corner tl"></div><div class="corner tr"></div>
+          <div class="corner bl"></div><div class="corner br"></div>
+
+          <div class="stage-topbar">
+            <span class="stage-label" id="stageLabel">01 / GLASS COCKPIT</span>
+            <span class="stage-hint">CLICK TO ZOOM ⤢</span>
+          </div>
+
+          <button class="stage-img-btn" id="stageZoom" aria-label="Open full-size screenshot">
+            <img id="stageImg" src="assets/cockpit.jpg" alt="Nexus AI desktop glass cockpit screenshot" />
+          </button>
+
+          <p class="stage-caption" id="stageCaption">
+            Live CPU/RAM/GPU/storage readouts, voice waveform, connected accounts, and your daily agenda in one overlay.
+          </p>
+        </div>
+
+        <div class="stage-tabs" role="tablist" aria-label="Nexus AI screenshots">
+          <button class="stage-tab active" data-img="assets/cockpit.jpg" data-label="01 / GLASS COCKPIT" data-cap="Live CPU/RAM/GPU/storage readouts, voice waveform, connected accounts, and your daily agenda in one overlay." role="tab" aria-selected="true">Cockpit</button>
+          <button class="stage-tab" data-img="assets/deep-focus.jpg" data-label="02 / DEEP FOCUS" data-cap="Switch between the crimson eye and Nexus AI's original gold deep-focus mode anytime." role="tab" aria-selected="false">Deep Focus</button>
+          <button class="stage-tab" data-img="assets/research.jpg" data-label="03 / VISUAL RESEARCH" data-cap="Ask for anything in visual style — Nexus opens an interactive explainer with images, tabs, and sources." role="tab" aria-selected="false">Research</button>
+          <button class="stage-tab" data-img="assets/first-steps.jpg" data-label="04 / FIRST RUN" data-cap="Paste your own API key once — encrypted locally for your Windows account. Zero middleman servers." role="tab" aria-selected="false">Setup</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works + Interactive Command Console -->
+    <section class="section band-dark" id="how">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="tag">HOW IT WORKS</span>
+          <h2>Three stages. <span class="volt">No mystery box.</span></h2>
+          <p>Everything runs through a visible local pipeline so you always know what Nexus heard, which model answered, and what action actually fired.</p>
+        </div>
+
+        <div class="pipeline reveal">
+          <article class="pipe-step">
+            <div class="pipe-num">01</div>
+            <div class="pipe-tag">HEAR</div>
+            <h3>Local Wake &amp; Pause</h3>
+            <p>Offline <code>sherpa-onnx</code> keyword spotting listens right on your PC for <strong>“Hey Nexus”</strong>, <strong>“Nexus”</strong>, or <strong>“listen”</strong>. Say <strong>“wait”</strong> and cloud streaming stops instantly — zero audio leaves your machine until you call it again.</p>
+          </article>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <article class="pipe-step">
+            <div class="pipe-num">02</div>
+            <div class="pipe-tag">THINK</div>
+            <h3>Your Brain, Your Voice</h3>
+            <p>Fast everyday commands execute in <strong>&lt;30 ms</strong> without hitting any AI model. Bigger tasks route to your chosen key (Gemini, Groq, ChatGPT, Claude, OpenRouter, or local GPU). Voice priority: <strong>Gemini Live</strong> → <strong>Edge Neural TTS</strong> (EN/HI/Hinglish) → <strong>Kokoro offline</strong>.</p>
+          </article>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <article class="pipe-step">
+            <div class="pipe-num">03</div>
+            <div class="pipe-tag">ACT</div>
+            <h3>Guarded PC Execution</h3>
+            <p>Every tool call passes through a local <strong>Guardian</strong> gate. Reversible tasks run fast; anything risky asks first with <code>Ctrl+Alt+Y / N</code>, logs every action in SQLite, and stops dead on <code>Ctrl+Alt+End</code>.</p>
+          </article>
+        </div>
+
+        <!-- Interactive Demo Console -->
+        <div class="console reveal" aria-label="Interactive command preview">
+          <div class="console-bar">
+            <span class="c-dots"><i></i><i></i><i></i></span>
+            <span class="console-title">nexus-cli.exe // interactive preview</span>
+            <span class="console-badge">SIMULATED TRACE</span>
+          </div>
+
+          <div class="console-chips" id="demoChips">
+            <button class="chip active" data-cmd="wake">“Hey Nexus”</button>
+            <button class="chip" data-cmd="wait">“wait”</button>
+            <button class="chip" data-cmd="code">“check calc.py for bugs”</button>
+            <button class="chip" data-cmd="write">“write palindrome.py”</button>
+            <button class="chip" data-cmd="pdf">“teach unit-3 notes.pdf”</button>
+            <button class="chip" data-cmd="sys">“how much RAM &amp; storage?”</button>
+            <button class="chip" data-cmd="yt">“open YouTube &amp; search lofi”</button>
+            <button class="chip" data-cmd="dev">“who developed you?”</button>
+          </div>
+
+          <div class="console-screen" id="consoleScreen">
+            <div class="c-line"><span class="prompt">&gt;</span> <span id="demoInput">Hey Nexus</span></div>
+            <div class="c-meta" id="demoMeta">[route: local-kws | cloud-audio: 0 bytes before trigger | 12 ms]</div>
+            <div class="c-out" id="demoOutput">Wake word matched (@NEXUS). Quiet mode cleared, mic switched to Listening. What are we building, Ayushh?</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Asymmetric Bento Features -->
+    <section class="section container" id="features">
+      <div class="section-head reveal">
+        <span class="tag tag-volt">FULL ARSENAL</span>
+        <h2>Built for daily chaos,<br />not demo slides.</h2>
+      </div>
+
+      <div class="bento">
+        <article class="card card-wide card-accent reveal">
+          <div class="card-k">01 // VOICE &amp; WAKE</div>
+          <h3>Hands-free in English, Hindi &amp; Hinglish.</h3>
+          <p>Talk naturally and it mirrors your language on the fly. When free-tier Gemini Live hits quota, it smoothly drops to free Microsoft Edge Neural voices (<code>en-IN-PrabhatNeural</code> &amp; <code>hi-IN-MadhurNeural</code>), then offline Kokoro.</p>
+          <ul class="pill-list">
+            <li>“Hey Nexus” / “Nexus” / “listen”</li>
+            <li>“wait” → local pause</li>
+            <li>Gemini Live first</li>
+            <li>Edge Hinglish fallback</li>
+          </ul>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-k">02 // CODING MODE</div>
+          <h3>Writes code &amp; hunts real bugs.</h3>
+          <p>Save new programs straight to <code>Documents\Nexus Code\</code>, read numbered lines with <code>code_read</code>, and run zero-execution checks: Python <code>ast.parse</code>, <code>node --check</code>, JSON/XML parsers, and bracket balance checks.</p>
+          <div class="mini-code">
+            <span class="bad">BUG FOUND</span> line 1: missing ')'<br />
+            <span class="good">PASS</span> calc.py: 0 syntax errors
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-k">03 // STUDY BUDDY</div>
+          <h3>Personal teacher for college PDFs.</h3>
+          <p>Attach scanned assignments, exam papers, or notes right in Chat. Built-in multi-page Windows OCR reads them offline, explains step by step, quizzes you one question at a time, and remembers weak topics.</p>
+        </article>
+
+        <article class="card card-dark reveal">
+          <div class="card-k">04 // CHAT &amp; HISTORY</div>
+          <h3>Auto-saved. Searchable. Exportable.</h3>
+          <p>Every voice and typed turn persists locally in SQLite. Open the <strong>Chat</strong> dock anytime to copy replies, attach PDFs or source code, load older messages, or export the entire thread as Markdown or <code>.txt</code>.</p>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-k">05 // PC CONTROL</div>
+          <h3>Runs Windows like you do.</h3>
+          <p>Launch desktop apps, search YouTube directly, snap/minimize/close windows, adjust volume, skip media, inspect screen elements and press buttons, and answer live battery, RAM, CPU, GPU temp, and disk storage questions.</p>
+        </article>
+
+        <article class="card card-wide reveal">
+          <div class="card-k">06 // INTEGRATIONS + PRIVACY</div>
+          <h3>Connected apps. Locked-down keys.</h3>
+          <p>Hook up <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Drive</strong>, <strong>YouTube</strong>, and <strong>GitHub</strong> with your own credentials — plus optional phone sync. Every secret is encrypted with Windows DPAPI, your memory stays in <code>data\nexus.db</code>, and the action ledger tracks what happened.</p>
+          <div class="conn-row">
+            <span class="conn on">Gmail</span>
+            <span class="conn on">Calendar</span>
+            <span class="conn on">Drive</span>
+            <span class="conn on">YouTube</span>
+            <span class="conn on">GitHub</span>
+            <span class="conn">Sheets</span>
+            <span class="conn">Phone</span>
+          </div>
+        </article>
+
+        <article class="card card-volt reveal">
+          <div class="card-k">07 // BYO AI</div>
+          <h3>Zero lock-in. Pick any brain.</h3>
+          <p>Use Gemini, Groq, OpenAI, Claude, OpenRouter, Ollama, LM Studio, or an offline model on your NVIDIA GPU. Switch providers anytime in Settings.</p>
+        </article>
+
+        <article class="card card-full reveal">
+          <div class="card-full-copy">
+            <div class="card-k">08 // AUTO-START</div>
+            <h3>Quiet boot with Windows.</h3>
+            <p>Starts neatly in the background on Windows sign-in with the minimal eye widget — no annoying popup taking over your desktop when you boot up.</p>
+          </div>
+          <span class="boot-badge">--quiet-start --rest</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Setup Guide + Keycap Deck -->
+    <section class="section band-paper" id="setup">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="tag tag-dark">SETUP GUIDE</span>
+          <h2>Running in <span class="underline-volt">3 minutes flat.</span></h2>
+          <p>64-bit Windows 10 (2004+) or Windows 11. No admin rights required for the installer.</p>
+        </div>
+
+        <div class="setup-grid reveal">
+          <div class="setup-main">
+            <div class="tab-bar" role="tablist" aria-label="Install method">
+              <button class="tab-btn active" data-tab="installer" role="tab" aria-selected="true">Installer (.exe)</button>
+              <button class="tab-btn" data-tab="source" role="tab" aria-selected="false">Build from source</button>
+            </div>
+
+            <div class="tab-panel active" id="tab-installer">
+              <ol class="steps">
+                <li>
+                  <div class="step-num">1</div>
+                  <div>
+                    <strong>Download the latest release</strong>
+                    <p>Grab <code>NexusAI-Setup-0.3.0.exe</code> (or the portable <code>.zip</code>) from the GitHub Releases page.</p>
+                    <a class="inline-link" href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer">Open GitHub Releases ↗</a>
+                  </div>
+                </li>
+                <li>
+                  <div class="step-num">2</div>
+                  <div>
+                    <strong>Verify SHA-256 (recommended)</strong>
+                    <p>Since the installer isn't EV code-signed, SmartScreen may warn you. Check the hash against <code>SHA256.txt</code> first, then click <em>More info → Run anyway</em>.</p>
+                    <div class="code-box">
+                      <code>Get-FileHash .\NexusAI-Setup-0.3.0.exe</code>
+                      <button class="copy-btn" data-copy="Get-FileHash .\NexusAI-Setup-0.3.0.exe">COPY</button>
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="step-num">3</div>
+                  <div>
+                    <strong>Paste one AI key &amp; talk</strong>
+                    <p>Free tiers work great: grab a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio</a> (also unlocks Gemini Live voice) or <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq</a>, paste it into <strong>Settings → AI</strong>, and you're live.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <div class="tab-panel" id="tab-source">
+              <ol class="steps">
+                <li>
+                  <div class="step-num">1</div>
+                  <div>
+                    <strong>Requirements</strong>
+                    <p>Windows 10/11, the <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noreferrer">.NET 10 SDK</a>, and Git for Windows.</p>
+                  </div>
+                </li>
+                <li>
+                  <div class="step-num">2</div>
+                  <div>
+                    <strong>Clone, fetch voice models &amp; launch</strong>
+                    <div class="code-box code-multi">
+                      <code>git clone https://github.com/Ayush-0915/NEXUS-AI.git
+cd NEXUS-AI
+bash scripts/get-models.sh small
+./run.sh</code>
+                      <button class="copy-btn" data-copy="git clone https://github.com/Ayush-0915/NEXUS-AI.git&#10;cd NEXUS-AI&#10;bash scripts/get-models.sh small&#10;./run.sh">COPY</button>
+                    </div>
+                  </div>
+                </li>
+                <li>
+                  <div class="step-num">3</div>
+                  <div>
+                    <strong>Optional: run the test suite</strong>
+                    <div class="code-box">
+                      <code>./test.sh</code>
+                      <button class="copy-btn" data-copy="./test.sh">COPY</button>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <aside class="setup-side">
+            <h3>Shortcut Deck</h3>
+            <p class="side-note">Memorize three and you're already flying.</p>
+            <div class="key-list">
+              <div class="key-row"><kbd>Ctrl+Alt+V</kbd><span>Talk / stop listening</span></div>
+              <div class="key-row"><kbd>Ctrl+Alt+Space</kbd><span>Type to Nexus (<code>Alt+I</code> fallback)</span></div>
+              <div class="key-row"><kbd>Ctrl+Alt+H</kbd><span>Toggle glass cockpit</span></div>
+              <div class="key-row"><kbd>Ctrl+Alt+X</kbd><span>Dismiss &amp; stop speaking</span></div>
+              <div class="key-row"><kbd>Ctrl+Alt+Y / N</kbd><span>Approve / deny action</span></div>
+              <div class="key-row"><kbd>Ctrl+Alt+End</kbd><span>Emergency stop</span></div>
+            </div>
+
+            <div class="mini-shot">
+              <img src="assets/first-steps.jpg" alt="Nexus AI first-run key setup window" />
+              <span>Settings → AI (keys encrypted via Windows DPAPI)</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact + Early Access Pre-Registration -->
+    <section class="section container" id="early-access">
+      <div class="split-grid">
+        <!-- Developer / Contact Card -->
+        <div class="contact-card reveal" id="contact">
+          <span class="tag">MAKER &amp; CONTACT</span>
+          <h2>Built by <span class="volt">Ayushh.</span></h2>
+          <p class="contact-bio">
+            Solo indie project made for Windows power users, students, and devs who want an assistant that respects their machine instead of selling their data.
+          </p>
+
+          <div class="contact-list">
+            <div class="contact-item">
+              <span class="c-k">NAME</span>
+              <span class="c-v">Ayush Singh (Ayushh)</span>
+            </div>
+            <div class="contact-item">
+              <span class="c-k">EMAIL</span>
+              <div class="c-v-row">
+                <a href="mailto:ayushofficaluse@gmail.com">ayushofficaluse@gmail.com</a>
+                <button class="mini-copy" data-copy="ayushofficaluse@gmail.com">copy</button>
+              </div>
+            </div>
+            <div class="contact-item">
+              <span class="c-k">GITHUB</span>
+              <a href="https://github.com/Ayush-0915" target="_blank" rel="noreferrer">github.com/Ayush-0915 ↗</a>
+            </div>
+            <div class="contact-item">
+              <span class="c-k">REPO</span>
+              <a href="https://github.com/Ayush-0915/NEXUS-AI" target="_blank" rel="noreferrer">Ayush-0915/NEXUS-AI ↗</a>
+            </div>
+            <div class="contact-item">
+              <span class="c-k">RELEASES</span>
+              <a href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer">Latest Windows Build (v0.3.0) ↗</a>
+            </div>
+          </div>
+
+          <p class="credit-note">
+            MIT License · Based on <a href="https://github.com/techgptoffical/ITACHI" target="_blank" rel="noreferrer">techgptoffical/ITACHI</a> (MIT). Original eye design is MIT-licensed.
+          </p>
+        </div>
+
+        <!-- Early Access Pre-Registration Form -->
+        <div class="form-card reveal">
+          <div class="form-head">
+            <span class="tag tag-volt">EARLY ACCESS</span>
+            <span class="spot-count" id="spotCount">WAITLIST OPEN</span>
+          </div>
+          <h2>Pre-register for the next drop.</h2>
+          <p class="form-sub">Get early builds (phone sync, deeper coding agent, new voices) straight from Ayushh before public release.</p>
+
+          <form id="preRegForm" novalidate>
+            <div class="field">
+              <label for="fullName">Your name *</label>
+              <input id="fullName" name="fullName" type="text" placeholder="e.g. Rohan Verma" required />
+            </div>
+
+            <div class="field">
+              <label for="email">Email address *</label>
+              <input id="email" name="email" type="email" placeholder="you@example.com" required />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="os">Your Windows version</label>
+                <select id="os" name="os">
+                  <option value="Windows 11">Windows 11 (x64)</option>
+                  <option value="Windows 10">Windows 10 (2004+)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="handle">GitHub / Instagram (optional)</label>
+                <input id="handle" name="handle" type="text" placeholder="@username" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>What will you use Nexus for?</label>
+              <div class="interest-grid" id="interestGrid">
+                <button type="button" class="interest active" data-val="Voice Assistant">Voice</button>
+                <button type="button" class="interest" data-val="Coding &amp; Debug">Coding &amp; Debug</button>
+                <button type="button" class="interest" data-val="College PDFs &amp; Study">Study / PDFs</button>
+                <button type="button" class="interest" data-val="PC Automation">PC Control</button>
+                <button type="button" class="interest" data-val="Hindi / Hinglish">Hindi / Hinglish</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="note">Anything you want built next? (optional)</label>
+              <textarea id="note" name="note" rows="2" placeholder="Drop a feature request or bug wish..."></textarea>
+            </div>
+
+            <p class="form-error" id="formError" role="alert"></p>
+
+            <button type="submit" class="btn btn-volt btn-block" id="submitBtn">
+              LOCK IN EARLY ACCESS ↗
+            </button>
+            <p class="form-fine">Saves your pass locally + lets you send it straight to <code>ayushofficaluse@gmail.com</code> (or plug in a Formspree URL in <code>script.js</code>).</p>
+          </form>
+
+          <!-- Generated Ticket (hidden until submit) -->
+          <div class="ticket" id="ticket" hidden>
+            <div class="ticket-top">
+              <span>NEXUS.AI // EARLY ACCESS PASS</span>
+              <span class="ticket-id" id="ticketId">#NX-001</span>
+            </div>
+            <h3 id="ticketName">You're on the list!</h3>
+            <p id="ticketMeta"></p>
+            <div class="ticket-actions">
+              <a class="btn btn-volt btn-sm" id="mailtoBtn" href="#">Send via Email ↗</a>
+              <button type="button" class="btn btn-outline btn-sm" id="downloadReceipt">Download Pass (.txt)</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="newRegBtn">Register another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <p><strong>Nexus AI</strong> — developed by <strong>Ayushh</strong>. Local-first personal AI for Windows.</p>
+        <div class="footer-links">
+          <a href="#features">Features</a>
+          <a href="#setup">Setup</a>
+          <a href="#early-access">Early Access</a>
+          <a href="https://github.com/Ayush-0915/NEXUS-AI" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/Ayush-0915/NEXUS-AI/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+        </div>
+      </div>
+      <div class="mega-mark" aria-hidden="true">NEXUS AI</div>
+    </div>
+  </footer>
+
+  <!-- Screenshot Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close preview">✕</button>
+    <img id="lightboxImg" src="" alt="" />
+    <p id="lightboxCap"></p>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
