@@ -1,0 +1,344 @@
+// Optional: paste your Formspree / Web3Forms / Google Apps Script endpoint here to collect submissions online.
+// Leave empty to save locally + open a ready-to-send email draft to OWNER_EMAIL.
+const PRE_REG_ENDPOINT = "";
+const OWNER_EMAIL = "ayushofficaluse@gmail.com";
+
+// Live IST clock
+function updateClock() {
+  const el = document.getElementById("istClock");
+  if (!el) return;
+  try {
+    const t = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).format(new Date());
+    el.textContent = `${t.toUpperCase()} IST`;
+  } catch {
+    el.textContent = "IST";
+  }
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+// Mobile nav toggle
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+menuBtn?.addEventListener("click", () => {
+  const open = navLinks.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", String(open));
+});
+navLinks?.querySelectorAll("a").forEach((a) =>
+  a.addEventListener("click", () => {
+    navLinks.classList.remove("open");
+    menuBtn?.setAttribute("aria-expanded", "false");
+  })
+);
+
+// Toast helper
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// Screenshot switcher + lightbox
+const stageImg = document.getElementById("stageImg");
+const stageLabel = document.getElementById("stageLabel");
+const stageCaption = document.getElementById("stageCaption");
+const stageTabs = document.querySelectorAll(".stage-tab");
+stageTabs.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    stageTabs.forEach((b) => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+    stageImg.src = btn.dataset.img;
+    stageLabel.textContent = btn.dataset.label;
+    stageCaption.textContent = btn.dataset.cap;
+  });
+});
+
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxCap = document.getElementById("lightboxCap");
+document.getElementById("stageZoom")?.addEventListener("click", () => {
+  lightboxImg.src = stageImg.src;
+  lightboxCap.textContent = `${stageLabel.textContent} — ${stageCaption.textContent}`;
+  lightbox.hidden = false;
+});
+document.getElementById("lightboxClose")?.addEventListener("click", () => (lightbox.hidden = true));
+lightbox?.addEventListener("click", (e) => {
+  if (e.target === lightbox) lightbox.hidden = true;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !lightbox.hidden) lightbox.hidden = true;
+});
+
+// Interactive command simulator
+const DEMOS = {
+  wake: {
+    input: "Hey Nexus",
+    meta: "[route: local-kws (@NEXUS) | cloud-audio: 0 bytes before wake | 14 ms]",
+    out: "Wake word matched. Quiet mode cleared, mic switched to Listening. What are we building, Ayushh?",
+  },
+  wait: {
+    input: "wait",
+    meta: "[intent: mic.mute | gemini-live: closed | local-wake: waiting | 19 ms]",
+    out: "Paused. Say “listen”, “Hey Nexus”, or press Ctrl+Alt+V to wake me.",
+  },
+  code: {
+    input: "Check calc.py and find the bug",
+    meta: "[tools: code_read -> code_check (python ast.parse) | zero execution | 1.9 s]",
+    out: "BUG FOUND — line 12: SyntaxError: expected ':' after def calculate(a, b).\nFix: add ':' at the end of line 12. Want me to save the fixed file to Documents\\Nexus Code\\calc.py?",
+  },
+  write: {
+    input: "Write a Python palindrome checker and save it",
+    meta: "[tools: code_write -> code_check (PASS) | saved: Documents\\Nexus Code\\palindrome.py]",
+    out: "Saved palindrome.py (8 lines) to Documents\\Nexus Code\\palindrome.py. Python syntax OK (0 syntax errors).",
+  },
+  pdf: {
+    input: "Read unit-3 notes.pdf and quiz me",
+    meta: "[tools: pdf_read (Windows OCR, pages 1-4) | mode: personal-teacher]",
+    out: "Read all 4 pages. Key topic: Normalization (1NF -> 3NF).\nQ1: What makes a table satisfy 2NF? Reply with your answer and I'll check it step by step.",
+  },
+  sys: {
+    input: "How much RAM and storage is left?",
+    meta: "[tools: system_info + storage | local Win32 API | 8 ms]",
+    out: "RAM usage is 48%: 15.3 GB used of 31.7 GB. Drive C: 656.0 GB free. Battery is plugged in and charging.",
+  },
+  yt: {
+    input: "Open YouTube and search lofi beats",
+    meta: "[tool: page_open | url: youtube.com/results?search_query=lofi+beats | 42 ms]",
+    out: "Opened YouTube search for “lofi beats” in your browser.",
+  },
+  dev: {
+    input: "Who developed you?",
+    meta: "[intent: identity | 1 ms]",
+    out: "I was developed by Ayushh.",
+  },
+};
+
+const demoInput = document.getElementById("demoInput");
+const demoMeta = document.getElementById("demoMeta");
+const demoOutput = document.getElementById("demoOutput");
+document.querySelectorAll("#demoChips .chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll("#demoChips .chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    const d = DEMOS[chip.dataset.cmd];
+    if (!d) return;
+    demoInput.textContent = d.input;
+    demoMeta.textContent = d.meta;
+    demoOutput.textContent = d.out;
+  });
+});
+
+// Setup tabs
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+    document.getElementById(`tab-${btn.dataset.tab}`)?.classList.add("active");
+  });
+});
+
+// Copy buttons (code boxes & email)
+document.querySelectorAll("[data-copy]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const val = btn.dataset.copy;
+    try {
+      await navigator.clipboard.writeText(val);
+      showToast("COPIED TO CLIPBOARD!");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("COPIED!");
+    }
+  });
+});
+
+// Interest chip toggles
+document.querySelectorAll("#interestGrid .interest").forEach((chip) => {
+  chip.addEventListener("click", () => chip.classList.toggle("active"));
+});
+
+// Waitlist counter from localStorage
+const STORE_KEY = "nexus_ai_prereg_list";
+function getList() {
+  try {
+    return JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+function updateSpotCount() {
+  const el = document.getElementById("spotCount");
+  if (!el) return;
+  const n = getList().length;
+  el.textContent = n > 0 ? `${n} SAVED ON THIS DEVICE` : "WAITLIST OPEN";
+}
+updateSpotCount();
+
+// Pre-registration form
+const form = document.getElementById("preRegForm");
+const formError = document.getElementById("formError");
+const ticket = document.getElementById("ticket");
+const submitBtn = document.getElementById("submitBtn");
+let lastEntry = null;
+
+form?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  formError.textContent = "";
+
+  const name = document.getElementById("fullName").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const os = document.getElementById("os").value;
+  const handle = document.getElementById("handle").value.trim();
+  const note = document.getElementById("note").value.trim();
+  const interests = [...document.querySelectorAll("#interestGrid .interest.active")].map((b) => b.dataset.val);
+
+  if (name.length < 2) {
+    formError.textContent = "Drop your name first (at least 2 letters).";
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    formError.textContent = "Enter a valid email address so we can send early builds.";
+    return;
+  }
+
+  const list = getList();
+  const passNum = String(list.length + 1).padStart(3, "0");
+  const entry = {
+    ticket: `#NX-${passNum}`,
+    name,
+    email,
+    os,
+    handle: handle || "—",
+    interests: interests.length ? interests : ["General Early Access"],
+    note: note || "—",
+    createdAt: new Date().toISOString(),
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "SAVING PASS...";
+
+  // Optional live backend submission
+  let sentRemote = false;
+  if (PRE_REG_ENDPOINT) {
+    try {
+      const res = await fetch(PRE_REG_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(entry),
+      });
+      sentRemote = res.ok;
+    } catch {
+      sentRemote = false;
+    }
+  }
+
+  list.push(entry);
+  localStorage.setItem(STORE_KEY, JSON.stringify(list));
+  lastEntry = entry;
+  updateSpotCount();
+
+  // Build mailto link so user can send directly to Ayushh even without a backend
+  const subject = encodeURIComponent(`Nexus AI Early Access Pre-Registration (${entry.ticket}) — ${name}`);
+  const body = encodeURIComponent(
+    `Hi Ayushh,\n\nI'd love early access to Nexus AI!\n\n` +
+      `Pass ID: ${entry.ticket}\n` +
+      `Name: ${name}\n` +
+      `Email: ${email}\n` +
+      `OS: ${os}\n` +
+      `Handle: ${entry.handle}\n` +
+      `Using it for: ${entry.interests.join(", ")}\n` +
+      `Feature wish / note: ${entry.note}\n`
+  );
+  document.getElementById("mailtoBtn").href = `mailto:${OWNER_EMAIL}?subject=${subject}&body=${body}`;
+  document.getElementById("ticketId").textContent = entry.ticket;
+  document.getElementById("ticketName").textContent = `You're locked in, ${name.split(" ")[0]}.`;
+  document.getElementById("ticketMeta").textContent =
+    `${email} · ${os}\nFocus: ${entry.interests.join(", ")}\n` +
+    (sentRemote ? "Submitted online — check your inbox for the next drop." : "Saved locally! Hit “Send via Email” to send this straight to Ayushh.");
+
+  form.hidden = true;
+  ticket.hidden = false;
+  submitBtn.disabled = false;
+  submitBtn.textContent = "LOCK IN EARLY ACCESS ↗";
+  showToast(sentRemote ? "PRE-REGISTERED!" : "PASS GENERATED!");
+});
+
+document.getElementById("downloadReceipt")?.addEventListener("click", () => {
+  if (!lastEntry) return;
+  const txt =
+    `NEXUS AI — EARLY ACCESS PASS\n` +
+    `=============================\n` +
+    `Pass ID:   ${lastEntry.ticket}\n` +
+    `Name:      ${lastEntry.name}\n` +
+    `Email:     ${lastEntry.email}\n` +
+    `OS:        ${lastEntry.os}\n` +
+    `Handle:    ${lastEntry.handle}\n` +
+    `Interests: ${lastEntry.interests.join(", ")}\n` +
+    `Note:      ${lastEntry.note}\n` +
+    `Date:      ${lastEntry.createdAt}\n` +
+    `Contact:   ${OWNER_EMAIL}\n`;
+  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `NexusAI-EarlyAccess-${lastEntry.ticket.replace("#", "")}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("newRegBtn")?.addEventListener("click", () => {
+  form.reset();
+  form.hidden = false;
+  ticket.hidden = true;
+});
+
+// Subtle scroll reveal (never leaves jumped sections hidden)
+const reveals = [...document.querySelectorAll(".reveal")];
+const io = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      }
+    });
+  },
+  { threshold: 0.02, rootMargin: "0px 0px 100px 0px" }
+);
+reveals.forEach((el) => {
+  if (el.getBoundingClientRect().top < window.innerHeight + 120) el.classList.add("in");
+  else io.observe(el);
+});
+window.addEventListener("hashchange", () => {
+  document.querySelectorAll(".reveal").forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight + 200) el.classList.add("in");
+  });
+});
+document.querySelectorAll('a[href^="#"]').forEach((a) =>
+  a.addEventListener("click", () => setTimeout(() => {
+    document.querySelectorAll(".reveal").forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight + 240) el.classList.add("in");
+    });
+  }, 180))
+);
