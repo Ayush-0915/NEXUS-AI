@@ -97,7 +97,7 @@ public sealed partial class Assistant
                 if (items == 0) return Say("Your Recycle Bin is already empty.", "Aapka Recycle Bin pehle se khali hai.", "आपका रीसायकल बिन पहले से खाली है।");
                 var size = RecycleBin.FormatSize(bytes);
                 var label = items == 1 ? "item" : "items";
-                return await Act("files.delete", new { recycleBin = true }, $"Empty Recycle Bin ({items} {label}, {size})", text, _ => Task.FromResult(RecycleBin.Empty()), g, detail: "This permanently deletes everything inside your Recycle Bin and cannot be undone.", c: c);
+                return await Act("recycle.empty", new { recycleBin = true }, $"Empty Recycle Bin ({items} {label}, {size})", text, _ => Task.FromResult(RecycleBin.Empty()), g, c: c);
             }
             case "github.streak":
             {

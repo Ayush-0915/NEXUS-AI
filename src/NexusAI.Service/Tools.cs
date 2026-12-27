@@ -314,7 +314,8 @@ public static class Tools
                 var label = items == 1 ? "item" : "items";
                 if (action == "status") return items == 0 ? "Your Recycle Bin is empty." : $"Your Recycle Bin has {items} {label} ({size}).";
                 if (items == 0) return "Your Recycle Bin is already empty.";
-                return await Act("files.delete", new { recycleBin = true }, $"Empty Recycle Bin ({items} {label}, {size})", _ => Task.FromResult(RecycleBin.Empty()), c);
+                var named = !run.Foreign && System.Text.RegularExpressions.Regex.IsMatch(run.Recent, @"recycle|trash|dustbin|\bbin\b|रीसायकल|डस्टबिन", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                return await Act("recycle.empty", new { recycleBin = true }, $"Empty Recycle Bin ({items} {label}, {size})", _ => Task.FromResult(RecycleBin.Empty()), c, named: named);
             }),
             new("system_info", "Live PC/laptop stats: RAM/memory usage, CPU usage, GPU usage/temperature/VRAM, battery, storage, uptime, and hardware specs.", Obj(new { part = new { type = "string", description = "all, ram, cpu, gpu, battery, storage, or specs" } }), (e, _) => Task.FromResult(ReadSystem(e.Str("part")))),
             new("current_time", "The exact current local time, date, day of week, and timezone on this PC right now. Always call this before answering any time, date, or countdown question.", Obj(new { }), (_, _) => { var n = k.Clock.Now; return Task.FromResult($"{n.LocalDateTime:dddd, d MMMM yyyy, h:mm:ss tt} ({n:zzz}, {TimeZoneInfo.Local.StandardName})."); }),
