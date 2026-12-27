@@ -109,3 +109,48 @@ public static class Arrange
     /// <summary>Shows the desktop, or brings everything back.</summary>
     public static Task<bool> Desktop(bool show) { var t = new TaskCompletionSource<bool>(); var th = new Thread(() => { try { dynamic s = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!; if (show) s.MinimizeAll(); else s.UndoMinimizeALL(); t.SetResult(true); } catch (Exception e) { t.SetException(e); } }); th.SetApartmentState(ApartmentState.STA); th.Start(); return t.Task; }
 }
+
+/// <summary>Queries and empties the Windows Recycle Bin using Shell32 APIs.</summary>
+public static class RecycleBin
+{
+    const uint NoConfirm = 0x00000001, NoProgress = 0x00000002, NoSound = 0x00000004;
+    const int EUnexpected = unchecked((int)0x8000FFFF);
+
+    [StructLayout(LayoutKind.Sequential, Pack = 8)]
+    struct ShQueryRbInfo { public int Size; public long Bytes, Items; }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    static extern int SHQueryRecycleBinW(string? root, ref ShQueryRbInfo info);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    static extern int SHEmptyRecycleBinW(nint hwnd, string? root, uint flags);
+
+    public static (long Items, long Bytes) Query()
+    {
+        var info = new ShQueryRbInfo { Size = Marshal.SizeOf<ShQueryRbInfo>() };
+        return SHQueryRecycleBinW(null, ref info) == 0 ? (Math.Max(0, info.Items), Math.Max(0, info.Bytes)) : (0, 0);
+    }
+
+    public static string FormatSize(long bytes) => bytes switch
+    {
+        >= 1073741824 => $"{bytes / 1073741824.0:0.0} GB",
+        >= 1048576 => $"{bytes / 1048576.0:0.0} MB",
+        >= 1024 => $"{bytes / 1024.0:0.0} KB",
+        _ => $"{bytes} bytes",
+    };
+
+    public static Outcome Empty()
+    {
+        if (!HandsService.InputArmed) return new(true, "Recycle Bin empty skipped in test mode.", true);
+        var before = Query();
+        if (before.Items == 0) return new(true, "Your Recycle Bin is already empty.", true);
+        var hr = SHEmptyRecycleBinW(0, null, NoConfirm | NoProgress | NoSound);
+        if (hr != 0 && hr != EUnexpected) return new(false, $"Windows couldn't empty the Recycle Bin (error 0x{hr:X8}).");
+        var after = Query();
+        var ok = after.Items == 0;
+        var label = before.Items == 1 ? "item" : "items";
+        return ok
+            ? new(true, $"Emptied Recycle Bin — removed {before.Items} {label} ({FormatSize(before.Bytes)}).", true)
+            : new(false, $"Recycle Bin still has {after.Items} items left.");
+    }
+}

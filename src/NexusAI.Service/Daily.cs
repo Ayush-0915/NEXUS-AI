@@ -91,6 +91,14 @@ public sealed partial class Assistant
             case "weather": return await Weather(i["place"], g, c);
             case "city": { var p = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(i["place"]!); k.Settings.Set("city", p, Origin.Owner); return Say($"Got it, {p}.", $"Theek hai, {p}.", $"ठीक है, {p}।"); }
             case "window": return await Window(i, text, g, c);
+            case "recycle.empty":
+            {
+                var (items, bytes) = RecycleBin.Query();
+                if (items == 0) return Say("Your Recycle Bin is already empty.", "Aapka Recycle Bin pehle se khali hai.", "आपका रीसायकल बिन पहले से खाली है।");
+                var size = RecycleBin.FormatSize(bytes);
+                var label = items == 1 ? "item" : "items";
+                return await Act("files.delete", new { recycleBin = true }, $"Empty Recycle Bin ({items} {label}, {size})", text, _ => Task.FromResult(RecycleBin.Empty()), g, detail: "This permanently deletes everything inside your Recycle Bin and cannot be undone.", c: c);
+            }
             case "screenshot":
             {
                 Directory.CreateDirectory(Files.Shots); var f = Path.Combine(Files.Shots, $"Screenshot {now.LocalDateTime:yyyy-MM-dd HHmmss}.png");
