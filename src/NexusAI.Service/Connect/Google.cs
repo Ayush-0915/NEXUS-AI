@@ -175,15 +175,131 @@ public sealed class YouTube(Kernel k, GoogleAccount g) : Connector(k), IGivesToo
 
 public sealed class GitHub(Kernel k, string? test = null) : Connector(k), IGivesTools
 {
-    string _now = "";
+    string _now = "", _login = "";
     public override string Id => "github"; public override string Name => "GitHub";
-    public override (string, string)[] Abilities => [("see issues and pull requests assigned to you", "fine-grained token, read-only")];
+    public override (string, string)[] Abilities => [("see issues and pull requests assigned to you", "fine-grained token, read-only"), ("check your exact GitHub contribution streak", "GraphQL or public contribution calendar")];
     public override string? Missing() => K.Secrets.Has("github") ? null : "Needs a read-only GitHub token.";
     Task<JsonElement> Get(string p, CancellationToken c) { K.Usage.Add(Id); return Api.Call(Name, HttpMethod.Get, (test ?? "https://api.github.com") + p, K.Secrets.Get("github"), null, c); }
     public override async Task<string> Sync(CancellationToken c)
     {
-        var me = (await Get("/user", c)).Str("login"); var issues = await Get("/issues?filter=assigned&state=open&per_page=30", c);
+        var me = (await Get("/user", c)).Str("login") ?? ""; _login = me; var issues = await Get("/issues?filter=assigned&state=open&per_page=30", c);
         _now = $"Signed in as {me}.\n" + string.Join("\n", issues.EnumerateArray().Select(i => $"{(i.TryGetProperty("pull_request", out _) ? "pull request" : "issue")} | {i.Str("title")} | {i.Str("html_url")}")); return $"{issues.GetArrayLength()} open items assigned to {me}.";
     }
-    public IEnumerable<Tool> Tools() { yield return new("github_mine", "Open GitHub issues and pull requests assigned to the owner.", new { type = "object", properties = new { } }, (_, _) => Task.FromResult(Missing() is { } m ? "GitHub isn't connected. " + m : _now.Length > 0 ? _now : "Not synced yet.")); }
+
+    public static (int Current, int Longest, int TodayCount, int TotalYear, bool CommittedToday) ComputeStreak(IReadOnlyList<(DateOnly Date, int Count)> days, DateOnly today)
+    {
+        var map = new Dictionary<DateOnly, int>();
+        foreach (var (d, count) in days)
+            map[d] = map.TryGetValue(d, out var prev) ? Math.Max(prev, count) : Math.Max(0, count);
+        if (map.Count == 0) return (0, 0, 0, 0, false);
+
+        var todayCount = map.GetValueOrDefault(today);
+        var committedToday = todayCount > 0;
+        var current = 0;
+        var cursor = committedToday ? today : today.AddDays(-1);
+        while (map.TryGetValue(cursor, out var n) && n > 0) { current++; cursor = cursor.AddDays(-1); }
+
+        var longest = 0; var run = 0; DateOnly? prevDay = null;
+        foreach (var d in map.Keys.Order())
+        {
+            if (map[d] > 0)
+            {
+                run = prevDay != null && d == prevDay.Value.AddDays(1) ? run + 1 : 1;
+                if (run > longest) longest = run;
+                prevDay = d;
+            }
+            else { run = 0; prevDay = null; }
+        }
+        return (current, longest, todayCount, map.Values.Sum(), committedToday);
+    }
+
+    public static List<(DateOnly Date, int Count)> ParseContributionsHtml(string html)
+    {
+        var tips = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(html, @"<tool-tip\b[^>]*for=""([^""]+)""[^>]*>([^<]+)</tool-tip>", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            var id = m.Groups[1].Value;
+            var txt = m.Groups[2].Value.Trim();
+            var num = System.Text.RegularExpressions.Regex.Match(txt, @"^(\d+)\s+contribution");
+            tips[id] = num.Success ? int.Parse(num.Groups[1].Value) : 0;
+        }
+        var result = new List<(DateOnly Date, int Count)>();
+        foreach (System.Text.RegularExpressions.Match td in System.Text.RegularExpressions.Regex.Matches(html, @"<td\b[^>]*>", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            var tag = td.Value;
+            var dm = System.Text.RegularExpressions.Regex.Match(tag, @"data-date=""(\d{4}-\d{2}-\d{2})""");
+            if (!dm.Success || !DateOnly.TryParse(dm.Groups[1].Value, out var date)) continue;
+            var im = System.Text.RegularExpressions.Regex.Match(tag, @"\bid=""([^""]+)""");
+            int count;
+            if (im.Success && tips.TryGetValue(im.Groups[1].Value, out var tc)) count = tc;
+            else
+            {
+                var lm = System.Text.RegularExpressions.Regex.Match(tag, @"data-level=""(\d+)""");
+                count = lm.Success && int.TryParse(lm.Groups[1].Value, out var lvl) && lvl > 0 ? 1 : 0;
+            }
+            result.Add((date, count));
+        }
+        return result;
+    }
+
+    public async Task<string> StreakReport(string? username, CancellationToken c)
+    {
+        var login = username?.Trim().TrimStart('@');
+        if (string.IsNullOrWhiteSpace(login))
+        {
+            if (_login.Length > 0) login = _login;
+            else if (K.Secrets.Has("github")) login = _login = (await Get("/user", c)).Str("login") ?? "";
+        }
+        if (string.IsNullOrWhiteSpace(login)) return "GitHub isn't connected yet. Add your GitHub token in Settings → Connections, or tell me your GitHub username.";
+
+        List<(DateOnly Date, int Count)> days = [];
+        var source = "";
+        int? gqlTotal = null;
+
+        // 1. Authenticated GraphQL API (includes private contributions too).
+        if (K.Secrets.Has("github") && test == null)
+        {
+            try
+            {
+                const string query = "query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}";
+                K.Usage.Add(Id);
+                var g = await Api.Call("GitHub", HttpMethod.Post, "https://api.github.com/graphql", K.Secrets.Get("github"), new { query, variables = new { login } }, c);
+                if (g.TryGetProperty("data", out var data) && data.TryGetProperty("user", out var user) && user.ValueKind == JsonValueKind.Object)
+                {
+                    var cal = user.GetProperty("contributionsCollection").GetProperty("contributionCalendar");
+                    gqlTotal = (int)(cal.Num("totalContributions") ?? 0);
+                    foreach (var w in cal.GetProperty("weeks").EnumerateArray())
+                        foreach (var d in w.GetProperty("contributionDays").EnumerateArray())
+                            if (DateOnly.TryParse(d.Str("date"), out var dt)) days.Add((dt, (int)(d.Num("contributionCount") ?? 0)));
+                    source = "GitHub GraphQL (includes private contributions)";
+                }
+            }
+            catch (Exception e) { Log.Error("github graphql streak fallback", e); }
+        }
+
+        // 2. Fallback: public contribution calendar from github.com.
+        if (days.Count == 0)
+        {
+            var html = await Web.Text($"https://github.com/users/{Uri.EscapeDataString(login)}/contributions", 1_500_000, c);
+            days = ParseContributionsHtml(html);
+            source = "GitHub public contribution graph";
+        }
+        if (days.Count == 0) return $"I couldn't read contribution data for GitHub user “{login}”.";
+
+        var today = DateOnly.FromDateTime(K.Clock.Now.DateTime);
+        var (current, longest, todayCount, sumYear, committedToday) = ComputeStreak(days, today);
+        var totalYear = gqlTotal ?? sumYear;
+        var last7 = days.OrderBy(d => d.Date).Where(d => d.Date <= today).TakeLast(7)
+            .Select(d => $"{d.Date:d MMM}: {d.Count}");
+        var todayNote = committedToday
+            ? $"{todayCount} {(todayCount == 1 ? "contribution" : "contributions")} today"
+            : current > 0 ? "0 contributions today — commit today to keep it alive" : "0 contributions today";
+        return $"GitHub streak for {login}: {current} {(current == 1 ? "day" : "days")} ({todayNote}). Longest streak in the past year: {longest} {(longest == 1 ? "day" : "days")}. Total contributions (past year): {totalYear}. Recent 7 days: {string.Join(", ", last7)}. Source: {source}.";
+    }
+
+    public IEnumerable<Tool> Tools()
+    {
+        yield return new("github_mine", "Open GitHub issues and pull requests assigned to the owner.", new { type = "object", properties = new { } }, (_, _) => Task.FromResult(Missing() is { } m ? "GitHub isn't connected. " + m : _now.Length > 0 ? _now : "Not synced yet."));
+        yield return new("github_streak", "Check the exact live GitHub contribution streak, today's commit/contribution count, longest streak, and last 7 days directly from GitHub.", new { type = "object", properties = new { username = new { type = "string", description = "optional GitHub username; leave empty for the signed-in owner" } } }, (e, c) => StreakReport(e.Str("username"), c));
+    }
 }

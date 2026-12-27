@@ -99,6 +99,14 @@ public sealed partial class Assistant
                 var label = items == 1 ? "item" : "items";
                 return await Act("files.delete", new { recycleBin = true }, $"Empty Recycle Bin ({items} {label}, {size})", text, _ => Task.FromResult(RecycleBin.Empty()), g, detail: "This permanently deletes everything inside your Recycle Bin and cannot be undone.", c: c);
             }
+            case "github.streak":
+            {
+                k.Core("open", "Checking your GitHub streak");
+                var report = k.Connectors?.Get<GitHub>() is { } gh
+                    ? await gh.StreakReport(null, c)
+                    : "GitHub isn't connected yet.";
+                return new(report, new("notice", [new Notice(report, "quiet")], "GitHub contribution graph", 18), g, "github.streak");
+            }
             case "screenshot":
             {
                 Directory.CreateDirectory(Files.Shots); var f = Path.Combine(Files.Shots, $"Screenshot {now.LocalDateTime:yyyy-MM-dd HHmmss}.png");

@@ -24,6 +24,7 @@ public class CommandTests
         { "what's the weather in Pune", "weather" }, { "aaj mausam kaisa hai", "weather" }, { "what is 18 percent of 45000", "sum" }, { "what is 12 * 34", "sum" },
         { "lock the computer", "power" }, { "shut down the pc", "power" }, { "take a screenshot", "screenshot" },
         { "empty my recycle bin", "recycle.empty" }, { "empty the recycle bin", "recycle.empty" }, { "clear recycle bin", "recycle.empty" }, { "clean the trash", "recycle.empty" }, { "recycle bin khali karo", "recycle.empty" }, { "recycle bin saaf kar do", "recycle.empty" }, { "रीसायकल बिन खाली करो", "recycle.empty" },
+        { "check my github streak", "github.streak" }, { "go on my github and check my github streak", "github.streak" }, { "what is my github streak", "github.streak" }, { "github streak", "github.streak" }, { "mera github streak batao", "github.streak" },
         { "open chrome", "app.open" }, { "who was Mahatma Gandhi", "knowledge" }, { "what is a transformer", "knowledge" },
     };
 
