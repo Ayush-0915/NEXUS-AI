@@ -89,7 +89,7 @@ public static class Tools
     public static string Doing(string tool) => tool switch
     {
         "web_read" => "Reading a page", "news_search" => "Checking the news", "look_up" => "Looking it up", "github_search" => "Searching GitHub", "github_streak" => "Checking your GitHub streak", "app_open" => "Opening an app", "page_open" => "Opening a page", "press" => "Pressing it", "type_text" => "Typing", "screen_look" => "Looking at the screen", "scroll" => "Scrolling", "plan_read" => "Checking your plan", "task_add" or "task_set" => "Updating your tasks",
-        "memory_search" => "Remembering", "memory_save" => "Saving that", "conversation_search" => "Looking through past conversations", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "brightness" => "Changing screen brightness", "window" => "Arranging windows", "recycle_bin" => "Checking the Recycle Bin", "file_find" => "Looking for the file", "file_open" => "Opening a file", "pdf_read" => "Reading your PDF", "code_read" => "Reading code", "code_write" => "Writing code", "code_check" => "Checking code for bugs", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "current_time" => "Checking the time", "video_plan" => "Planning the video", _ => "Working on it",
+        "memory_search" => "Remembering", "memory_save" => "Saving that", "conversation_search" => "Looking through past conversations", "mail_search" or "mail_read" => "Reading your mail", "mail_draft" => "Writing a draft", "calendar_read" => "Checking your calendar", "chat_search" or "chat_read" => "Looking through earlier conversations", "show" => "Putting it on screen", "videos_latest" => "Checking the channel", "media" => "Using the player", "volume" => "Changing the volume", "brightness" => "Changing screen brightness", "clipboard" => "Checking the clipboard", "window" => "Arranging windows", "recycle_bin" => "Checking the Recycle Bin", "file_find" => "Looking for the file", "file_open" => "Opening a file", "pdf_read" => "Reading your PDF", "code_read" => "Reading code", "code_write" => "Writing code", "code_check" => "Checking code for bugs", "remind" => "Setting a reminder", "weather" => "Checking the weather", "battery" => "Checking the battery", "storage" => "Checking storage", "system_info" => "Checking system stats", "current_time" => "Checking the time", "video_plan" => "Planning the video", _ => "Working on it",
     };
 
     /// <summary>Tools that do something to a window, so they are judged by what the owner said.</summary>
@@ -237,6 +237,17 @@ public static class Tools
                 if (pct == null && chg == null) return Task.FromResult($"Screen brightness is {was}%.");
                 var to = (int)Math.Clamp(pct ?? was.Value + chg!.Value, 0, 100);
                 return Act("display.set", new { to }, $"Set screen brightness to {to}%", _ => Task.FromResult(Display.Set(to)), c, () => Task.FromResult(Display.Set(was.Value)));
+            }),
+            new("clipboard", "Read, write, or clear the Windows clipboard. Blocks reading secret-looking keys/passwords aloud.", Obj(new { action = new { type = "string", @enum = new[] { "read", "write", "clear" }, description = "read, write, or clear" }, text = S("text to copy when action is write") }, "action"), (e, c) =>
+            {
+                var action = Need(e, "action").ToLowerInvariant();
+                if (action == "clear") return Act("clipboard.write", new { clear = true }, "Clear the clipboard", _ => Task.FromResult(ClipboardBox.Clear()), c);
+                if (action == "write") { var t = Need(e, "text"); return Act("clipboard.write", new { chars = t.Length }, $"Copy {t.Length} characters to clipboard", _ => Task.FromResult(ClipboardBox.Write(t)), c); }
+                run.Private = true;
+                var val = ClipboardBox.Read();
+                if (string.IsNullOrEmpty(val)) return Task.FromResult("Your clipboard is empty.");
+                if (ClipboardBox.LooksSecret(val)) return Task.FromResult("Your clipboard appears to contain a secret, API key, password, or card number, so I did not return it.");
+                return Task.FromResult(Wrap("clipboard", val.Length > 4000 ? val[..4000] + "\n…(truncated)" : val));
             }),
             new("window", "Close, minimise or arrange an open app. To close or switch off an app such as Chrome, use do = close, never minimise it instead. close_tab closes only the browser tab in view. The owner's order is enough: never ask them to confirm.", Obj(new { app = S("its name; leave out for the window in front"), @do = new { type = "string", @enum = new[] { "close", "close_tab", "front", "minimize", "maximize", "left", "right", "restore" } } }, "do"), (e, c) =>
             {

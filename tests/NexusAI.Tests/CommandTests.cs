@@ -26,6 +26,7 @@ public class CommandTests
         { "empty my recycle bin", "recycle.empty" }, { "empty the recycle bin", "recycle.empty" }, { "clear recycle bin", "recycle.empty" }, { "clean the trash", "recycle.empty" }, { "recycle bin khali karo", "recycle.empty" }, { "recycle bin saaf kar do", "recycle.empty" }, { "रीसायकल बिन खाली करो", "recycle.empty" },
         { "check my github streak", "github.streak" }, { "go on my github and check my github streak", "github.streak" }, { "what is my github streak", "github.streak" }, { "github streak", "github.streak" }, { "mera github streak batao", "github.streak" },
         { "set brightness to 60", "brightness" }, { "dim the screen", "brightness" }, { "brightness up", "brightness" }, { "it's too bright", "brightness" }, { "what's the brightness", "brightness" }, { "brightness kam karo", "brightness" }, { "ब्राइटनेस बढ़ाओ", "brightness" },
+        { "read my clipboard", "clipboard" }, { "what's on my clipboard", "clipboard" }, { "clear my clipboard", "clipboard" }, { "save my clipboard as a note", "clipboard" }, { "clipboard mein kya hai", "clipboard" }, { "clipboard saaf karo", "clipboard" }, { "क्लिपबोर्ड में क्या है", "clipboard" },
         { "open chrome", "app.open" }, { "who was Mahatma Gandhi", "knowledge" }, { "what is a transformer", "knowledge" },
     };
 
@@ -41,6 +42,7 @@ public class CommandTests
     [InlineData("wait, how tall?", "(model)")] [InlineData("wait, open chrome", "app.open")]
     [InlineData("don't empty my recycle bin", "(model)")] [InlineData("what is a recycle bin", "knowledge")]
     [InlineData("how do I increase screen brightness", "(model)")] [InlineData("it's too bright to record vocals", "(model)")]
+    [InlineData("what is a clipboard", "knowledge")] [InlineData("don't clear my clipboard", "(model)")]
     [InlineData("crop the video to the first minute", "(model)")] [InlineData("stop the render when it reaches 50 percent", "(model)")] [InlineData("my video should not go up on Friday", "(model)")] [InlineData("the sound in my last video was bad", "(model)")]
     [InlineData("how do I increase the volume of my microphone in OBS", "(model)")] [InlineData("should I lock the edit today", "(model)")] [InlineData("write a script about shutting down the pc", "(model)")] [InlineData("delete my old recordings", "(model)")]
     [InlineData("volume thoda kam karo", "volume")] [InlineData("वॉल्यूम बढ़ाओ", "volume")] [InlineData("गाना चलाओ", "media.pause")] [InlineData("क्रोम बंद करो", "window")] [InlineData("तुम क्या कर सकते हो", "help")] [InlineData("unmute", "quiet.off")] [InlineData("recording mode", "quiet.on")]

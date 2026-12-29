@@ -199,3 +199,85 @@ public static class Display
         return new(false, "This monitor doesn't support software brightness control.");
     }
 }
+
+/// <summary>Reads, writes, and clears the Windows clipboard safely over STA Win32 APIs.</summary>
+public static class ClipboardBox
+{
+    const uint CfUnicodeText = 13, GmemMoveable = 0x0002;
+    [DllImport("user32.dll")] static extern bool OpenClipboard(nint hwnd);
+    [DllImport("user32.dll")] static extern bool CloseClipboard();
+    [DllImport("user32.dll")] static extern bool EmptyClipboard();
+    [DllImport("user32.dll")] static extern nint GetClipboardData(uint format);
+    [DllImport("user32.dll")] static extern nint SetClipboardData(uint format, nint hMem);
+    [DllImport("kernel32.dll")] static extern nint GlobalAlloc(uint flags, nuint bytes);
+    [DllImport("kernel32.dll")] static extern nint GlobalLock(nint hMem);
+    [DllImport("kernel32.dll")] static extern bool GlobalUnlock(nint hMem);
+    [DllImport("kernel32.dll")] static extern nint GlobalFree(nint hMem);
+
+    static readonly System.Text.RegularExpressions.Regex SecretRx = new(
+        @"BEGIN [A-Z ]*PRIVATE KEY|\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bAIza[0-9A-Za-z_-]{25,}|\bAKIA[0-9A-Z]{16}\b|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.|\b(?:password|passcode|api[_-]?key|secret)\s*[:=]\s*\S+|\b(?:\d[ -]?){13,19}\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    public static bool LooksSecret(string text) => !string.IsNullOrEmpty(text) && SecretRx.IsMatch(text);
+
+    static T RunSta<T>(Func<T> fn)
+    {
+        T res = default!; Exception? err = null;
+        var th = new Thread(() => { try { res = fn(); } catch (Exception e) { err = e; } });
+        th.SetApartmentState(ApartmentState.STA);
+        th.Start();
+        th.Join(3000);
+        if (err != null) throw err;
+        return res;
+    }
+
+    public static string Read() => RunSta(() =>
+    {
+        if (!HandsService.InputArmed) return "";
+        if (!OpenClipboard(0)) return "";
+        try
+        {
+            var h = GetClipboardData(CfUnicodeText);
+            if (h == 0) return "";
+            var p = GlobalLock(h);
+            if (p == 0) return "";
+            try { return Marshal.PtrToStringUni(p) ?? ""; }
+            finally { GlobalUnlock(h); }
+        }
+        finally { CloseClipboard(); }
+    });
+
+    public static Outcome Write(string text)
+    {
+        if (!HandsService.InputArmed) return new(true, "Copied to clipboard (test mode).", true);
+        return RunSta(() =>
+        {
+            if (!OpenClipboard(0)) return new Outcome(false, "Windows couldn't open the clipboard right now.");
+            try
+            {
+                EmptyClipboard();
+                var bytes = (nuint)((text.Length + 1) * 2);
+                var h = GlobalAlloc(GmemMoveable, bytes);
+                if (h == 0) return new Outcome(false, "Couldn't allocate clipboard memory.");
+                var p = GlobalLock(h);
+                if (p == 0) { GlobalFree(h); return new Outcome(false, "Couldn't lock clipboard memory."); }
+                try { Marshal.Copy(text.ToCharArray(), 0, p, text.Length); Marshal.WriteInt16(p, text.Length * 2, 0); }
+                finally { GlobalUnlock(h); }
+                if (SetClipboardData(CfUnicodeText, h) == 0) { GlobalFree(h); return new Outcome(false, "Windows rejected the clipboard write."); }
+                return new Outcome(true, $"Copied {text.Length} characters to your clipboard.", true);
+            }
+            finally { CloseClipboard(); }
+        });
+    }
+
+    public static Outcome Clear()
+    {
+        if (!HandsService.InputArmed) return new(true, "Clipboard cleared (test mode).", true);
+        return RunSta(() =>
+        {
+            if (!OpenClipboard(0)) return new Outcome(false, "Windows couldn't open the clipboard right now.");
+            try { return EmptyClipboard() ? new Outcome(true, "Clipboard cleared.", true) : new Outcome(false, "Couldn't clear the clipboard."); }
+            finally { CloseClipboard(); }
+        });
+    }
+}

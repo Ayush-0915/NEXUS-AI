@@ -108,6 +108,7 @@ public sealed partial class Assistant
                     : "GitHub isn't connected yet.";
                 return new(report, new("notice", [new Notice(report, "quiet")], "GitHub contribution graph", 18), g, "github.streak");
             }
+            case "clipboard": return await ClipboardCmd(i, text, g, c);
             case "screenshot":
             {
                 Directory.CreateDirectory(Files.Shots); var f = Path.Combine(Files.Shots, $"Screenshot {now.LocalDateTime:yyyy-MM-dd HHmmss}.png");
@@ -169,6 +170,42 @@ public sealed partial class Assistant
             _ => Math.Max(0, was.Value - by),
         };
         return await Act("display.set", new { to }, $"Set screen brightness to {to}%", text, _ => Task.FromResult(Display.Set(to.Value)), g, undo: () => Task.FromResult(Display.Set(was.Value)), c: c);
+    }
+
+    async Task<Reply> ClipboardCmd(Intent i, string text, string g, CancellationToken c)
+    {
+        Reply Reply_(string en, string hl, string hi) => new(L(g, en, hl, hi), null, g, "clipboard");
+        var op = (i["op"] ?? "read").ToLowerInvariant();
+        if (op is "clear" or "empty" or "wipe" or "clean" or "saaf" or "khali" || op.StartsWith("खाल") || op.StartsWith("साफ") || op.StartsWith("साफ़"))
+            return await Act("clipboard.write", new { clear = true }, "Clear the clipboard", text, _ => Task.FromResult(ClipboardBox.Clear()), g, c: c);
+
+        var content = ClipboardBox.Read();
+        if (string.IsNullOrWhiteSpace(content))
+            return Reply_("Your clipboard is empty.", "Aapka clipboard khali hai.", "आपका क्लिपबोर्ड खाली है।");
+
+        if (op is "save" or "सेव")
+        {
+            if (ClipboardBox.LooksSecret(content))
+                return Reply_("That looks like a secret or key, so I won't save it to a plain note file.", "Yeh password ya key jaisa lag raha hai, isliye file mein save nahi kiya.", "यह पासवर्ड या की जैसा लग रहा है, इसलिए इसे फ़ाइल में सेव नहीं किया।");
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Nexus Notes");
+            var file = Path.Combine(dir, $"clip-{k.Clock.Now.LocalDateTime:yyyy-MM-dd-HHmmss}.txt");
+            return await Act("file.open", new { path = file, write = true }, $"Save clipboard to {Path.GetFileName(file)}", text, async ct =>
+            {
+                Directory.CreateDirectory(dir);
+                await File.WriteAllTextAsync(file, content, new System.Text.UTF8Encoding(false), ct);
+                return new Outcome(true, L(g, $"Saved your clipboard to {file}.", $"Clipboard save kar diya: {file}", $"क्लिपबोर्ड सेव कर दिया: {file}"), File.Exists(file));
+            }, g, c: c);
+        }
+
+        if (ClipboardBox.LooksSecret(content))
+            return Reply_("Your clipboard looks like it contains a password, key, or card number, so I won't read it aloud. Say “clear my clipboard” to wipe it.", "Aapke clipboard mein password ya API key jaisa kuch hai, isliye read nahi kiya. Mitane ke liye “clear my clipboard” bolein.", "आपके क्लिपबोर्ड में पासवर्ड या की जैसी जानकारी लग रही है, इसलिए इसे पढ़कर नहीं सुनाया। हटाने के लिए “clear my clipboard” बोलें।");
+
+        var words = content.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+        var flat = Regex.Replace(content, @"\s+", " ").Trim();
+        var spoken = flat.Length > 260 ? flat[..258] + "…" : flat;
+        var shown = content.Length > 1400 ? content[..1398] + "…" : content;
+        return new(L(g, $"On your clipboard ({words} {(words == 1 ? "word" : "words")}): {spoken}", $"Clipboard mein ({words} words): {spoken}", $"क्लिपबोर्ड में ({words} शब्द): {spoken}"),
+            new("notice", [new Headline("Clipboard", $"{words} {(words == 1 ? "word" : "words")}, {content.Length} chars"), new Notice(shown, "quiet")], "Local clipboard", 20), g, "clipboard");
     }
 
     // ---------------------------------------------------------------- videos
