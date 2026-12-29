@@ -176,6 +176,10 @@
             <button class="chip" data-cmd="write">“write palindrome.py”</button>
             <button class="chip" data-cmd="pdf">“teach unit-3 notes.pdf”</button>
             <button class="chip" data-cmd="sys">“how much RAM &amp; storage?”</button>
+            <button class="chip" data-cmd="bright">“set brightness to 60”</button>
+            <button class="chip" data-cmd="recycle">“empty my recycle bin”</button>
+            <button class="chip" data-cmd="clip">“read my clipboard”</button>
+            <button class="chip" data-cmd="streak">“check my GitHub streak”</button>
             <button class="chip" data-cmd="yt">“open YouTube &amp; search lofi”</button>
             <button class="chip" data-cmd="dev">“who developed you?”</button>
           </div>
@@ -371,13 +375,18 @@
         <article class="card reveal">
           <div class="card-k">05 // PC CONTROL</div>
           <h3>Runs Windows like you do.</h3>
-          <p>Launch desktop apps, search YouTube directly, snap/minimize/close windows, adjust volume, skip media, inspect screen elements and press buttons, and answer live battery, RAM, CPU, GPU temp, and disk storage questions.</p>
+          <p>Launch desktop apps, search YouTube directly, snap/minimize/close windows, adjust volume, set <strong>laptop screen brightness (with undo)</strong>, <strong>empty the Recycle Bin</strong> with item count &amp; MB freed, use a <strong>smart clipboard</strong> with a built-in secret guard (blocks API keys, passwords &amp; card numbers), skip media, and inspect live battery, RAM, CPU, GPU temp, and disk storage.</p>
+          <ul class="pill-list">
+            <li>Brightness + undo</li>
+            <li>Empty Recycle Bin</li>
+            <li>Clipboard + secret guard</li>
+          </ul>
         </article>
 
         <article class="card card-wide reveal">
           <div class="card-k">06 // INTEGRATIONS + PRIVACY</div>
           <h3>Connected apps. Locked-down keys.</h3>
-          <p>Hook up <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Drive</strong>, <strong>YouTube</strong>, and <strong>GitHub</strong> with your own credentials — plus optional phone sync. Every secret is encrypted with Windows DPAPI, your memory stays in <code>data\nexus.db</code>, and the action ledger tracks what happened.</p>
+          <p>Hook up <strong>Gmail</strong>, <strong>Google Calendar</strong>, <strong>Drive</strong>, <strong>YouTube</strong>, and <strong>GitHub</strong> (including exact live <strong>GitHub streak</strong> tracking via GraphQL with private commits + public fallback) using your own credentials — plus optional phone sync. Every secret is encrypted with Windows DPAPI, your memory stays in <code>data\nexus.db</code>, and the action ledger tracks what happened.</p>
           <div class="conn-row">
             <span class="conn on">Gmail</span>
             <span class="conn on">Calendar</span>
@@ -545,6 +554,10 @@ bash scripts/get-models.sh small
               <span class="c-k">RELEASES</span>
               <a href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer">Latest Windows Build (v0.3.0) ↗</a>
             </div>
+            <div class="contact-item">
+              <span class="c-k">AGENSI</span>
+              <a href="https://agensi.io/skills/build-a-windows-voice-ai-assistant" target="_blank" rel="noreferrer">Build a Windows Voice AI Assistant ($5 · Live) ↗</a>
+            </div>
           </div>
 
           <p class="credit-note">
@@ -639,6 +652,7 @@ bash scripts/get-models.sh small
           <a href="#setup">Setup</a>
           <a href="#early-access">Early Access</a>
           <a href="https://github.com/Ayush-0915/NEXUS-AI" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://agensi.io/skills/build-a-windows-voice-ai-assistant" target="_blank" rel="noreferrer">Agensi Skill</a>
           <a href="https://github.com/Ayush-0915/NEXUS-AI/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
         </div>
       </div>

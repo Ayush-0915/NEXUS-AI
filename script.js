@@ -144,6 +144,26 @@ const DEMOS = {
     meta: "[tools: system_info + storage | local Win32 API | 8 ms]",
     out: "RAM usage is 48%: 15.3 GB used of 31.7 GB. Drive C: 656.0 GB free. Battery is plugged in and charging.",
   },
+  bright: {
+    input: "Set brightness to 60",
+    meta: "[intent: display.set (reversible) | WMI WmiSetBrightness | 26 ms]",
+    out: "Screen brightness set to 60% (was 40%). Say “undo” anytime to switch it back.",
+  },
+  recycle: {
+    input: "Empty my recycle bin",
+    meta: "[intent: recycle.empty (consequential) | Shell32 direct owner command | 38 ms]",
+    out: "Emptied the Recycle Bin: removed 14 items (482.6 MB freed).",
+  },
+  clip: {
+    input: "Read my clipboard",
+    meta: "[intent: clipboard.read | STA Win32 + secret guard | 9 ms]",
+    out: "Secret guard active: if you copy an API key, password, or card number, Nexus refuses to read it aloud. Otherwise it reads text, saves it as a note, or clears it on request.",
+  },
+  streak: {
+    input: "Check my GitHub streak",
+    meta: "[intent: github.streak | GitHub GraphQL (private + public) | 1.1 s]",
+    out: "Current streak: 17 days (1 contribution today). Longest: 18 days. Past year: 522 contributions.",
+  },
   yt: {
     input: "Open YouTube and search lofi beats",
     meta: "[tool: page_open | url: youtube.com/results?search_query=lofi+beats | 42 ms]",
