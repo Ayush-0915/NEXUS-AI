@@ -154,3 +154,48 @@ public static class RecycleBin
             : new(false, $"Recycle Bin still has {after.Items} items left.");
     }
 }
+
+/// <summary>Reads and sets the internal laptop screen brightness through Windows WMI (no extra dependencies).</summary>
+public static class Display
+{
+    static string? RunPs(string script)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("powershell.exe")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            psi.ArgumentList.Add("-NoProfile");
+            psi.ArgumentList.Add("-NonInteractive");
+            psi.ArgumentList.Add("-Command");
+            psi.ArgumentList.Add(script);
+            using var p = Process.Start(psi);
+            if (p == null) return null;
+            var output = p.StandardOutput.ReadToEnd().Trim();
+            if (!p.WaitForExit(5000)) { try { p.Kill(); } catch { } return null; }
+            return p.ExitCode == 0 ? output : null;
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return null; }
+    }
+
+    public static int? Read()
+    {
+        var outStr = RunPs("(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness -ErrorAction Stop | Select-Object -First 1).CurrentBrightness");
+        return int.TryParse(outStr, out var v) ? Math.Clamp(v, 0, 100) : null;
+    }
+
+    public static Outcome Set(int level)
+    {
+        var target = Math.Clamp(level, 0, 100);
+        if (!HandsService.InputArmed) return new(true, $"Brightness set to {target} percent.", true, new { now = target });
+        var script = $"$m = Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods -ErrorAction Stop | Select-Object -First 1; Invoke-CimMethod -InputObject $m -MethodName WmiSetBrightness -Arguments @{{Timeout=1; Brightness={target}}} | Out-Null; (Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness -ErrorAction Stop | Select-Object -First 1).CurrentBrightness";
+        var outStr = RunPs(script);
+        if (int.TryParse(outStr, out var now))
+            return new(true, $"Screen brightness set to {now} percent.", Math.Abs(now - target) <= 2, new { now });
+        return new(false, "This monitor doesn't support software brightness control.");
+    }
+}

@@ -53,6 +53,7 @@ public sealed partial class Assistant
         {
             case "sum": { var v = Sums.Say(double.Parse(i["value"]!, CultureInfo.InvariantCulture)); return new(v + ".", new("notice", [new Headline(v, i["shown"])], null, 14), g); }
             case "volume": return await Volume(i, text, g, c);
+            case "brightness": return await Brightness(i, text, g, c);
             case "media.pause": { var play = i["play"] != null && i["hold"] == null; return await Act("media.pause", new { play }, play ? "Resume playback" : "Pause playback", text, x => HandsService.Media(play, x), g, undo: () => HandsService.Media(!play), c: c); }
             case "media.skip":
             {
@@ -149,6 +150,25 @@ public sealed partial class Assistant
             default: to = d.StartsWith("बढ़".Normalize()) || d.StartsWith("ते") || d.StartsWith("ज") ? Math.Min(100, was + by) : Math.Max(0, was - by); break;
         }
         return await Act("volume.set", new { to, mute }, mute == true ? "Mute the sound" : mute == false ? "Turn the sound on" : $"Set the volume to {to}", text, _ => Task.FromResult(Sound.Set(to, mute)), g, undo: () => Task.FromResult(Sound.Set(was, off)), c: c);
+    }
+
+    async Task<Reply> Brightness(Intent i, string text, string g, CancellationToken c)
+    {
+        var was = Display.Read();
+        if (was == null) return new(L(g, "This display doesn't support software brightness control.", "Yeh screen software brightness support nahi karti.", "यह डिस्प्ले सॉफ़्टवेयर ब्राइटनेस कंट्रोल सपोर्ट नहीं करती।"), null, g, Ok: false);
+        var d = i["dir"]?.ToLowerInvariant();
+        var by = int.TryParse(i["by"], out var b) ? b : 15;
+        int? to = int.TryParse(i["set"], out var s) ? Math.Clamp(s, 0, 100) : null;
+        if (d == null && to == null) return new(L(g, $"Screen brightness is {was} percent.", $"Screen brightness {was} percent par hai.", $"स्क्रीन ब्राइटनेस {was} प्रतिशत है।"), null, g);
+        to ??= d switch
+        {
+            "full" or "max" or "फुल" => 100,
+            "min" => 5,
+            "dark" or "up" or "increase" or "raise" or "brighten" or "brighter" or "badhao" or "badha" or "zyada" => Math.Min(100, was.Value + by),
+            _ when d != null && (d.StartsWith("बढ़".Normalize()) || d.StartsWith("ज़") || d.StartsWith("ज")) => Math.Min(100, was.Value + by),
+            _ => Math.Max(0, was.Value - by),
+        };
+        return await Act("display.set", new { to }, $"Set screen brightness to {to}%", text, _ => Task.FromResult(Display.Set(to.Value)), g, undo: () => Task.FromResult(Display.Set(was.Value)), c: c);
     }
 
     // ---------------------------------------------------------------- videos
