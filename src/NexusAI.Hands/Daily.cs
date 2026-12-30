@@ -5,12 +5,17 @@ using Windows.Media.Control;
 
 namespace NexusAI.Hands;
 
+/// <summary>Shared Windows Core Audio MMDeviceEnumerator coclass (singleton COM pointer — must exist as ONE CLR type).</summary>
+[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MmDeviceEnumerator { }
+[ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMmDeviceEnumerator { int EnumAudioEndpoints(int flow, int mask, out nint all); int GetDefaultAudioEndpoint(int flow, int role, out IMmDevice d); }
+[ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IMmDevice { int Activate(ref Guid id, int ctx, nint p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+
 /// <summary>The volume of the default speakers, read and set through Windows itself.</summary>
 public static class Sound
 {
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerator { }
-    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IEnumerator_ { int EnumAudioEndpoints(int flow, int mask, out nint all); int GetDefaultAudioEndpoint(int flow, int role, out IDevice d); }
-    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IDevice { int Activate(ref Guid id, int ctx, nint p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+    static readonly Lock Gate = new();
     [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IVolume
     {
@@ -19,8 +24,16 @@ public static class Sound
     }
     static T With<T>(Func<IVolume, T> f)
     {
-        var e = (IEnumerator_)new Enumerator(); if (e.GetDefaultAudioEndpoint(0, 1, out var d) != 0) throw new InvalidOperationException("There are no speakers connected."); var id = typeof(IVolume).GUID; Marshal.ThrowExceptionForHR(d.Activate(ref id, 23, 0, out var o)); var v = (IVolume)o;
-        try { return f(v); } finally { Marshal.ReleaseComObject(o); Marshal.ReleaseComObject(d); Marshal.ReleaseComObject(e); }
+        lock (Gate)
+        {
+            var e = (IMmDeviceEnumerator)new MmDeviceEnumerator();
+            if (e.GetDefaultAudioEndpoint(0, 1, out var d) != 0) throw new InvalidOperationException("There are no speakers connected.");
+            var id = typeof(IVolume).GUID;
+            Marshal.ThrowExceptionForHR(d.Activate(ref id, 23, 0, out var o));
+            var v = (IVolume)o;
+            try { return f(v); }
+            finally { Marshal.ReleaseComObject(o); Marshal.ReleaseComObject(d); }
+        }
     }
     public static (int Level, bool Muted) Read() => With(v => { v.GetMasterVolumeLevelScalar(out var x); v.GetMute(out var m); return ((int)Math.Round(x * 100), m); });
     public static Outcome Set(int? level = null, bool? mute = null)
@@ -378,11 +391,7 @@ public static class SystemTheme
 /// <summary>Per-app Windows Core Audio volume mixer (mute, unmute, set level by app/process name).</summary>
 public static class AppSound
 {
-    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerator { }
-    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface IEnumDev { int EnumAudioEndpoints(int flow, int mask, out nint all); int GetDefaultAudioEndpoint(int flow, int role, out IMMDev d); }
-    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    interface IMMDev { int Activate(ref Guid id, int ctx, nint p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+    static readonly Lock Gate = new();
     [ComImport, Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     interface IAudioSessMgr2
     {
@@ -481,37 +490,39 @@ public static class AppSound
 
     static T WithSessions<T>(Func<List<(string Name, uint Pid, ISimpleAudioVol Vol)>, T> fn)
     {
-        var en = (IEnumDev)new Enumerator();
-        if (en.GetDefaultAudioEndpoint(0, 1, out var dev) != 0) throw new InvalidOperationException("No speakers connected.");
-        var mgrId = typeof(IAudioSessMgr2).GUID;
-        Marshal.ThrowExceptionForHR(dev.Activate(ref mgrId, 23, 0, out var mgrObj));
-        var mgr = (IAudioSessMgr2)mgrObj;
-        Marshal.ThrowExceptionForHR(mgr.GetSessionEnumerator(out var se));
-        Marshal.ThrowExceptionForHR(se.GetCount(out var count));
-        var list = new List<(string Name, uint Pid, ISimpleAudioVol Vol)>();
-        var toRelease = new List<object>();
-        try
+        lock (Gate)
         {
-            for (var i = 0; i < count; i++)
+            var en = (IMmDeviceEnumerator)new MmDeviceEnumerator();
+            if (en.GetDefaultAudioEndpoint(0, 1, out var dev) != 0) throw new InvalidOperationException("No speakers connected.");
+            var mgrId = typeof(IAudioSessMgr2).GUID;
+            Marshal.ThrowExceptionForHR(dev.Activate(ref mgrId, 23, 0, out var mgrObj));
+            var mgr = (IAudioSessMgr2)mgrObj;
+            Marshal.ThrowExceptionForHR(mgr.GetSessionEnumerator(out var se));
+            Marshal.ThrowExceptionForHR(se.GetCount(out var count));
+            var list = new List<(string Name, uint Pid, ISimpleAudioVol Vol)>();
+            var toRelease = new List<object>();
+            try
             {
-                if (se.GetSession(i, out var ctrl) != 0 || ctrl == null) continue;
-                toRelease.Add(ctrl);
-                if (ctrl is not IAudioSessCtrl2 c2 || ctrl is not ISimpleAudioVol vol) continue;
-                if (c2.GetProcessId(out var pid) != 0 || pid == 0) continue;
-                string name;
-                try { name = Process.GetProcessById((int)pid).ProcessName; }
-                catch (ArgumentException) { continue; }
-                list.Add((name, pid, vol));
+                for (var i = 0; i < count; i++)
+                {
+                    if (se.GetSession(i, out var ctrl) != 0 || ctrl == null) continue;
+                    toRelease.Add(ctrl);
+                    if (ctrl is not IAudioSessCtrl2 c2 || ctrl is not ISimpleAudioVol vol) continue;
+                    if (c2.GetProcessId(out var pid) != 0 || pid == 0) continue;
+                    string name;
+                    try { name = Process.GetProcessById((int)pid).ProcessName; }
+                    catch (ArgumentException) { continue; }
+                    list.Add((name, pid, vol));
+                }
+                return fn(list);
             }
-            return fn(list);
-        }
-        finally
-        {
-            foreach (var o in toRelease) Marshal.ReleaseComObject(o);
-            Marshal.ReleaseComObject(se);
-            Marshal.ReleaseComObject(mgrObj);
-            Marshal.ReleaseComObject(dev);
-            Marshal.ReleaseComObject(en);
+            finally
+            {
+                foreach (var o in toRelease) Marshal.ReleaseComObject(o);
+                Marshal.ReleaseComObject(se);
+                Marshal.ReleaseComObject(mgrObj);
+                Marshal.ReleaseComObject(dev);
+            }
         }
     }
 }
