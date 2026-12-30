@@ -12,6 +12,47 @@ public sealed partial class App
 {
     Vector2? _gaze, _cursor, _cursorTo; Vector2 _cursorFrom; float _cursorT, _press = -1, _markAge; (float X, float Y, float W, float H, string? L)? _mark;
 
+    void CheckUpdates()
+    {
+        const string fallbackUrl = "https://github.com/Ayush-0915/NEXUS-AI/releases/latest";
+        var curVer = typeof(App).Assembly.GetName().Version;
+        var curText = curVer == null ? "0.3.0" : $"{curVer.Major}.{curVer.Minor}.{Math.Max(0, curVer.Build)}";
+        Open(new Answer(_e, _t) { Title = "Checking for updates…", Body = $"Current version: v{curText}\nConnecting to github.com/Ayush-0915/NEXUS-AI", Source = "GitHub Releases" }, 10);
+        _ = Task.Run(async () =>
+        {
+            var url = fallbackUrl;
+            string title = "GitHub Releases opened", body = $"Current version: v{curText}\nOpened the latest releases page in your browser.";
+            try
+            {
+                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(6) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("NexusAI-Updater/1.0");
+                var json = await http.GetStringAsync("https://api.github.com/repos/Ayush-0915/NEXUS-AI/releases/latest");
+                using var doc = JsonDocument.Parse(json);
+                var tag = doc.RootElement.Str("tag_name") ?? "";
+                if (doc.RootElement.Str("html_url") is { Length: > 0 } h && h.StartsWith("https://github.com/Ayush-0915/NEXUS-AI/", StringComparison.OrdinalIgnoreCase)) url = h;
+                var latestStr = tag.TrimStart('v', 'V');
+                if (Version.TryParse(latestStr, out var latest) && curVer != null && latest > new Version(curVer.Major, curVer.Minor, Math.Max(0, curVer.Build)))
+                {
+                    title = $"Update available: v{latestStr}";
+                    body = $"You have v{curText}. Opening GitHub Releases so you can download and install the latest version.";
+                }
+                else if (tag.Length > 0)
+                {
+                    title = $"You're up to date (v{curText})";
+                    body = $"Latest release on GitHub is {tag}. Opened the releases page for you.";
+                }
+            }
+            catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or JsonException)
+            {
+                title = "Opening GitHub Releases";
+                body = $"Couldn't check release info right now (current: v{curText}). Opening github.com/Ayush-0915/NEXUS-AI/releases/latest directly.";
+            }
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
+            catch (Exception e) { Log.Error("open updates", e); }
+            Draw(() => Open(new Answer(_e, _t) { Title = title, Body = body, Source = url }, 14));
+        });
+    }
+
     void Boot() { CloseAll(); Hud(false); _hidden = false; _greeted = false; _eye.X.Jump(_w / 2f); _eye.Y.Jump(_h * .45f); _eye.R.Jump(168); _eye.Look(0, 0); _eye.Boot(_still ? null : _s.Play("startup")); }
     void Reached(string what)
     {
@@ -51,6 +92,9 @@ public sealed partial class App
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "Chat") { UseShellExecute = false })?.Dispose();
                 break;
             }
+            case "updates":
+                CheckUpdates();
+                break;
             case "stop": CloseAll(false); if (_online) _ = Send("stop"); else _s.Play("warning"); break;
             case "listen": Demonstrated(State.Listening, "Nexus, what's left to do today?", ""); if (_eye.State == State.Listening) _s.Play("listen"); break;
             case "speak": Demonstrated(State.Speaking, "Nexus, what's left to do today?", "Two things. Finish the script first, then film it before the light goes."); break;
