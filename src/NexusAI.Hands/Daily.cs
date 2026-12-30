@@ -280,4 +280,41 @@ public static class ClipboardBox
             finally { CloseClipboard(); }
         });
     }
+
+    /// <summary>Copies the currently highlighted text from the active (or last working) non-Nexus window and restores the previous clipboard.</summary>
+    public static async Task<(string Text, string App)> CaptureSelectionAsync(CancellationToken c = default)
+    {
+        if (!HandsService.InputArmed) return ("", "");
+        var front = Desk.Front();
+        var target = front != null && !Desk.Own.Contains(front.Pid) && front.Title.Length > 0 ? front : Desk.Working();
+        if (target == null || Desk.Own.Contains(target.Pid)) return ("", "");
+        if (Win.GetForegroundWindow() != target.Handle)
+        {
+            if (!await Desk.Focus(target.Handle, c)) return ("", "");
+            await Task.Delay(60, c);
+        }
+        var app = Desk.Name(target);
+        var saved = Read();
+        try
+        {
+            Clear();
+            await Task.Delay(25, c);
+            static Win.INPUT Vk(ushort v, bool up) => new() { Type = 1, K = new() { Vk = v, Flags = up ? 2u : 0u } };
+            Win.INPUT[] seq = [Vk(0x11, false), Vk(0x43, false), Vk(0x43, true), Vk(0x11, true)]; // Ctrl+C
+            Win.SendInput((uint)seq.Length, seq, Marshal.SizeOf<Win.INPUT>());
+
+            var grabbed = "";
+            for (var i = 0; i < 12; i++)
+            {
+                await Task.Delay(35, c);
+                grabbed = Read();
+                if (grabbed.Length > 0) break;
+            }
+            return (grabbed, app);
+        }
+        finally
+        {
+            if (saved.Length > 0) Write(saved); else Clear();
+        }
+    }
 }

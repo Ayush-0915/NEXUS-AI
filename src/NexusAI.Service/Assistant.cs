@@ -430,11 +430,11 @@ public sealed partial class Assistant(Kernel k)
     /// <summary>Whether an answer owns up to something not having worked.</summary>
     public static bool Admits(string t) => Regex.IsMatch(t, @"\b(not|cannot|unable|fail(ed)?|couldn|blocked|switched off|denied|nahi|nahin|permission)\b|n['’]t\b|नहीं|अनुमति", RegexOptions.IgnoreCase);
 
-    async Task<Reply> Deep(string text, string lang, CancellationToken c, bool privateMemory = false)
+    async Task<Reply> Deep(string text, string lang, CancellationToken c, bool privateMemory = false, bool tainted = false)
     {
         if (!k.Cortex.Available()) return new(L(lang, "That needs my thinking model, and none is available right now. You can set one up in settings, under AI. Direct commands still work.", "Iske liye thinking model chahiye, jo abhi available nahi hai. Seedhe commands chalenge.", "इसके लिए सोचने वाला मॉडल चाहिए, जो अभी उपलब्ध नहीं है।"), null, lang);
-        if (Regex.IsMatch(text, @"\b(research|deep dive|investigate)\b", RegexOptions.IgnoreCase) && NeedsDepth(text + " research")) return await Research.Topic(k, text, lang, c);
-        var deep = Mangekyo || NeedsDepth(text); var run = new Run { Words = text, Private = privateMemory }; run.Seen(text); if (deep) k.Core("deep", "Thinking it through"); var opened = deep; string? ask = null; Scene? shown = null;
+        if (!tainted && Regex.IsMatch(text, @"\b(research|deep dive|investigate)\b", RegexOptions.IgnoreCase) && NeedsDepth(text + " research")) return await Research.Topic(k, text, lang, c);
+        var deep = Mangekyo || NeedsDepth(text); var run = new Run { Words = text, Private = privateMemory, Tainted = tainted, Foreign = tainted }; run.Seen(text); if (deep) k.Core("deep", "Thinking it through"); var opened = deep; string? ask = null; Scene? shown = null;
         var did = new List<string>(); var head = Title(text.Length > 64 ? text[..62].TrimEnd() + "…" : text); var tools = Tools.For(k, this, text, lang, run, (id, s) => { ask = id; shown = s; }, s => shown = s); var talk = Talk();
         var ctx = Context(text, lang);
         if (privateMemory)
