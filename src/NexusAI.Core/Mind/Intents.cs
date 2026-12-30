@@ -187,6 +187,7 @@ public static class Router
     {
         if (Sharingan.Asked(t) is { } eye) return new("sharingan", lang, new() { ["on"] = eye ? "1" : "0" });
         if (Sums.Read(t) is { } sum) return new("sum", lang, new() { ["shown"] = sum.Shown, ["value"] = sum.Value.ToString("R", CultureInfo.InvariantCulture) });
+        if (Units.Read(t) is { } unit) return new("convert", lang, new() { ["from"] = unit.From, ["to"] = unit.To, ["value"] = unit.Result });
         foreach (var (name, rx) in Rules)
         {
             var m = rx.Match(t);

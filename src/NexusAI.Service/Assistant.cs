@@ -17,7 +17,7 @@ namespace NexusAI.Service;
 public sealed partial class Assistant(Kernel k)
 {
     readonly Stack<(string What, Func<Task<Outcome>> Do)> _undo = new(); readonly ConcurrentDictionary<string, Func<string, Task<Outcome>>> _resume = new();
-    CancellationTokenSource _run = new(); string _lastPending = "", _via = ""; readonly SemaphoreSlim _turn = new(1);
+    CancellationTokenSource _run = new(); string _lastPending = "", _via = "", _lastAnswer = ""; readonly SemaphoreSlim _turn = new(1);
 
     static string L(string lang, string en, string hinglish, string hi) => lang switch { "hi" => hi, "hinglish" => hinglish, _ => en };
     static Scene Note(string t, string tone = "normal", int s = 8) => new("notice", [new Notice(t, tone)], null, s);
@@ -47,6 +47,7 @@ public sealed partial class Assistant(Kernel k)
             catch (OperationCanceledException) { if (i == null && many == null) _cut = text; r = new(L(lang, "Stopped.", "Ruk gaya.", "रुक गया।"), null, lang); }
             catch (Exception e) when (e is InvalidOperationException or HttpRequestException or TimeoutException or ArgumentException or UnauthorizedAccessException or IOException) { Log.Error("ask", e); r = new(Plainly(e, lang), Note(Plainly(e, lang), "warn"), lang); k.Sound("error"); }
             r = r with { Ms = Math.Round(w.Elapsed.TotalMilliseconds, 1), Lang = lang, Intent = r.Intent.Length > 0 ? r.Intent : i?.Name ?? (many != null ? "several" : "deep") };
+            if (said && r.Ok && r.Text.Length > 0 && r.Intent is not ("stop" or "rest" or "mic.mute")) _lastAnswer = r.Text;
             if (said) k.Db.Exec("INSERT INTO turns(at,who,text,lang,session) VALUES($now,'nexus',$text,$lang,$via)", new { now = k.Clock.Now, text = r.Text, lang, via }); k.Events.Publish("turn.finished", new { r.Intent, r.Ms, r.Deep, via });
             if (r.Scene != null) k.Show(r.Scene); else if (r.Text.Length > 0 && via != "voice") k.Show(Note(r.Text)); else k.Core("close");
             k.Mood("idle"); k.TalkingUntil = k.Clock.Now.AddSeconds(Math.Max(45, (r.Scene?.Seconds ?? 8) + 10));

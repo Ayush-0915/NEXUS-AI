@@ -29,6 +29,9 @@ public class CommandTests
         { "read my clipboard", "clipboard" }, { "what's on my clipboard", "clipboard" }, { "clear my clipboard", "clipboard" }, { "save my clipboard as a note", "clipboard" }, { "clipboard mein kya hai", "clipboard" }, { "clipboard saaf karo", "clipboard" }, { "क्लिपबोर्ड में क्या है", "clipboard" },
         { "explain this", "selection" }, { "summarize this", "selection" }, { "fix this", "selection" }, { "check this for bugs", "selection" }, { "find the bug in this", "selection" }, { "translate this to hindi", "selection" }, { "make this professional", "selection" }, { "define this", "selection" }, { "ise samjhao", "selection" }, { "ise hindi mein translate karo", "selection" }, { "इसे समझाओ", "selection" },
         { "study mode", "focus.mode" }, { "start coding mode", "focus.mode" }, { "focus mode for 25 minutes", "focus.mode" }, { "chill mode", "focus.mode" }, { "exit focus mode", "focus.mode" }, { "normal mode", "focus.mode" }, { "padhai mode on", "focus.mode" }, { "पढ़ाई मोड", "focus.mode" },
+        { "copy that", "followup" }, { "save that answer", "followup" }, { "repeat that", "followup" }, { "say that in hindi", "followup" }, { "hindi mein bolo", "followup" }, { "ise copy karo", "followup" }, { "इसे सेव करो", "followup" },
+        { "15 km in miles", "convert" }, { "convert 72 F to C", "convert" }, { "2.5 gb to mb", "convert" }, { "5 feet in cm", "convert" },
+        { "time in London", "world.time" }, { "what time is it in Tokyo", "world.time" }, { "Dubai mein kya time hai", "world.time" },
         { "open chrome", "app.open" }, { "who was Mahatma Gandhi", "knowledge" }, { "what is a transformer", "knowledge" },
     };
 
@@ -86,4 +89,21 @@ public class CommandTests
 
     [Theory] [InlineData("in 20 minutes to check the render", 1200, "to check the render")] [InlineData("1 hour and 30 minutes", 5400, "")] [InlineData("half an hour", 1800, "")] [InlineData("an hour and a half", 5400, "")] [InlineData("20 minute baad", 1200, "")] [InlineData("aadhe ghante baad", 1800, "")] [InlineData("90 seconds", 90, "")]
     public void Lengths_of_time_are_understood(string said, double seconds, string left) { var f = Spans.Find(said)!.Value; Assert.Equal(seconds, f.Span.TotalSeconds); Assert.Equal(left, f.Left); }
+
+    [Theory]
+    [InlineData("15 km in miles", "15 km = 9.32 miles")]
+    [InlineData("convert 72 F to C", "72 °F = 22.22 °C")]
+    [InlineData("2.5 gb to mb", "2.5 GB = 2,560 MB")]
+    [InlineData("10 kg in lbs", "10 kg = 22.05 lbs")]
+    public void Units_convert_offline(string said, string want) => Assert.Equal(want, Units.Read(said)!.Value.Result);
+
+    [Fact]
+    public void World_time_looks_up_offline()
+    {
+        var now = new DateTimeOffset(2026, 12, 30, 12, 0, 0, TimeSpan.Zero);
+        var tokyo = WorldTime.Lookup("Tokyo", now);
+        Assert.NotNull(tokyo);
+        Assert.Equal("Tokyo", tokyo!.Value.City);
+        Assert.Equal(21, tokyo.Value.Local.Hour);
+    }
 }

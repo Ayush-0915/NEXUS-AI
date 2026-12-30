@@ -43,6 +43,13 @@ static class Daily
         ("pick", $@"^(open |ओपन )?(the |woh |wo |vo |वो |वह |jo )?(?<q>.{{3,}}?) (wala|wali|वाला|वाली) (?<kind>video|vidio|clip|short|link|वीडियो|विडियो|लिंक)( ko| को)? ?(play|open|click|chala\w*|khol\w*|laga\w*|प्ले|ओपन|क्लिक|चला\S*|खोल\S*|लगा\S*)( kar\w*| कर\S*| do| de| दो| दे| दीजिए)*{End}|^(?<verb>play|open|watch|start)( me)? (the |that |this )(?<q>.{{3,}}?) (?<kind>video|clip|short|link)( (on|from) (the |my )?(screen|page)| here)?{End}"),
         ("continue", $@"^(please )?(continue|carry on|go on|keep going|proceed|finish it|finish that|jaari rakho|aage badho|karte raho|जारी रखो|आगे बढ़ो|करते रहो)( with)?( what you were doing| with that| from there| where you (left off|stopped)| that task| the task| the rest)?{End}"),
         ("scroll", $@"^(keep|start|auto)[- ]?(?<keep>scrolling|scroll)( (?<dir>up|down))?( slowly| please)?{End}|^scroll( down| up)? (until|till) (you see |you find |i see )?(the )?(?<until>.+?){End}|^(khud|apne aap|खुद|अपने आप)( se| से)? (?<keep>scroll|स्क्रॉल)( karte raho| karte ja\w*| करते रहो| करते जाओ)?{Do}{End}|^(scroll|स्क्रॉल) (?<keep>karte raho|karte ja\w*|करते रहो|करते जाओ){End}|^(page |पेज )?(scroll|स्क्रॉल)( the page| karo| kar do| kar| karna| करो| कर दो| कर| करना)?{End}|^(thoda |थोड़ा )?(aur |और )?(?<dir>neeche|niche|upar|uper|नीचे|ऊपर) (ki taraf |की तरफ )?(scroll|स्क्रॉल)?( karo| kar do| kar| करो| कर दो| कर)?{End}|^(scroll|page)( the page)? (?<dir>up|down)( a (?<bit>bit|little)| more| again)?{End}|^(scroll|go) (to |all the way to )(the )?(?<dir>top|bottom)( of the page)?{End}|^scroll (all the way )?(?<dir>up|down) to the (?<end>top|bottom){End}|^(thoda )?(?<dir>neeche|niche|upar|uper|नीचे|ऊपर)( scroll| स्क्रॉल)?( jao| जाओ)?{Do}{End}|^scroll{Do} (?<dir>neeche|niche|upar|नीचे|ऊपर){End}"),
+        ("followup", $@"^(?:please )?(?<act>copy) (?:(?:that|this|the|your)(?: (?:last|previous))? (?:answer|reply|response)|that|what you (?:just )?said){End}"
+            + $@"|^(?:please )?(?<act>save) (?:(?:that|this|the|your)(?: (?:last|previous))? (?:answer|reply|response)|that|what you (?:just )?said)(?: (?:as|to)(?: a)? (?:note|file))?{End}"
+            + $@"|^(?:please )?(?<act>repeat)(?: that| it| what you (?:just )?said)?{End}|^say (?:that|it) (?<act>again){End}|^what did you (?:just )?say{End}"
+            + $@"|^(?:please )?(?:say|repeat|translate|read) (?:that|it|the last (?:answer|reply)) (?:in|to|into) (?<to>hindi|english|hinglish|spanish|french|german|japanese){End}"
+            + $@"|^(?:isey?|ise|isko|इसे|इसको) (?<act>copy|save|कॉपी|सेव){Do}{End}"
+            + $@"|^(?<to>hindi|english|hinglish|हिंदी|इंग्लिश|अंग्रेजी|हिंग्लिश) (?:mein|me|में) (?:bolo|batao|बोलो|बताओ){End}"
+            + $@"|^(?:phir se|dobara|फिर से|दोबारा) (?<act>bolo|batao|बोलो|बताओ){End}"),
         ("keys", $@"^(press|hit|tap) (the )?(?<combo>(?:(?:ctrl|control|shift|alt)(?: ?\+ ?| and | ))+(?:[a-z0-9]|enter|tab|delete|home|end|left|right|up|down|plus|minus|f\d)|enter|return|escape|esc|tab|space ?bar|space|backspace|delete|page up|page down|home|end|f[1-9]|(?:left|right|up|down)(?: arrow)?)( key)?{End}"
             + $@"|^(open )?(a )?(?<act>new tab){End}|^(?<act>close) (this |the |that )?(current )?tab{End}|^(go to (the )?|switch to (the )?)?(?<act>next tab|previous tab){End}|^(?<act>reopen) (the |that )?(last |closed |last closed )?tab{End}|^(?<act>go back|go forward|back|select all|copy|paste|zoom in|zoom out|save)( it| this| that| a page| one page| the file| the page)?{End}|^(refresh|reload) (the |this )?(?<act>page|tab){End}|^(go |make it |enter )?(?<act>full ?screen)( mode)?{End}|^(exit|leave) (?<act>full ?screen)( mode)?{End}"),
         ("weather", $@"^(what('?s| is)|how('?s| is)|tell me|show me|check)?( the)? ?weather( like| forecast| report)?( today| now| tomorrow| right now| outside)*( (in|at|for|of) (?<place>.+?))?( today| now| tomorrow| right now)?{End}|^(will|is) it (going to )?(rain|be hot|be cold|raining|hot|cold|sunny)( today| tomorrow| now| outside)*( in (?<place>.+?))?( today| tomorrow)?{End}|^((?<place>[\w ]+?) (ka|ki|mein|me|में|का) )?(aaj |kal |आज |कल )?(ka |का )?(mausam|मौसम)( kaisa| kya| कैसा| क्या)?( hai| rahega| है| रहेगा)?{End}|^((?<place>\p{{L}}[\p{{L}}\p{{M}} ]+?) (में|का) )?(आज |कल )?(मौसम) (कैसा|क्या) (है|रहेगा){End}"),
@@ -59,6 +66,7 @@ static class Daily
             + $@"|^(?:isey?|ise|is)(?: selected text| text| code)? (?:ko )?(?:(?<to>hindi|english|hinglish) (?:mein|me) )?(?<act>explain|summari[sz]e|samjhao|samjha|fix|translate|check|simplify)(?: (?:in|to|into|mein|me) (?<to>hindi|english|hinglish))?(?: (?:bug|bugs|error))?{Do}{End}"
             + $@"|^isme (?:kya )?(?<act>bug|error|galat)(?: hai)?(?: dhundo| dhoondo| batao| check karo)?{End}"
             + $@"|^(?:इसे|इसको) (?:(?<to>हिंदी|इंग्लिश|अंग्रेजी|हिंग्लिश) में )?(?<act>समझाओ|समझा दो|अनुवाद करो|ट्रांसलेट करो|ठीक करो|छोटा करो|चेक करो){End}|^इसका मतलब बताओ{End}"),
+        ("world.time", $@"^(?:what(?: is|'s)?(?: the)?(?: current)? time|current time|time)(?: is it)? (?:in|at|for) (?<place>[\p{{L}} .'-]{{2,35}}?)(?: right now| now)?{End}|^(?<place>[\p{{L}} ]{{2,25}}?) (?:mein|me|में|मे) (?:abhi )?(?:kya time|kitne baje|time kya|क्या समय|कितने बजे)(?: hai| ho rahe hain| है| हो रहे हैं)?{End}"),
         ("focus.mode", $@"^(?:please )?(?:turn off|exit|stop|end|leave|disable) (?<off>study|exam|reading|padhai|coding|code|dev|developer|work|chill|relax|night|movie|focus|deep focus|deep work|pomodoro) mode{End}"
             + $@"|^(?:please )?(?<off>normal) mode(?: on| karo)?{End}"
             + $@"|^(?:please )?(?:(?:turn on|enable|start|enter|switch to|activate|go to) )?(?:my |the )?(?<mode>study|exam|reading|padhai|coding|code|dev|developer|work|chill|relax|night|movie|focus|deep focus|deep work|pomodoro) mode(?: on| karo| kar do| lagao)?(?: for (?<for>{N} {Unit}))?{End}"
@@ -80,7 +88,7 @@ static class Daily
     public static readonly HashSet<string> Fixable = ["file.open", "file.find", "refer", "youtube", "app.open", "url.open", "search", "volume", "media.pause", "media.skip", "window", "workspace", "scroll", "pick", "weather", "remind"];
 
     /// <summary>Commands that may be joined with "and" in one sentence. Free text such as a task or a search is left whole.</summary>
-    public static readonly HashSet<string> Chainable = ["app.open", "url.open", "window", "volume", "media.pause", "media.skip", "youtube", "file.open", "workspace", "agenda", "next.video", "blocking", "issues", "remaining", "time", "weather", "scroll", "pick", "keys", "screenshot", "quiet.on", "quiet.off", "break", "settings.open", "status", "panels", "deals", "payments", "replies", "find.recording", "sync", "remind.list", "profile", "sum", "brightness", "recycle.empty", "clipboard", "github.streak", "focus.mode"];
+    public static readonly HashSet<string> Chainable = ["app.open", "url.open", "window", "volume", "media.pause", "media.skip", "youtube", "file.open", "workspace", "agenda", "next.video", "blocking", "issues", "remaining", "time", "world.time", "weather", "scroll", "pick", "keys", "screenshot", "quiet.on", "quiet.off", "break", "settings.open", "status", "panels", "deals", "payments", "replies", "find.recording", "sync", "remind.list", "profile", "sum", "convert", "brightness", "recycle.empty", "clipboard", "github.streak", "focus.mode"];
     /// <summary>Questions and timers that can't be the tail of a task. "Buy milk and open the parcel" is one task; "buy milk and what's the weather" isn't.</summary>
     static readonly HashSet<string> Apart = ["sum", "weather", "time", "agenda", "volume", "media.pause", "media.skip", "screenshot", "status", "blocking", "next.video", "remind.list"];
     static readonly HashSet<string> Opens = ["task.add", "search", "remember", "correct", "video.new", "type", "remind", "workspace.set", "knowledge", "recall", "delay", "capacity", "file.find", "youtube.favorite"];
@@ -158,5 +166,128 @@ public static partial class Sums
             if (C == '(') { i++; var v = Add(); if (C != ')') throw new FormatException(); i++; return v; }
             var a = i; while (i < s.Length && (char.IsDigit(s[i]) || s[i] == '.')) i++; return double.TryParse(s.AsSpan(a, i - a), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) ? n : throw new FormatException();
         }
+    }
+}
+
+/// <summary>Instant offline unit conversions (length, weight, temperature, data, speed, volume, time).</summary>
+public static partial class Units
+{
+    [GeneratedRegex(@"^(?:convert\s+|what(?:'s| is)\s+|how (?:many|much) (?<to0>[a-z°/\s]+?) (?:is|are|in)\s+)?(?<v>-?\d+(?:\.\d+)?)\s*(?<from>°?\s*[a-z/]+)\s+(?:to|in|into|as|kitn[aei]\s+(?:is\s+)?)\s*(?<to1>°?\s*[a-z/]+)(?:\s+hota hai|\s+hote hain|\s+hai)?[?.!।]*$", RegexOptions.IgnoreCase)]
+    private static partial Regex Pattern();
+
+    // (canonical, group, factor-to-base, display)
+    static readonly Dictionary<string, (string Group, double Factor, string Label)> Map = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["mm"] = ("len", 0.001, "mm"), ["millimeter"] = ("len", 0.001, "mm"), ["millimeters"] = ("len", 0.001, "mm"),
+        ["cm"] = ("len", 0.01, "cm"), ["centimeter"] = ("len", 0.01, "cm"), ["centimeters"] = ("len", 0.01, "cm"),
+        ["m"] = ("len", 1, "m"), ["meter"] = ("len", 1, "m"), ["meters"] = ("len", 1, "m"), ["metre"] = ("len", 1, "m"), ["metres"] = ("len", 1, "m"),
+        ["km"] = ("len", 1000, "km"), ["kilometer"] = ("len", 1000, "km"), ["kilometers"] = ("len", 1000, "km"), ["kilometre"] = ("len", 1000, "km"), ["kilometres"] = ("len", 1000, "km"),
+        ["in"] = ("len", 0.0254, "in"), ["inch"] = ("len", 0.0254, "inches"), ["inches"] = ("len", 0.0254, "inches"),
+        ["ft"] = ("len", 0.3048, "ft"), ["foot"] = ("len", 0.3048, "ft"), ["feet"] = ("len", 0.3048, "ft"),
+        ["yd"] = ("len", 0.9144, "yd"), ["yard"] = ("len", 0.9144, "yards"), ["yards"] = ("len", 0.9144, "yards"),
+        ["mi"] = ("len", 1609.344, "miles"), ["mile"] = ("len", 1609.344, "miles"), ["miles"] = ("len", 1609.344, "miles"),
+
+        ["mg"] = ("wt", 0.001, "mg"), ["milligram"] = ("wt", 0.001, "mg"), ["milligrams"] = ("wt", 0.001, "mg"),
+        ["g"] = ("wt", 1, "g"), ["gm"] = ("wt", 1, "g"), ["gram"] = ("wt", 1, "g"), ["grams"] = ("wt", 1, "g"),
+        ["kg"] = ("wt", 1000, "kg"), ["kilogram"] = ("wt", 1000, "kg"), ["kilograms"] = ("wt", 1000, "kg"), ["kilo"] = ("wt", 1000, "kg"),
+        ["oz"] = ("wt", 28.349523125, "oz"), ["ounce"] = ("wt", 28.349523125, "oz"), ["ounces"] = ("wt", 28.349523125, "oz"),
+        ["lb"] = ("wt", 453.59237, "lbs"), ["lbs"] = ("wt", 453.59237, "lbs"), ["pound"] = ("wt", 453.59237, "lbs"), ["pounds"] = ("wt", 453.59237, "lbs"),
+
+        ["c"] = ("temp", 1, "°C"), ["°c"] = ("temp", 1, "°C"), ["celsius"] = ("temp", 1, "°C"),
+        ["f"] = ("temp", 1, "°F"), ["°f"] = ("temp", 1, "°F"), ["fahrenheit"] = ("temp", 1, "°F"),
+        ["k"] = ("temp", 1, "K"), ["kelvin"] = ("temp", 1, "K"),
+
+        ["b"] = ("data", 1, "bytes"), ["byte"] = ("data", 1, "bytes"), ["bytes"] = ("data", 1, "bytes"),
+        ["kb"] = ("data", 1024, "KB"), ["mb"] = ("data", 1048576, "MB"), ["gb"] = ("data", 1073741824, "GB"), ["tb"] = ("data", 1099511627776, "TB"),
+
+        ["kmh"] = ("spd", 1 / 3.6, "km/h"), ["km/h"] = ("spd", 1 / 3.6, "km/h"), ["kph"] = ("spd", 1 / 3.6, "km/h"),
+        ["mph"] = ("spd", 0.44704, "mph"), ["m/s"] = ("spd", 1, "m/s"), ["mps"] = ("spd", 1, "m/s"),
+
+        ["ml"] = ("vol", 0.001, "mL"), ["l"] = ("vol", 1, "L"), ["liter"] = ("vol", 1, "L"), ["liters"] = ("vol", 1, "L"), ["litre"] = ("vol", 1, "L"), ["litres"] = ("vol", 1, "L"),
+        ["cup"] = ("vol", 0.2365882365, "cups"), ["cups"] = ("vol", 0.2365882365, "cups"),
+        ["gal"] = ("vol", 3.785411784, "gallons"), ["gallon"] = ("vol", 3.785411784, "gallons"), ["gallons"] = ("vol", 3.785411784, "gallons"),
+
+        ["s"] = ("time", 1, "seconds"), ["sec"] = ("time", 1, "seconds"), ["secs"] = ("time", 1, "seconds"), ["second"] = ("time", 1, "seconds"), ["seconds"] = ("time", 1, "seconds"),
+        ["min"] = ("time", 60, "minutes"), ["mins"] = ("time", 60, "minutes"), ["minute"] = ("time", 60, "minutes"), ["minutes"] = ("time", 60, "minutes"),
+        ["h"] = ("time", 3600, "hours"), ["hr"] = ("time", 3600, "hours"), ["hrs"] = ("time", 3600, "hours"), ["hour"] = ("time", 3600, "hours"), ["hours"] = ("time", 3600, "hours"),
+        ["day"] = ("time", 86400, "days"), ["days"] = ("time", 86400, "days"),
+        ["wk"] = ("time", 604800, "weeks"), ["week"] = ("time", 604800, "weeks"), ["weeks"] = ("time", 604800, "weeks"),
+    };
+
+    public static (string From, string To, string Result)? Read(string text)
+    {
+        var t = text.Trim();
+        var m = Pattern().Match(t);
+        if (!m.Success) return null;
+        var fromRaw = m.Groups["from"].Value.Trim().ToLowerInvariant();
+        var toRaw = (m.Groups["to1"].Success && m.Groups["to1"].Value.Length > 0 ? m.Groups["to1"].Value : m.Groups["to0"].Value).Trim().ToLowerInvariant();
+        if (!Map.TryGetValue(fromRaw, out var f) || !Map.TryGetValue(toRaw, out var to) || f.Group != to.Group || f.Label == to.Label) return null;
+        if (!double.TryParse(m.Groups["v"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var v)) return null;
+
+        double res;
+        if (f.Group == "temp")
+        {
+            var c = f.Label switch { "°C" => v, "°F" => (v - 32) * 5 / 9, _ => v - 273.15 };
+            res = to.Label switch { "°C" => c, "°F" => c * 9 / 5 + 32, _ => c + 273.15 };
+        }
+        else res = v * f.Factor / to.Factor;
+
+        if (!double.IsFinite(res)) return null;
+        var vStr = v.ToString("#,##0.####", CultureInfo.InvariantCulture);
+        var rStr = res.ToString(Math.Abs(res) is > 0 and < 0.01 ? "0.######" : "#,##0.##", CultureInfo.InvariantCulture);
+        return ($"{vStr} {f.Label}", to.Label, $"{vStr} {f.Label} = {rStr} {to.Label}");
+    }
+}
+
+/// <summary>Instant offline world clock lookup using Windows TimeZoneInfo.</summary>
+public static class WorldTime
+{
+    static readonly Dictionary<string, (string TzId, string Name)> Cities = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["india"] = ("India Standard Time", "India"), ["ist"] = ("India Standard Time", "India"), ["delhi"] = ("India Standard Time", "Delhi"), ["new delhi"] = ("India Standard Time", "New Delhi"),
+        ["mumbai"] = ("India Standard Time", "Mumbai"), ["bangalore"] = ("India Standard Time", "Bengaluru"), ["bengaluru"] = ("India Standard Time", "Bengaluru"), ["pune"] = ("India Standard Time", "Pune"),
+        ["kolkata"] = ("India Standard Time", "Kolkata"), ["chennai"] = ("India Standard Time", "Chennai"), ["hyderabad"] = ("India Standard Time", "Hyderabad"),
+        ["london"] = ("GMT Standard Time", "London"), ["uk"] = ("GMT Standard Time", "London"), ["england"] = ("GMT Standard Time", "London"), ["gmt"] = ("UTC", "GMT/UTC"), ["utc"] = ("UTC", "UTC"),
+        ["new york"] = ("Eastern Standard Time", "New York"), ["nyc"] = ("Eastern Standard Time", "New York"), ["boston"] = ("Eastern Standard Time", "Boston"), ["miami"] = ("Eastern Standard Time", "Miami"), ["toronto"] = ("Eastern Standard Time", "Toronto"), ["est"] = ("Eastern Standard Time", "Eastern Time"), ["eastern"] = ("Eastern Standard Time", "Eastern Time"),
+        ["chicago"] = ("Central Standard Time", "Chicago"), ["dallas"] = ("Central Standard Time", "Dallas"), ["cst"] = ("Central Standard Time", "Central Time"),
+        ["denver"] = ("Mountain Standard Time", "Denver"), ["mst"] = ("Mountain Standard Time", "Mountain Time"),
+        ["los angeles"] = ("Pacific Standard Time", "Los Angeles"), ["la"] = ("Pacific Standard Time", "Los Angeles"), ["san francisco"] = ("Pacific Standard Time", "San Francisco"), ["sf"] = ("Pacific Standard Time", "San Francisco"), ["seattle"] = ("Pacific Standard Time", "Seattle"), ["vancouver"] = ("Pacific Standard Time", "Vancouver"), ["pst"] = ("Pacific Standard Time", "Pacific Time"), ["pacific"] = ("Pacific Standard Time", "Pacific Time"),
+        ["paris"] = ("Romance Standard Time", "Paris"), ["france"] = ("Romance Standard Time", "Paris"), ["madrid"] = ("Romance Standard Time", "Madrid"), ["spain"] = ("Romance Standard Time", "Madrid"),
+        ["berlin"] = ("W. Europe Standard Time", "Berlin"), ["germany"] = ("W. Europe Standard Time", "Berlin"), ["rome"] = ("W. Europe Standard Time", "Rome"), ["italy"] = ("W. Europe Standard Time", "Rome"), ["amsterdam"] = ("W. Europe Standard Time", "Amsterdam"), ["zurich"] = ("W. Europe Standard Time", "Zurich"),
+        ["dubai"] = ("Arabian Standard Time", "Dubai"), ["uae"] = ("Arabian Standard Time", "Dubai"), ["abu dhabi"] = ("Arabian Standard Time", "Abu Dhabi"),
+        ["riyadh"] = ("Arab Standard Time", "Riyadh"), ["doha"] = ("Arab Standard Time", "Doha"), ["istanbul"] = ("Turkey Standard Time", "Istanbul"), ["turkey"] = ("Turkey Standard Time", "Istanbul"),
+        ["tokyo"] = ("Tokyo Standard Time", "Tokyo"), ["japan"] = ("Tokyo Standard Time", "Tokyo"), ["seoul"] = ("Korea Standard Time", "Seoul"), ["korea"] = ("Korea Standard Time", "Seoul"),
+        ["singapore"] = ("Singapore Standard Time", "Singapore"), ["hong kong"] = ("China Standard Time", "Hong Kong"), ["beijing"] = ("China Standard Time", "Beijing"), ["shanghai"] = ("China Standard Time", "Shanghai"), ["china"] = ("China Standard Time", "China"),
+        ["bangkok"] = ("SE Asia Standard Time", "Bangkok"), ["thailand"] = ("SE Asia Standard Time", "Bangkok"),
+        ["sydney"] = ("AUS Eastern Standard Time", "Sydney"), ["melbourne"] = ("AUS Eastern Standard Time", "Melbourne"), ["australia"] = ("AUS Eastern Standard Time", "Sydney"),
+        ["auckland"] = ("New Zealand Standard Time", "Auckland"), ["new zealand"] = ("New Zealand Standard Time", "Auckland"),
+        ["kathmandu"] = ("Nepal Standard Time", "Kathmandu"), ["nepal"] = ("Nepal Standard Time", "Nepal"),
+        ["dhaka"] = ("Bangladesh Standard Time", "Dhaka"), ["bangladesh"] = ("Bangladesh Standard Time", "Bangladesh"),
+        ["colombo"] = ("Sri Lanka Standard Time", "Colombo"), ["sri lanka"] = ("Sri Lanka Standard Time", "Sri Lanka"),
+        ["karachi"] = ("Pakistan Standard Time", "Karachi"), ["pakistan"] = ("Pakistan Standard Time", "Pakistan"),
+        ["लंदन"] = ("GMT Standard Time", "London"), ["टोक्यो"] = ("Tokyo Standard Time", "Tokyo"), ["दुबई"] = ("Arabian Standard Time", "Dubai"), ["न्यूयॉर्क"] = ("Eastern Standard Time", "New York"),
+    };
+
+    public static (string City, DateTimeOffset Local, string Diff)? Lookup(string place, DateTimeOffset now)
+    {
+        var key = place.Trim().TrimEnd('?', '.', '!', '।');
+        if (!Cities.TryGetValue(key, out var hit)) return null;
+        try
+        {
+            var tz = TimeZoneInfo.FindSystemTimeZoneById(hit.TzId);
+            var there = TimeZoneInfo.ConvertTime(now, tz);
+            var delta = there.Offset - now.Offset;
+            string diff;
+            if (Math.Abs(delta.TotalMinutes) < 1) diff = "same time as you";
+            else
+            {
+                var abs = delta.Duration();
+                var hrs = (int)abs.TotalHours; var mins = abs.Minutes;
+                var span = hrs > 0 && mins > 0 ? $"{hrs}h {mins}m" : hrs > 0 ? $"{hrs} {(hrs == 1 ? "hour" : "hours")}" : $"{mins} min";
+                diff = delta > TimeSpan.Zero ? $"{span} ahead of you" : $"{span} behind you";
+            }
+            return (hit.Name, there, diff);
+        }
+        catch (Exception e) when (e is TimeZoneNotFoundException or InvalidTimeZoneException) { return null; }
     }
 }

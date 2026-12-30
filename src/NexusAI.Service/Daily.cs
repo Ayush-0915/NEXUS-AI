@@ -52,6 +52,17 @@ public sealed partial class Assistant
         switch (i.Name)
         {
             case "sum": { var v = Sums.Say(double.Parse(i["value"]!, CultureInfo.InvariantCulture)); return new(v + ".", new("notice", [new Headline(v, i["shown"])], null, 14), g); }
+            case "convert": { var res = i["value"]!; return new(res + ".", new("notice", [new Headline(res.Split('=')[1].Trim(), res.Split('=')[0].Trim())], "Offline conversion", 14), g, "convert"); }
+            case "world.time":
+            {
+                var place = i["place"]!;
+                if (WorldTime.Lookup(place, now) is not { } wt) return await Deep(text, g, c);
+                var clock = wt.Local.LocalDateTime.ToString("h:mm tt", CultureInfo.InvariantCulture);
+                var day = wt.Local.LocalDateTime.ToString("dddd", CultureInfo.InvariantCulture);
+                var msg = L(g, $"It's {clock} on {day} in {wt.City} ({wt.Diff}).", $"{wt.City} mein abhi {clock} ({day}) ho rahe hain ({wt.Diff}).", $"{wt.City} में अभी {clock} हो रहे हैं ({wt.Diff})।");
+                return new(msg, new("notice", [new Headline($"{clock} · {wt.City}", $"{day} · {wt.Diff}")], "Offline world clock", 14), g, "world.time");
+            }
+            case "followup": return await FollowUp(i, text, g, c);
             case "volume": return await Volume(i, text, g, c);
             case "brightness": return await Brightness(i, text, g, c);
             case "media.pause": { var play = i["play"] != null && i["hold"] == null; return await Act("media.pause", new { play }, play ? "Resume playback" : "Pause playback", text, x => HandsService.Media(play, x), g, undo: () => HandsService.Media(!play), c: c); }
@@ -359,6 +370,46 @@ public sealed partial class Assistant
         var summary = $"{title} on: {string.Join(", ", done)}. Say “normal mode” anytime to restore.";
         return new(L(g, summary, $"{title} on ho gaya: {string.Join(", ", done)}. Wapas ke liye “normal mode” bolein.", $"{title} चालू हो गया। वापस जाने के लिए “normal mode” बोलें।"),
             new("notice", [new Headline(title, "Active"), new Notice(string.Join(" · ", done), "good")], "Say “normal mode” to restore", 14), g, "focus.mode");
+    }
+
+    async Task<Reply> FollowUp(Intent i, string text, string g, CancellationToken c)
+    {
+        if (string.IsNullOrWhiteSpace(_lastAnswer))
+            return new(L(g, "I haven't said anything to follow up on yet.", "Abhi pichla koi jawab nahi hai.", "अभी पिछला कोई जवाब नहीं है।"), null, g, "followup", Ok: false);
+
+        var act = (i["act"] ?? (i["to"] != null ? "translate" : "repeat")).ToLowerInvariant();
+        if (act is "copy" or "कॉपी")
+        {
+            if (ClipboardBox.LooksSecret(_lastAnswer))
+                return new(L(g, "That answer looks like it contains sensitive text, so I won't copy it.", "Isme sensitive text lag raha hai, isliye copy nahi kiya.", "इसमें संवेदनशील जानकारी लग रही है, इसलिए कॉपी नहीं किया।"), null, g, "followup", Ok: false);
+            return await Act("clipboard.write", new { chars = _lastAnswer.Length }, "Copy last answer to clipboard", text, _ => Task.FromResult(ClipboardBox.Write(_lastAnswer)), g, c: c);
+        }
+        if (act is "save" or "सेव")
+        {
+            if (ClipboardBox.LooksSecret(_lastAnswer))
+                return new(L(g, "That answer looks like it contains sensitive text, so I won't save it to a plain file.", "Isme sensitive text lag raha hai, isliye file mein save nahi kiya.", "इसमें संवेदनशील जानकारी लग रही है, इसलिए सेव नहीं किया।"), null, g, "followup", Ok: false);
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Nexus Notes");
+            var file = Path.Combine(dir, $"answer-{k.Clock.Now.LocalDateTime:yyyy-MM-dd-HHmmss}.txt");
+            return await Act("file.open", new { path = file, write = true }, $"Save answer to {Path.GetFileName(file)}", text, async ct =>
+            {
+                Directory.CreateDirectory(dir);
+                await File.WriteAllTextAsync(file, _lastAnswer, new System.Text.UTF8Encoding(false), ct);
+                return new Outcome(true, L(g, $"Saved my last answer to {file}.", $"Pichla jawab save kar diya: {file}", $"पिछला जवाब सेव कर दिया: {file}"), File.Exists(file));
+            }, g, c: c);
+        }
+        if (act is "translate" && i["to"] is { } to)
+        {
+            var targetLang = to.ToLowerInvariant() switch
+            {
+                "hindi" or "हिंदी" => "Hindi in Devanagari",
+                "hinglish" or "हिंग्लिश" => "natural Hinglish in Latin letters",
+                "english" or "इंग्लिश" or "अंग्रेजी" => "English",
+                _ => to,
+            };
+            var r = await Deep($"Translate this previous answer naturally into {targetLang}. Keep it concise:\n{_lastAnswer}", g, c, privateMemory: false, tainted: true);
+            return r with { Intent = "followup" };
+        }
+        return new(_lastAnswer, new("notice", [new Headline("Last answer"), new Notice(_lastAnswer, "normal")], null, 14), g, "followup");
     }
 
     // ---------------------------------------------------------------- videos
