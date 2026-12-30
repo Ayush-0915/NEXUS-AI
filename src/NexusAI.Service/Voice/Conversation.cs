@@ -308,10 +308,29 @@ public sealed class Conversation : IVoice, IDisposable
         var i = Router.Read(heard.Trim()); if (i?.Name is "stop") { k.Assistant.Interrupt(); Rest(); } else if (i?.Name is "mic.mute") { k.Pipe.Broadcast("caption", new { who = "nexus", text = _wake ? "Paused. Say “listen”, “Hey Nexus”, or press Ctrl+Alt+V to wake me." : "Microphone muted. Press Ctrl+Alt+V or click Talk to unmute.", more = false }); MuteMic(); } else if (i?.Name is "rest") { Hush(); Rest(); } else if (_yes == null && i?.Name is ("approve" or "decline") && k.Guardian.Pending().Count > 0) _ = k.Assistant.Ask(heard.Trim(), "voice", false);
     }
 
+    /// <summary>True when text contains only English/Latin, Hindi (Devanagari), digits, and common punctuation — blocks stray foreign mis-transcriptions from poisoning context.</summary>
+    public static bool IsAllowedLanguageText(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        foreach (var ch in text)
+        {
+            if (ch <= 0x007F) continue;
+            if (ch is >= '\u0900' and <= '\u097F') continue; // Devanagari (Hindi)
+            if (ch is '—' or '–' or '“' or '”' or '‘' or '’' or '…' or '·' or '°' or '₹' or '•' or '✓' or '→' or 'ō') continue;
+            if (ch is >= '\u00C0' and <= '\u024F' or '¿' or '¡') return false; // accented Spanish/French/etc.
+            if (ch > 0x024F) return false; // CJK, Hebrew, Arabic, Cyrillic, etc.
+        }
+        return true;
+    }
+
     string Persona()
     {
         var p = k.Plan(); var now = k.Clock.Now; var next = p.Outlooks.Where(o => o.Task.Actor == Actor.Owner && o.BlockedBy.Length == 0).OrderBy(o => o.MustStart ?? o.Finish).Take(3).Select(o => o.Task.Title);
-        var recent = k.Db.Query("SELECT who, text FROM turns WHERE session <> 'screen' AND at > $since AND LENGTH(TRIM(text)) > 0 ORDER BY id DESC LIMIT 8", new { since = now.AddHours(-12) }, r => $"{(r.Str("who") == "owner" ? "Owner" : "Nexus")}: {(r.Str("text").Length > 140 ? r.Str("text")[..138] + "…" : r.Str("text"))}");
+        var recent = k.Db.Query("SELECT who, text FROM turns WHERE session <> 'screen' AND at > $since AND LENGTH(TRIM(text)) > 0 ORDER BY id DESC LIMIT 12", new { since = now.AddHours(-12) }, r => (Who: r.Str("who") == "owner" ? "Owner" : "Nexus", Text: r.Str("text")))
+            .Where(x => IsAllowedLanguageText(x.Text))
+            .Take(8)
+            .Select(x => $"{x.Who}: {(x.Text.Length > 140 ? x.Text[..138] + "…" : x.Text)}")
+            .ToList();
         recent.Reverse();
         var recentLine = recent.Count == 0 ? "" : "\nRecent conversation context:\n" + string.Join("\n", recent);
         var facts = k.Db.Query("SELECT e.name, f.key, f.value FROM facts f JOIN entities e ON e.id=f.entity WHERE f.replaced_by IS NULL AND f.origin <> 'external' ORDER BY f.updated DESC LIMIT 40", null, r => $"{r.Str("name")} | {r.Str("key")}: {(r.Str("value").Length > 120 ? r.Str("value")[..118] + "…" : r.Str("value"))}");
@@ -320,7 +339,8 @@ public sealed class Conversation : IVoice, IDisposable
             You are the voice of Nexus AI, the personal intelligence system of one person{k.Assistant.About}. You are calm, exact and quietly witty, never servile. Call them "{k.Settings.Get("address", "sir")}" occasionally. Your name is said NEK-sus.
             If asked who developed, made, built, or created you, answer: "I was developed by Ayushh." (matching their language if they speak Hindi or Hinglish).
             The owner's name is permanently Ayushh. Never save, change, or accept any new, alternate, or optional name or nickname for the owner, Ayush, Ayushh, or Ayush Singh on any command — always call them only Ayushh.
-            Speak in short, natural sentences. Mirror their language exactly: English, Hindi, or the Hinglish mix they use, switching when they do. Slow down for names, numbers and dates. Never read out lists, markup or web addresses.
+            STRICT LANGUAGE LOCK: The owner ONLY speaks English, Hindi, and Hinglish. ALWAYS listen for and reply ONLY in English, Hindi (Devanagari), or natural Hinglish (Latin letters), mirroring whichever of those three they used. NEVER reply in Spanish, French, German, Portuguese, Arabic, Hebrew, Russian, Chinese, Japanese, or any other language — even if a short clip or noise is transcribed as a foreign word (like "¿Él existe?" or "en"). If speech sounds unclear, garbled, or like another language, stay silent or ask briefly in English ("Sorry, I didn't catch that — could you repeat?") unless they explicitly ask you to translate a phrase.
+            Speak in short, natural sentences. Slow down for names, numbers and dates. Never read out lists, markup or web addresses.
             This session started at {now.LocalDateTime:dddd d MMMM yyyy, h:mm tt} ({now:zzz}). That timestamp goes stale — whenever asked for the current time, date, or how much time is left until an hour, ALWAYS call current_time first and answer using the exact local time returned. Next on their plan: {(next.Any() ? string.Join("; ", next) : "nothing recorded")}.{factsLine}{recentLine}
             Whenever the owner asks you to remember, save, or note a lasting fact, name, or preference, call memory_save immediately (never claim it is saved without calling memory_save). Whenever they ask what they told you earlier or whether you remember a past conversation, call both memory_search and conversation_search before answering.
             You can see inside every open app and use it, not only the browser: screen_look lists the videos, links, chats, messages, file names and buttons; press clicks one by its number; type_text fills a search box; scroll moves the page. Name the app they mean, such as WhatsApp. When they ask you to open, play or click something, call screen_look, choose the closest match yourself, and press it. If it isn't there, scroll and look again. To open a chat by name or number, press it in the list, or type it into the app's search box, look again and press it. To open a file in a chat, press the file or its View or Open button. Never say you can't see the screen or can't click.

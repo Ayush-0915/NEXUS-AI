@@ -61,6 +61,17 @@ public class LiveVoiceTests : IDisposable
     [Theory] [InlineData("जार्विस", true)] [InlineData("जार्विस, क्रोम खोलो", true)] [InlineData("Jarvis Jarvis", true)] [InlineData("listen", true)] [InlineData("Hey Nexus", true)] [InlineData("Nexus", true)] [InlineData("सुनो", true)] [InlineData("जाओ वापस", false)] [InlineData("the Java service", false)]
     public void The_name_is_recognised_in_both_scripts(string heard, bool called) => Assert.Equal(called, Conversation.Called(heard));
 
+    [Theory]
+    [InlineData("Hey Nexus, check my RAM", true)]
+    [InlineData("अरे आज मौसम कैसा है?", true)]
+    [InlineData("Acha hua check kar liya, Ayushh.", true)]
+    [InlineData("Mangekyō Sharingan.", true)]
+    [InlineData("¿Él existe?", false)]
+    [InlineData("Hmm, no te entiendo bien.", true)]
+    [InlineData("何必须能不能再读?", false)]
+    [InlineData("רימריבטי", false)]
+    public void Filters_foreign_script_mistranscriptions(string text, bool allowed) => Assert.Equal(allowed, Conversation.IsAllowedLanguageText(text));
+
     [Fact] public async Task The_microphone_is_opened_once_even_if_two_ask_at_the_same_time()
     {
         _mic.Slow = 300; k.Settings.Set("voice.wake", "true", Origin.Owner); await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Task.Run(v.Arm))); Assert.True(_mic.Running); await Task.Delay(1500); Assert.Equal(1, _mic.Tries);
