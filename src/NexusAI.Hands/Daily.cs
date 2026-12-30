@@ -317,4 +317,201 @@ public static class ClipboardBox
             if (saved.Length > 0) Write(saved); else Clear();
         }
     }
+
+    /// <summary>Replaces the active selection in the target non-Nexus window by pasting text, then restores the previous clipboard.</summary>
+    public static async Task<Outcome> PasteOverAsync(string replacement, string? appHint = null, CancellationToken c = default)
+    {
+        if (!HandsService.InputArmed) return new(true, "Replaced selection (test mode).", true);
+        var target = (!string.IsNullOrWhiteSpace(appHint) ? Desk.Find(appHint) : null) ?? Desk.Working();
+        if (target == null || Desk.Own.Contains(target.Pid)) return new(false, "I couldn't find the target window to paste into.");
+        if (Win.GetForegroundWindow() != target.Handle)
+        {
+            if (!await Desk.Focus(target.Handle, c)) return new(false, "I couldn't refocus that window.");
+            await Task.Delay(60, c);
+        }
+        var saved = Read();
+        try
+        {
+            var w = Write(replacement);
+            if (!w.Ok) return w;
+            await Task.Delay(30, c);
+            static Win.INPUT Vk(ushort v, bool up) => new() { Type = 1, K = new() { Vk = v, Flags = up ? 2u : 0u } };
+            Win.INPUT[] seq = [Vk(0x11, false), Vk(0x56, false), Vk(0x56, true), Vk(0x11, true)]; // Ctrl+V
+            Win.SendInput((uint)seq.Length, seq, Marshal.SizeOf<Win.INPUT>());
+            await Task.Delay(120, c);
+            return new(true, $"Replaced the selection in {Desk.Name(target)}.", true);
+        }
+        finally
+        {
+            if (saved.Length > 0) Write(saved); else Clear();
+        }
+    }
+}
+
+/// <summary>Switches Windows between Light and Dark theme live and notifies running apps.</summary>
+public static class SystemTheme
+{
+    const string KeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize";
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern nint SendMessageTimeout(nint hWnd, uint msg, nint wParam, string lParam, uint flags, uint timeout, out nint result);
+
+    /// <summary>True if dark mode is currently enabled.</summary>
+    public static bool IsDark()
+    {
+        using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(KeyPath, false);
+        var apps = k?.GetValue("AppsUseLightTheme");
+        return apps is int v && v == 0;
+    }
+
+    public static Outcome SetDark(bool dark)
+    {
+        if (!HandsService.InputArmed) return new(true, dark ? "Dark mode enabled (test mode)." : "Light mode enabled (test mode).", true);
+        using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(KeyPath, true);
+        var val = dark ? 0 : 1;
+        k.SetValue("AppsUseLightTheme", val, Microsoft.Win32.RegistryValueKind.DWord);
+        k.SetValue("SystemUsesLightTheme", val, Microsoft.Win32.RegistryValueKind.DWord);
+        SendMessageTimeout(0xFFFF, 0x001A, 0, "ImmersiveColorSet", 2, 500, out _); // HWND_BROADCAST, WM_SETTINGCHANGE
+        var ok = IsDark() == dark;
+        return new(true, dark ? "Dark mode is on." : "Light mode is on.", ok, new { dark });
+    }
+}
+
+/// <summary>Per-app Windows Core Audio volume mixer (mute, unmute, set level by app/process name).</summary>
+public static class AppSound
+{
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Enumerator { }
+    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IEnumDev { int EnumAudioEndpoints(int flow, int mask, out nint all); int GetDefaultAudioEndpoint(int flow, int role, out IMMDev d); }
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDev { int Activate(ref Guid id, int ctx, nint p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+    [ComImport, Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioSessMgr2
+    {
+        int GetAudioSessionControl(nint g, uint f, out nint c);
+        int GetSimpleAudioVolume(nint g, uint f, out nint v);
+        int GetSessionEnumerator(out IAudioSessEnum e);
+    }
+    [ComImport, Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioSessEnum { int GetCount(out int count); int GetSession(int index, out IAudioSessCtrl ctrl); }
+    [ComImport, Guid("F4B1A599-7266-4319-A8CA-E70ACB11E8CD"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioSessCtrl
+    {
+        int GetState(out int state);
+        int GetDisplayName([MarshalAs(UnmanagedType.LPWStr)] out string name);
+        int SetDisplayName([MarshalAs(UnmanagedType.LPWStr)] string name, nint ctx);
+        int GetIconPath([MarshalAs(UnmanagedType.LPWStr)] out string path);
+        int SetIconPath([MarshalAs(UnmanagedType.LPWStr)] string path, nint ctx);
+        int GetGroupingParam(out Guid g);
+        int SetGroupingParam(ref Guid g, nint ctx);
+        int RegisterAudioSessionNotification(nint n);
+        int UnregisterAudioSessionNotification(nint n);
+    }
+    [ComImport, Guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioSessCtrl2
+    {
+        int GetState(out int state);
+        int GetDisplayName([MarshalAs(UnmanagedType.LPWStr)] out string name);
+        int SetDisplayName([MarshalAs(UnmanagedType.LPWStr)] string name, nint ctx);
+        int GetIconPath([MarshalAs(UnmanagedType.LPWStr)] string path);
+        int SetIconPath([MarshalAs(UnmanagedType.LPWStr)] string path, nint ctx);
+        int GetGroupingParam(out Guid g);
+        int SetGroupingParam(ref Guid g, nint ctx);
+        int RegisterAudioSessionNotification(nint n);
+        int UnregisterAudioSessionNotification(nint n);
+        int GetSessionIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string id);
+        int GetSessionInstanceIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string id);
+        int GetProcessId(out uint pid);
+        int IsSystemSoundsSession();
+        int SetDuckingPreference(bool optOut);
+    }
+    [ComImport, Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ISimpleAudioVol
+    {
+        int SetMasterVolume(float level, nint ctx);
+        int GetMasterVolume(out float level);
+        int SetMute([MarshalAs(UnmanagedType.Bool)] bool mute, nint ctx);
+        int GetMute([MarshalAs(UnmanagedType.Bool)] out bool mute);
+    }
+
+    static readonly Dictionary<string, string[]> Aliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["chrome"] = ["chrome"], ["google chrome"] = ["chrome"], ["edge"] = ["msedge"], ["brave"] = ["brave"],
+        ["firefox"] = ["firefox"], ["spotify"] = ["spotify"], ["discord"] = ["discord"],
+        ["vlc"] = ["vlc"], ["vscode"] = ["code"], ["vs code"] = ["code"], ["teams"] = ["teams", "ms-teams"],
+        ["zoom"] = ["zoom"], ["steam"] = ["steam"], ["whatsapp"] = ["whatsapp"], ["telegram"] = ["telegram"],
+    };
+
+    static bool Matches(string procName, string query)
+    {
+        var q = query.Trim().ToLowerInvariant();
+        if (Aliases.TryGetValue(q, out var list) && list.Any(a => procName.Equals(a, StringComparison.OrdinalIgnoreCase))) return true;
+        return procName.Contains(q, StringComparison.OrdinalIgnoreCase) || q.Contains(procName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static (int Level, bool Muted, string Matched, int Count)? Read(string appName)
+    {
+        if (!HandsService.InputArmed) return null;
+        return WithSessions<(int Level, bool Muted, string Matched, int Count)?>(sessions =>
+        {
+            var hits = sessions.Where(s => Matches(s.Name, appName)).ToList();
+            if (hits.Count == 0) return null;
+            var v = hits[0].Vol; v.GetMasterVolume(out var f); v.GetMute(out var m);
+            return ((int)Math.Round(f * 100), m, hits[0].Name, hits.Count);
+        });
+    }
+
+    public static Outcome Set(string appName, int? level = null, bool? mute = null)
+    {
+        if (!HandsService.InputArmed) return new(true, $"Updated {appName} audio (test mode).", true);
+        return WithSessions<Outcome>(sessions =>
+        {
+            var hits = sessions.Where(s => Matches(s.Name, appName)).ToList();
+            if (hits.Count == 0) return new Outcome(false, $"I couldn't find an active audio session for {appName}. Make sure it's open and has played audio.");
+            foreach (var h in hits)
+            {
+                if (level is { } l) { Marshal.ThrowExceptionForHR(h.Vol.SetMasterVolume(Math.Clamp(l, 0, 100) / 100f, 0)); if (l > 0 && mute == null) h.Vol.SetMute(false, 0); }
+                if (mute is { } m) Marshal.ThrowExceptionForHR(h.Vol.SetMute(m, 0));
+            }
+            var nice = hits[0].Name;
+            hits[0].Vol.GetMasterVolume(out var nowF); hits[0].Vol.GetMute(out var nowM);
+            var now = (int)Math.Round(nowF * 100);
+            var msg = mute == true ? $"Muted {nice}." : mute == false && level == null ? $"Unmuted {nice} ({now}%)." : $"{nice} volume set to {now}%.";
+            return new Outcome(true, msg, true, new { app = nice, now, muted = nowM });
+        });
+    }
+
+    static T WithSessions<T>(Func<List<(string Name, uint Pid, ISimpleAudioVol Vol)>, T> fn)
+    {
+        var en = (IEnumDev)new Enumerator();
+        if (en.GetDefaultAudioEndpoint(0, 1, out var dev) != 0) throw new InvalidOperationException("No speakers connected.");
+        var mgrId = typeof(IAudioSessMgr2).GUID;
+        Marshal.ThrowExceptionForHR(dev.Activate(ref mgrId, 23, 0, out var mgrObj));
+        var mgr = (IAudioSessMgr2)mgrObj;
+        Marshal.ThrowExceptionForHR(mgr.GetSessionEnumerator(out var se));
+        Marshal.ThrowExceptionForHR(se.GetCount(out var count));
+        var list = new List<(string Name, uint Pid, ISimpleAudioVol Vol)>();
+        var toRelease = new List<object>();
+        try
+        {
+            for (var i = 0; i < count; i++)
+            {
+                if (se.GetSession(i, out var ctrl) != 0 || ctrl == null) continue;
+                toRelease.Add(ctrl);
+                if (ctrl is not IAudioSessCtrl2 c2 || ctrl is not ISimpleAudioVol vol) continue;
+                if (c2.GetProcessId(out var pid) != 0 || pid == 0) continue;
+                string name;
+                try { name = Process.GetProcessById((int)pid).ProcessName; }
+                catch (ArgumentException) { continue; }
+                list.Add((name, pid, vol));
+            }
+            return fn(list);
+        }
+        finally
+        {
+            foreach (var o in toRelease) Marshal.ReleaseComObject(o);
+            Marshal.ReleaseComObject(se);
+            Marshal.ReleaseComObject(mgrObj);
+            Marshal.ReleaseComObject(dev);
+            Marshal.ReleaseComObject(en);
+        }
+    }
 }

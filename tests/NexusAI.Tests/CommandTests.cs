@@ -32,6 +32,10 @@ public class CommandTests
         { "copy that", "followup" }, { "save that answer", "followup" }, { "repeat that", "followup" }, { "say that in hindi", "followup" }, { "hindi mein bolo", "followup" }, { "ise copy karo", "followup" }, { "इसे सेव करो", "followup" },
         { "15 km in miles", "convert" }, { "convert 72 F to C", "convert" }, { "2.5 gb to mb", "convert" }, { "5 feet in cm", "convert" },
         { "time in London", "world.time" }, { "what time is it in Tokyo", "world.time" }, { "Dubai mein kya time hai", "world.time" },
+        { "50 USD in INR", "currency" }, { "convert 100 EUR to INR", "currency" }, { "25 dollars to rupees", "currency" }, { "500 INR in USD", "currency" },
+        { "mute Chrome", "app.volume" }, { "unmute Spotify", "app.volume" }, { "set Spotify volume to 25", "app.volume" }, { "turn Chrome volume down", "app.volume" }, { "chrome mute karo", "app.volume" },
+        { "turn on dark mode", "sys.toggle" }, { "light mode", "sys.toggle" }, { "turn off dark mode", "sys.toggle" }, { "open bluetooth settings", "sys.toggle" }, { "night light", "sys.toggle" },
+        { "fix this and replace", "selection" }, { "translate this to hindi and replace", "selection" },
         { "open chrome", "app.open" }, { "who was Mahatma Gandhi", "knowledge" }, { "what is a transformer", "knowledge" },
     };
 
