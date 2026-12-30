@@ -137,6 +137,33 @@ public sealed class Answer(Engine e, Words w) : Panel(e, w)
     }
 }
 
+/// <summary>In-app GitHub release checker &amp; SHA-256-verified installer card.</summary>
+public sealed class UpdateCard(Engine e, Words w) : Panel(e, w)
+{
+    public override string Id => "updates"; public override string Name => "Updates";
+    public string Title = "", Body = "", PrimaryId = "", PrimaryLabel = "", SecondaryLabel = "GitHub Page";
+    public bool Busy;
+    public override void Build()
+    {
+        W = 480;
+        var hasBtns = !Busy && (PrimaryLabel.Length > 0 || SecondaryLabel.Length > 0);
+        H = 54 + T.Set(Title, Role.Title, 22, W - 74, 3).H + 10 + (Body.Length > 0 ? T.Set(Body, Role.Body, 16, W - 74, 8).H + 14 : 0) + (hasBtns ? 62 : 24);
+    }
+    protected override void Paint()
+    {
+        Head("Updates");
+        float x = Right ? 28 : 34, y = 50;
+        y += Text(Title, Role.Title, 22, x, y, W - 74, Tone.Ice, .1f, 3, -18).H + 10;
+        if (Body.Length > 0) Text(Body, Role.Body, 16, x, y, W - 74, Tone.Mist, .2f, 8);
+        if (!Busy)
+        {
+            float bx = x;
+            if (PrimaryLabel.Length > 0 && PrimaryId.Length > 0) { Button(PrimaryId, PrimaryLabel, bx, H - 56, 172, 38, .35f, true, Tone.Good); bx += 184; }
+            if (SecondaryLabel.Length > 0) Button("update.open", SecondaryLabel, bx, H - 56, 140, 38, .4f);
+        }
+    }
+}
+
 /// <summary>Something that needs a yes. It can be answered by voice, by key, or here.</summary>
 public sealed class Approval(Engine e, Words w) : Panel(e, w)
 {

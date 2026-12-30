@@ -12,44 +12,141 @@ public sealed partial class App
 {
     Vector2? _gaze, _cursor, _cursorTo; Vector2 _cursorFrom; float _cursorT, _press = -1, _markAge; (float X, float Y, float W, float H, string? L)? _mark;
 
+    const string ReleasesUrl = "https://github.com/Ayush-0915/NEXUS-AI/releases/latest";
+    (string Version, string PageUrl, string ExeUrl, string ExeName, string ShaUrl)? _pendingUpdate;
+    bool _updating;
+
     void CheckUpdates()
     {
-        const string fallbackUrl = "https://github.com/Ayush-0915/NEXUS-AI/releases/latest";
         var curVer = typeof(App).Assembly.GetName().Version;
         var curText = curVer == null ? "0.3.0" : $"{curVer.Major}.{curVer.Minor}.{Math.Max(0, curVer.Build)}";
-        Open(new Answer(_e, _t) { Title = "Checking for updates…", Body = $"Current version: v{curText}\nConnecting to github.com/Ayush-0915/NEXUS-AI", Source = "GitHub Releases" }, 10);
+        _pendingUpdate = null;
+        Open(new UpdateCard(_e, _t) { Title = "Checking for updates…", Body = $"Current version: v{curText}\nConnecting to github.com/Ayush-0915/NEXUS-AI", Busy = true }, 20);
         _ = Task.Run(async () =>
         {
-            var url = fallbackUrl;
-            string title = "GitHub Releases opened", body = $"Current version: v{curText}\nOpened the latest releases page in your browser.";
+            var pageUrl = ReleasesUrl;
             try
             {
-                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(6) };
+                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(8) };
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("NexusAI-Updater/1.0");
                 var json = await http.GetStringAsync("https://api.github.com/repos/Ayush-0915/NEXUS-AI/releases/latest");
                 using var doc = JsonDocument.Parse(json);
-                var tag = doc.RootElement.Str("tag_name") ?? "";
-                if (doc.RootElement.Str("html_url") is { Length: > 0 } h && h.StartsWith("https://github.com/Ayush-0915/NEXUS-AI/", StringComparison.OrdinalIgnoreCase)) url = h;
+                var root = doc.RootElement;
+                var tag = root.Str("tag_name") ?? "";
+                if (root.Str("html_url") is { Length: > 0 } h && h.StartsWith("https://github.com/Ayush-0915/NEXUS-AI/", StringComparison.OrdinalIgnoreCase)) pageUrl = h;
+
+                string? exeUrl = null, exeName = null, shaUrl = null;
+                if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var a in assets.EnumerateArray())
+                    {
+                        var name = a.Str("name") ?? "";
+                        var dl = a.Str("browser_download_url") ?? "";
+                        if (!dl.StartsWith("https://github.com/Ayush-0915/NEXUS-AI/", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (name.StartsWith("NexusAI-Setup-", StringComparison.OrdinalIgnoreCase) && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) { exeUrl = dl; exeName = name; }
+                        else if (name.Equals("SHA256.txt", StringComparison.OrdinalIgnoreCase)) shaUrl = dl;
+                    }
+                }
+
                 var latestStr = tag.TrimStart('v', 'V');
-                if (Version.TryParse(latestStr, out var latest) && curVer != null && latest > new Version(curVer.Major, curVer.Minor, Math.Max(0, curVer.Build)))
+                var hasNewer = Version.TryParse(latestStr, out var latest) && curVer != null && latest > new Version(curVer.Major, curVer.Minor, Math.Max(0, curVer.Build));
+                if (hasNewer && exeUrl != null && exeName != null && shaUrl != null)
                 {
-                    title = $"Update available: v{latestStr}";
-                    body = $"You have v{curText}. Opening GitHub Releases so you can download and install the latest version.";
+                    _pendingUpdate = (latestStr, pageUrl, exeUrl, exeName, shaUrl);
+                    Draw(() => Open(new UpdateCard(_e, _t) { Title = $"Update ready: v{latestStr}", Body = $"You have v{curText}. Click Install Update to download, verify SHA-256, and update Nexus AI right inside the app.", PrimaryId = "update.install", PrimaryLabel = "Install Update", SecondaryLabel = "Release Notes" }, 120));
+                    return;
                 }
-                else if (tag.Length > 0)
+                if (hasNewer)
                 {
-                    title = $"You're up to date (v{curText})";
-                    body = $"Latest release on GitHub is {tag}. Opened the releases page for you.";
+                    Draw(() => Open(new UpdateCard(_e, _t) { Title = $"Update available: v{latestStr}", Body = $"You have v{curText}. Installer or SHA256.txt wasn't found automatically — open GitHub Releases to download.", SecondaryLabel = "Open GitHub" }, 45));
+                    return;
                 }
+                Draw(() => Open(new UpdateCard(_e, _t) { Title = $"You're up to date (v{curText})", Body = tag.Length > 0 ? $"Latest release on GitHub is {tag}." : "No newer release found.", SecondaryLabel = "GitHub Page" }, 20));
             }
             catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or JsonException)
             {
-                title = "Opening GitHub Releases";
-                body = $"Couldn't check release info right now (current: v{curText}). Opening github.com/Ayush-0915/NEXUS-AI/releases/latest directly.";
+                Draw(() => Open(new UpdateCard(_e, _t) { Title = "Couldn't check right now", Body = $"Current version: v{curText}\nCheck your connection or open GitHub Releases directly.", SecondaryLabel = "Open GitHub" }, 25));
             }
-            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
-            catch (Exception e) { Log.Error("open updates", e); }
-            Draw(() => Open(new Answer(_e, _t) { Title = title, Body = body, Source = url }, 14));
+        });
+    }
+
+    void OpenUrl(string url)
+    {
+        if (!url.StartsWith("https://github.com/Ayush-0915/NEXUS-AI/", StringComparison.OrdinalIgnoreCase)) url = ReleasesUrl;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
+        catch (Exception e) { Log.Error("open url", e); }
+    }
+
+    void InstallUpdate()
+    {
+        if (_updating || _pendingUpdate is not { } u) return;
+        _updating = true;
+        Open(new UpdateCard(_e, _t) { Title = $"Downloading v{u.Version}…", Body = "Fetching SHA-256 checksum and installer from GitHub…", Busy = true }, 600);
+        _ = Task.Run(async () =>
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "NexusAI-Update");
+            Directory.CreateDirectory(dir);
+            var exePath = Path.Combine(dir, u.ExeName);
+            try
+            {
+                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("NexusAI-Updater/1.0");
+                var shaText = await http.GetStringAsync(u.ShaUrl);
+                string? expected = null;
+                foreach (var line in shaText.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (!line.Contains(u.ExeName, StringComparison.OrdinalIgnoreCase)) continue;
+                    var parts = line.Trim().Split([' ', '\t', '*'], StringSplitOptions.RemoveEmptyEntries);
+                    if (parts.Length > 0 && parts[0].Length == 64) { expected = parts[0].ToLowerInvariant(); break; }
+                }
+                if (expected == null) throw new InvalidDataException("SHA-256 checksum for this installer wasn't found.");
+
+                using (var resp = await http.GetAsync(u.ExeUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
+                {
+                    resp.EnsureSuccessStatusCode();
+                    var total = resp.Content.Headers.ContentLength ?? -1;
+                    await using var src = await resp.Content.ReadAsStreamAsync();
+                    await using var dst = File.Create(exePath);
+                    var buf = new byte[65536]; long got = 0; int n, lastPct = -1;
+                    while ((n = await src.ReadAsync(buf)) > 0)
+                    {
+                        await dst.WriteAsync(buf.AsMemory(0, n));
+                        got += n;
+                        if (total > 0)
+                        {
+                            var pct = (int)(got * 100 / total);
+                            if (pct >= lastPct + 5 || pct == 100)
+                            {
+                                lastPct = pct;
+                                var mbGot = got / 1048576.0; var mbAll = total / 1048576.0;
+                                Draw(() => Open(new UpdateCard(_e, _t) { Title = $"Downloading v{u.Version}… {pct}%", Body = $"{mbGot:0.0} MB of {mbAll:0.0} MB — verifying SHA-256 before install.", Busy = true }, 600));
+                            }
+                        }
+                    }
+                }
+
+                Draw(() => Open(new UpdateCard(_e, _t) { Title = "Verifying SHA-256…", Body = "Checking downloaded installer integrity.", Busy = true }, 60));
+                string actual;
+                await using (var fs = File.OpenRead(exePath))
+                    actual = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(fs)).ToLowerInvariant();
+                if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+                {
+                    try { File.Delete(exePath); } catch (IOException) { }
+                    throw new InvalidDataException("SHA-256 verification failed. The download was deleted for your safety.");
+                }
+
+                Draw(() => Open(new UpdateCard(_e, _t) { Title = $"Installing v{u.Version}…", Body = "Checksum verified. Launching silent installer and closing this copy…", Busy = true }, 20));
+                await Task.Delay(700);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exePath, "/S") { UseShellExecute = false, WorkingDirectory = dir })?.Dispose();
+                if (_online) _ = Send("quit");
+                Draw(() => { _exitAt = _now + .3; });
+            }
+            catch (Exception e)
+            {
+                _updating = false;
+                Log.Error("install update", e);
+                Draw(() => Open(new UpdateCard(_e, _t) { Title = "Update failed", Body = $"{e.Message}\nYou can download it manually from GitHub Releases.", SecondaryLabel = "Open GitHub" }, 40));
+            }
         });
     }
 
@@ -94,6 +191,12 @@ public sealed partial class App
             }
             case "updates":
                 CheckUpdates();
+                break;
+            case "update.install":
+                InstallUpdate();
+                break;
+            case "update.open":
+                OpenUrl(_pendingUpdate?.PageUrl ?? ReleasesUrl);
                 break;
             case "stop": CloseAll(false); if (_online) _ = Send("stop"); else _s.Play("warning"); break;
             case "listen": Demonstrated(State.Listening, "Nexus, what's left to do today?", ""); if (_eye.State == State.Listening) _s.Play("listen"); break;
