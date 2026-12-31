@@ -359,6 +359,43 @@ public static class ClipboardBox
             if (saved.Length > 0) Write(saved); else Clear();
         }
     }
+
+    /// <summary>Copies the active browser tab's URL (Ctrl+L, Ctrl+C, Esc) and restores the previous clipboard.</summary>
+    public static async Task<string?> CaptureBrowserUrlAsync(nint window, CancellationToken c = default)
+    {
+        if (!HandsService.InputArmed || window == 0) return null;
+        if (Win.GetForegroundWindow() != window)
+        {
+            if (!await Desk.Focus(window, c)) return null;
+            await Task.Delay(70, c);
+        }
+        var saved = Read();
+        try
+        {
+            Clear();
+            await Task.Delay(25, c);
+            static Win.INPUT Vk(ushort v, bool up) => new() { Type = 1, K = new() { Vk = v, Flags = up ? 2u : 0u } };
+            Win.INPUT[] selAddr = [Vk(0x11, false), Vk(0x4C, false), Vk(0x4C, true), Vk(0x11, true)]; // Ctrl+L
+            Win.SendInput((uint)selAddr.Length, selAddr, Marshal.SizeOf<Win.INPUT>());
+            await Task.Delay(75, c);
+            Win.INPUT[] copy = [Vk(0x11, false), Vk(0x43, false), Vk(0x43, true), Vk(0x11, true)]; // Ctrl+C
+            Win.SendInput((uint)copy.Length, copy, Marshal.SizeOf<Win.INPUT>());
+            var grabbed = "";
+            for (var i = 0; i < 10; i++)
+            {
+                await Task.Delay(35, c);
+                grabbed = Read().Trim();
+                if (grabbed.Length > 0) break;
+            }
+            Win.INPUT[] esc = [Vk(0x1B, false), Vk(0x1B, true)]; // Escape restores page focus
+            Win.SendInput((uint)esc.Length, esc, Marshal.SizeOf<Win.INPUT>());
+            return Uri.TryCreate(grabbed, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" ? grabbed : null;
+        }
+        finally
+        {
+            if (saved.Length > 0) Write(saved); else Clear();
+        }
+    }
 }
 
 /// <summary>Switches Windows between Light and Dark theme live and notifies running apps.</summary>

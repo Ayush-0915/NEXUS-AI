@@ -36,6 +36,8 @@ public class CommandTests
         { "mute Chrome", "app.volume" }, { "unmute Spotify", "app.volume" }, { "set Spotify volume to 25", "app.volume" }, { "turn Chrome volume down", "app.volume" }, { "chrome mute karo", "app.volume" },
         { "turn on dark mode", "sys.toggle" }, { "light mode", "sys.toggle" }, { "turn off dark mode", "sys.toggle" }, { "open bluetooth settings", "sys.toggle" }, { "night light", "sys.toggle" },
         { "fix this and replace", "selection" }, { "translate this to hindi and replace", "selection" },
+        { "what's the error on my screen", "screen.error" }, { "explain the error on my screen", "screen.error" }, { "fix this error", "screen.error" }, { "screen par kya error hai", "screen.error" }, { "स्क्रीन पर क्या एरर है", "screen.error" },
+        { "summarize this page", "page.summarize" }, { "summarize this article", "page.summarize" }, { "ye page summarize karo", "page.summarize" }, { "is page ko summarize karo", "page.summarize" },
         { "open chrome", "app.open" }, { "who was Mahatma Gandhi", "knowledge" }, { "what is a transformer", "knowledge" },
     };
 
@@ -54,6 +56,7 @@ public class CommandTests
     [InlineData("what is a clipboard", "knowledge")] [InlineData("don't clear my clipboard", "(model)")]
     [InlineData("don't explain this", "(model)")] [InlineData("how do I explain this", "(model)")] [InlineData("explain black holes", "knowledge")]
     [InlineData("what is study mode", "knowledge")]
+    [InlineData("what is an error", "knowledge")] [InlineData("how do I summarize this page", "(model)")]
     [InlineData("crop the video to the first minute", "(model)")] [InlineData("stop the render when it reaches 50 percent", "(model)")] [InlineData("my video should not go up on Friday", "(model)")] [InlineData("the sound in my last video was bad", "(model)")]
     [InlineData("how do I increase the volume of my microphone in OBS", "(model)")] [InlineData("should I lock the edit today", "(model)")] [InlineData("write a script about shutting down the pc", "(model)")] [InlineData("delete my old recordings", "(model)")]
     [InlineData("volume thoda kam karo", "volume")] [InlineData("वॉल्यूम बढ़ाओ", "volume")] [InlineData("गाना चलाओ", "media.pause")] [InlineData("क्रोम बंद करो", "window")] [InlineData("तुम क्या कर सकते हो", "help")] [InlineData("unmute", "quiet.off")] [InlineData("recording mode", "quiet.on")]
