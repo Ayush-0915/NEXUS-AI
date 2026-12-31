@@ -164,6 +164,21 @@ const DEMOS = {
     meta: "[intent: github.streak | GitHub GraphQL (private + public) | 1.1 s]",
     out: "Current streak: 17 days (1 contribution today). Longest: 18 days. Past year: 522 contributions.",
   },
+  focus: {
+    input: "Study mode",
+    meta: "[intent: focus.mode | brightness 55% · volume 20% · DND · 45m timer]",
+    out: "Study mode on: brightness 55%, volume 20%, Do Not Disturb on, 45-min timer. Say “normal mode” anytime to restore.",
+  },
+  fx: {
+    input: "50 USD in INR",
+    meta: "[intent: currency | open.er-api.com cached 6h | 14 ms]",
+    out: "50 USD = 4,677 INR. (Works offline using your 6-hour local rate cache.)",
+  },
+  err: {
+    input: "What's the error on my screen?",
+    meta: "[intent: screen.error | offline Windows OCR + tainted guard]",
+    out: "Scanned active terminal window. Found NullReferenceException on line 42 — object wasn't initialized before reading .Name. Fix: check for null or initialize first.",
+  },
   yt: {
     input: "Open YouTube and search lofi beats",
     meta: "[tool: page_open | url: youtube.com/results?search_query=lofi+beats | 42 ms]",

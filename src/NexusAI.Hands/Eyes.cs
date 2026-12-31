@@ -163,6 +163,25 @@ public static class Ocr
         catch (Exception e) when (e is COMException or UnauthorizedAccessException or IOException or ArgumentException or InvalidOperationException) { return (0, 0, 0, "", $"Couldn't read PDF: {e.Message}"); }
     }
 
+    /// <summary>Reads text from a single image file offline using Windows OCR. Empty string when unreadable.</summary>
+    public static async Task<string> ReadImageFile(string path, CancellationToken c = default)
+    {
+        try
+        {
+            if (!File.Exists(path)) return "";
+            var engine = OcrEngine.TryCreateFromUserProfileLanguages();
+            if (engine == null) return "";
+            var file = await Windows.Storage.StorageFile.GetFileFromPathAsync(path).AsTask(c);
+            using var stream = await file.OpenReadAsync().AsTask(c);
+            var decoder = await BitmapDecoder.CreateAsync(stream).AsTask(c);
+            if (decoder.PixelWidth < 8 || decoder.PixelHeight < 8 || decoder.PixelWidth > OcrEngine.MaxImageDimension || decoder.PixelHeight > OcrEngine.MaxImageDimension) return "";
+            using var bmp = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore).AsTask(c);
+            return (await engine.RecognizeAsync(bmp).AsTask(c)).Text.Trim();
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception e) when (e is COMException or UnauthorizedAccessException or IOException or ArgumentException or InvalidOperationException) { return ""; }
+    }
+
     public static async Task<List<Word>> Read(Box b, byte[]? picture = null)
     {
         var engine = OcrEngine.TryCreateFromUserProfileLanguages() ?? throw new InvalidOperationException("Windows has no text-recognition language installed.");

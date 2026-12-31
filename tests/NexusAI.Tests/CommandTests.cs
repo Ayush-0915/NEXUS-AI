@@ -38,6 +38,7 @@ public class CommandTests
         { "fix this and replace", "selection" }, { "translate this to hindi and replace", "selection" },
         { "what's the error on my screen", "screen.error" }, { "explain the error on my screen", "screen.error" }, { "fix this error", "screen.error" }, { "screen par kya error hai", "screen.error" }, { "स्क्रीन पर क्या एरर है", "screen.error" },
         { "summarize this page", "page.summarize" }, { "summarize this article", "page.summarize" }, { "ye page summarize karo", "page.summarize" }, { "is page ko summarize karo", "page.summarize" },
+        { "find my screenshot with error code", "shot.find" }, { "search screenshots for github", "shot.find" }, { "github wala screenshot dhundo", "shot.find" },
         { "open chrome", "app.open" }, { "who was Mahatma Gandhi", "knowledge" }, { "what is a transformer", "knowledge" },
     };
 
