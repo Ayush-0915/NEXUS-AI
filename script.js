@@ -854,3 +854,188 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
     });
   });
 })();
+
+// =====================================================================
+// Sapforce-Style Sculptural 3D Liquid-Chrome Orb (#sapOrb)
+// Uses Three.js WebGL (with real metallic ribbon + displaced liquid core +
+// orbiting energy rings), reacting live to mouse & Sharingan / Nexus Blue.
+// Falls back cleanly to a crisp 2D canvas orb if WebGL or CDN is unavailable.
+// =====================================================================
+(async function initSapOrb() {
+  const canvas = document.getElementById("sapOrb");
+  if (!canvas) return;
+
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let targetMx = 0, targetMy = 0, mx = 0, my = 0;
+  window.addEventListener("pointermove", (e) => {
+    targetMx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+    targetMy = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+  }, { passive: true });
+
+  function isSharingan() {
+    return document.documentElement.getAttribute("data-theme") === "sharingan";
+  }
+
+  try {
+    const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0, 0, 6.2);
+
+    function resize() {
+      const box = canvas.parentElement.getBoundingClientRect();
+      const s = Math.max(200, Math.floor(Math.min(box.width, box.height)));
+      renderer.setSize(s, s, false);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    // Rich studio lighting for liquid chrome & glowing glass reflections
+    scene.add(new THREE.AmbientLight(0xd9e9f5, 0.55));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+    keyLight.position.set(4, 5, 5);
+    scene.add(keyLight);
+
+    const accentLight = new THREE.PointLight(0x80dbed, 16, 18);
+    accentLight.position.set(-2.6, 1.8, 3.2);
+    scene.add(accentLight);
+
+    const rimLight = new THREE.PointLight(0x46cbff, 12, 16);
+    rimLight.position.set(3.2, -2.2, 2.0);
+    scene.add(rimLight);
+
+    const topRim = new THREE.DirectionalLight(0xc8e4f7, 1.4);
+    topRim.position.set(-3, 4, -4);
+    scene.add(topRim);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // 1. Dark brushed metallic inner sphere
+    const baseGeo = new THREE.SphereGeometry(1.16, 64, 64);
+    const baseMat = new THREE.MeshStandardMaterial({
+      color: 0x2a3b4c,
+      metalness: 0.78,
+      roughness: 0.34,
+    });
+    const baseSphere = new THREE.Mesh(baseGeo, baseMat);
+    group.add(baseSphere);
+
+    // 2. Undulating liquid-energy glass overlay shell (displaced every frame!)
+    const liquidGeo = new THREE.IcosahedronGeometry(1.25, 5);
+    const origPos = Float32Array.from(liquidGeo.attributes.position.array);
+    const liquidMat = new THREE.MeshPhysicalMaterial({
+      color: 0x80dbed,
+      emissive: 0x1b6d85,
+      emissiveIntensity: 0.55,
+      metalness: 0.25,
+      roughness: 0.14,
+      transmission: 0.12,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      transparent: true,
+      opacity: 0.88,
+    });
+    const liquidMesh = new THREE.Mesh(liquidGeo, liquidMat);
+    group.add(liquidMesh);
+
+    // 3. Sculptural brushed-silver chrome ribbon wrapping around the sphere (TorusKnot)
+    const ribbonGeo = new THREE.TorusKnotGeometry(1.36, 0.175, 180, 28, 2, 3);
+    const ribbonMat = new THREE.MeshStandardMaterial({
+      color: 0xd9e2ea,
+      metalness: 0.96,
+      roughness: 0.16,
+    });
+    const ribbon = new THREE.Mesh(ribbonGeo, ribbonMat);
+    ribbon.rotation.set(0.5, 0.2, 0.3);
+    group.add(ribbon);
+
+    // 4. Two thin orbiting chrome + energy rings
+    const ringMatA = new THREE.MeshStandardMaterial({ color: 0x80dbed, emissive: 0x46cbff, emissiveIntensity: 0.8, metalness: 0.7, roughness: 0.2 });
+    const ringA = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.016, 16, 128), ringMatA);
+    ringA.rotation.set(1.22, 0.35, 0.25);
+    group.add(ringA);
+
+    const ringMatB = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.95, roughness: 0.18 });
+    const ringB = new THREE.Mesh(new THREE.TorusGeometry(2.24, 0.013, 16, 128), ringMatB);
+    ringB.rotation.set(1.35, -0.45, -0.2);
+    group.add(ringB);
+
+    const blueCol = new THREE.Color(0x80dbed);
+    const blueEm = new THREE.Color(0x186f88);
+    const blueBase = new THREE.Color(0x283a4d);
+    const redCol = new THREE.Color(0xff3b3f);
+    const redEm = new THREE.Color(0x8f0d12);
+    const redBase = new THREE.Color(0x3a1c1e);
+
+    let time = 0;
+    function render() {
+      const red = isSharingan();
+      mx += (targetMx - mx) * 0.05;
+      my += (targetMy - my) * 0.05;
+      if (!prefersReduced) time += red ? 0.016 : 0.011;
+
+      // Live smooth color morph: Ice Cyan <-> Mangekyō Crimson
+      liquidMat.color.lerp(red ? redCol : blueCol, 0.06);
+      liquidMat.emissive.lerp(red ? redEm : blueEm, 0.06);
+      baseMat.color.lerp(red ? redBase : blueBase, 0.06);
+      accentLight.color.lerp(red ? redCol : blueCol, 0.06);
+      rimLight.color.lerp(red ? redCol : blueCol, 0.06);
+      ringMatA.color.lerp(red ? redCol : blueCol, 0.06);
+      ringMatA.emissive.lerp(red ? redEm : blueEm, 0.06);
+
+      // Organic liquid displacement waves
+      if (!prefersReduced) {
+        const pos = liquidGeo.attributes.position.array;
+        for (let i = 0; i < pos.length; i += 3) {
+          const ox = origPos[i], oy = origPos[i + 1], oz = origPos[i + 2];
+          const wave = Math.sin(ox * 2.8 + time * 1.6) * Math.cos(oy * 2.6 - time * 1.2) * Math.sin(oz * 2.4 + time * 0.9);
+          const scale = 0.96 + wave * 0.16;
+          pos[i] = ox * scale;
+          pos[i + 1] = oy * scale;
+          pos[i + 2] = oz * scale;
+        }
+        liquidGeo.attributes.position.needsUpdate = true;
+        liquidGeo.computeVertexNormals();
+      }
+
+      group.rotation.y = time * 0.28 + mx * 0.55;
+      group.rotation.x = Math.sin(time * 0.2) * 0.14 + my * 0.35;
+      ribbon.rotation.z = time * 0.18;
+      ringA.rotation.z = time * 0.32;
+      ringB.rotation.z = -time * 0.24;
+
+      renderer.render(scene, camera);
+      if (!prefersReduced) requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+  } catch (err) {
+    // Graceful 2D orbital orb fallback if WebGL or CDN is blocked
+    console.warn("Three.js orb fallback active:", err);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    canvas.width = 520; canvas.height = 520;
+    let a = 0;
+    const draw = () => {
+      const red = isSharingan();
+      ctx.clearRect(0, 0, 520, 520);
+      const grad = ctx.createRadialGradient(210, 195, 25, 260, 260, 170);
+      grad.addColorStop(0, red ? "#ff9294" : "#d8f8ff");
+      grad.addColorStop(0.45, red ? "#ff3b3f" : "#80dbed");
+      grad.addColorStop(1, red ? "#2b090b" : "#0b1a24");
+      ctx.beginPath(); ctx.arc(260, 260, 150, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
+      ctx.strokeStyle = "rgba(220,235,245,0.6)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(260, 260, 225, 72, -0.35 + Math.sin(a) * 0.08, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = red ? "rgba(255,59,63,0.75)" : "rgba(128,219,237,0.75)";
+      ctx.beginPath(); ctx.ellipse(260, 260, 205, 58, 0.42 - Math.cos(a) * 0.08, 0, Math.PI * 2); ctx.stroke();
+      a += 0.016;
+      if (!prefersReduced) requestAnimationFrame(draw);
+    };
+    draw();
+  }
+})();

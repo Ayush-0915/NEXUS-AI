@@ -10,49 +10,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20270101f" />
+  <link rel="stylesheet" href="styles.css?v=20270101g" />
 </head>
 <body>
   <canvas id="bg3d" aria-hidden="true"></canvas>
   <div class="ambient-orbs" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- Top kinetic ticker -->
-  <div class="ticker" role="marquee" aria-label="Project highlights">
-    <div class="ticker-track">
-      <span>NEXUS AI v0.4.0</span><span class="dot">//</span>
-      <span>WINDOWS 10 &amp; 11</span><span class="dot">//</span>
-      <span>BUILT BY AYUSHH</span><span class="dot">//</span>
-      <span>EN · HI · HINGLISH</span><span class="dot">//</span>
-      <span>VOICE + CODE + STUDY</span><span class="dot">//</span>
-      <span>LOCAL-FIRST · 0 TELEMETRY</span><span class="dot">//</span>
-      <span>OPEN SOURCE · MIT</span><span class="dot">//</span>
-      <span>NEXUS AI v0.4.0</span><span class="dot">//</span>
-      <span>WINDOWS 10 &amp; 11</span><span class="dot">//</span>
-      <span>BUILT BY AYUSHH</span><span class="dot">//</span>
-      <span>EN · HI · HINGLISH</span><span class="dot">//</span>
-      <span>VOICE + CODE + STUDY</span><span class="dot">//</span>
-      <span>LOCAL-FIRST · 0 TELEMETRY</span><span class="dot">//</span>
-      <span>OPEN SOURCE · MIT</span><span class="dot">//</span>
-    </div>
-  </div>
-
-  <!-- Sticky Nav -->
+  <!-- Floating Sapforce-style Pill Nav -->
   <header class="nav-wrap">
     <div class="scroll-beam" id="scrollBeam" aria-hidden="true"></div>
     <nav class="nav container" aria-label="Main navigation">
-      <a href="#top" class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>NEXUS<span class="volt">.AI</span></span>
-      </a>
-
-      <div class="nav-links" id="navLinks">
+      <div class="nav-pill" id="navLinks">
+        <a href="#top" class="pill-brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>NEXUS<span class="volt">.AI</span></span>
+        </a>
         <a href="#how">How it works</a>
         <a href="#showcase">Showcase</a>
         <a href="#features">Features</a>
         <a href="#setup">Setup</a>
         <a href="#contact">Contact</a>
-        <a href="#early-access" class="nav-mobile-cta">Early Access ↗</a>
+        <a href="#early-access" class="nav-mobile-cta">Get Started →</a>
       </div>
 
       <div class="nav-right">
@@ -60,51 +39,72 @@
           <span class="theme-dot" aria-hidden="true"></span>
           <span id="themeLabel">Sharingan</span>
         </button>
-        <span class="live-clock" id="istClock" title="India Standard Time">--:-- IST</span>
-        <a href="#early-access" class="btn btn-volt btn-sm nav-desktop-cta">Early Access ↗</a>
+        <a href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer" class="nav-login nav-desktop-cta">v0.4.0</a>
+        <a href="#early-access" class="btn-pill-cta nav-desktop-cta">Get Started →</a>
         <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">☰</button>
       </div>
     </nav>
   </header>
 
   <main id="top">
-    <!-- Asymmetric Hero -->
-    <section class="hero container">
-      <div class="hero-copy">
-        <div class="eyebrow">
-          <span class="pulse"></span>
-          <span>v0.4.0 LIVE · INDIE BUILD BY AYUSHH</span>
+    <!-- Sapforce-Inspired Editorial 3D Hero -->
+    <section class="sf-hero-wrap container">
+      <div class="sf-hero">
+        <!-- Upper band: giant full-width wordmark -->
+        <div class="sf-top">
+          <h1 class="sf-wordmark" aria-label="Nexus AI">NEXUS AI<span class="volt">.</span></h1>
         </div>
 
-        <h1 class="hero-title">
-          YOUR PC<br />
-          <span class="stroke">FINALLY</span><br />
-          LISTENS<span class="crimson">.</span>
-        </h1>
-
-        <p class="hero-sub">
-          Think of Nexus AI as a smart helper that lives inside your Windows PC. Just talk to it — no mouse needed.
-          It saves every chat locally on your computer, lets you upload PDFs or code files to get answers,
-          helps you write and fix code, and automates your daily work using only your voice.
-        </p>
-
-        <div class="hero-cta">
-          <a href="#early-access" class="btn btn-volt">JOIN EARLY ACCESS ↗</a>
-          <a href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer" class="btn btn-outline">
-            DOWNLOAD v0.4.0
-          </a>
+        <!-- Overlapping interactive 3D liquid-chrome sculptural orb -->
+        <div class="sf-orb-stage" aria-hidden="true">
+          <canvas id="sapOrb"></canvas>
+          <div class="sf-orb-glow"></div>
         </div>
 
-        <div class="hero-meta">
-          <div><span class="meta-k">STACK</span><span class="meta-v">.NET 10 / C#</span></div>
-          <div><span class="meta-k">PLATFORM</span><span class="meta-v">Win 10 &amp; 11 (x64)</span></div>
-          <div><span class="meta-k">LICENCE</span><span class="meta-v">MIT · Open Source</span></div>
-          <div><span class="meta-k">TELEMETRY</span><span class="meta-v volt">Zero.</span></div>
+        <!-- Lower split-tone frosted band -->
+        <div class="sf-bottom">
+          <div class="sf-mid-row">
+            <div class="sf-stat">
+              <div class="sf-avatars" aria-hidden="true">
+                <span>🎙️</span>
+                <span>💻</span>
+                <span>📚</span>
+              </div>
+              <div class="sf-stat-text">
+                <strong>v0.4.0</strong>
+                <span>Local-first · 0 telemetry</span>
+              </div>
+            </div>
+
+            <div class="sf-index" aria-label="Core capabilities">
+              <div><span>Voice + Wake</span><b>/01</b></div>
+              <div><span>Coding &amp; Study</span><b>/02</b></div>
+              <div><span>Real-time PC</span><b>/03</b></div>
+            </div>
+          </div>
+
+          <div class="sf-foot-row">
+            <div class="sf-copy">
+              <p>
+                The Windows AI assistant that keeps your flow with voice automation, code bug checks, and local memory.
+              </p>
+              <div class="sf-dots" aria-hidden="true"></div>
+              <div class="sf-actions">
+                <a href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer" class="btn btn-volt btn-sm">Download v0.4.0 ↗</a>
+                <a href="#early-access" class="btn btn-outline btn-sm">Early Access</a>
+              </div>
+            </div>
+
+            <a href="#how" class="sf-circle-cta" aria-label="Jump to How it works">
+              <span class="play-tri" aria-hidden="true">▶</span>
+              <span>How it works?</span>
+            </a>
+          </div>
         </div>
       </div>
 
-      <!-- Interactive Real Screenshot Stage -->
-      <div class="hero-stage">
+      <!-- Compact Live Screenshot Strip directly beneath hero -->
+      <div class="hero-stage sf-shot-strip reveal">
         <div class="stage-frame">
           <div class="corner tl"></div><div class="corner tr"></div>
           <div class="corner bl"></div><div class="corner br"></div>
@@ -119,12 +119,12 @@
           </button>
 
           <p class="stage-caption" id="stageCaption">
-            Real live capture: CPU/RAM/GPU/storage readouts, 32-thread graph, voice waveform, 5 connected accounts, and the 10-button dock.
+            Real live capture: CPU/RAM/GPU/storage readouts, 32-thread graph, voice waveform, 5 connected accounts, and the 11-button dock.
           </p>
         </div>
 
         <div class="stage-tabs" role="tablist" aria-label="Nexus AI screenshots">
-          <button class="stage-tab active" data-img="assets/cockpit.jpg" data-label="01 / LIVE GLASS COCKPIT" data-cap="Real live capture: CPU/RAM/GPU/storage readouts, 32-thread graph, voice waveform, 5 connected accounts, and the 10-button dock." role="tab" aria-selected="true">Cockpit</button>
+          <button class="stage-tab active" data-img="assets/cockpit.jpg" data-label="01 / LIVE GLASS COCKPIT" data-cap="Real live capture: CPU/RAM/GPU/storage readouts, 32-thread graph, voice waveform, 5 connected accounts, and the 11-button dock." role="tab" aria-selected="true">Cockpit</button>
           <button class="stage-tab" data-img="assets/sharingan.jpg" data-label="02 / MANGEKYŌ SHARINGAN" data-cap="Switch live between Nexus AI's cool blue glass mode and crimson Mangekyō Sharingan by voice or dock toggle." role="tab" aria-selected="false">Sharingan</button>
           <button class="stage-tab" data-img="assets/chat.jpg" data-label="03 / CHAT &amp; STUDY FILES" data-cap="Auto-saved local chat history with search, Voice On/Off, Save chat (.md/.txt export), and Attach file for PDFs &amp; code." role="tab" aria-selected="false">Chat</button>
           <button class="stage-tab" data-img="assets/connections.jpg" data-label="04 / CONNECTED ACCOUNTS" data-cap="Gmail, Calendar, Drive, YouTube, and GitHub connected live — credentials stay encrypted on your Windows account." role="tab" aria-selected="false">Accounts</button>
@@ -689,6 +689,6 @@ bash scripts/get-models.sh small
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20270101f"></script>
+  <script src="script.js?v=20270101g"></script>
 </body>
 </html>
