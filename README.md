@@ -24,7 +24,7 @@
 
 Nexus AI sits neatly over your Windows desktop as a translucent HUD cockpit. Talk to it hands-free in **English, Hindi, or Hinglish**, or type anytime inside the built-in **Chat** window. It saves every conversation locally on your PC, lets you upload PDFs or source code files, writes and checks code for bugs, connects to your daily apps, and asks before doing anything risky.
 
-It is **free, open source, and has zero telemetry**. You bring your own AI key (free tiers work great) or run models offline on an NVIDIA GPU.
+It is **free, open source, and has zero telemetry**. You bring your own AI key (free tiers like **Groq** work great with zero GPU) or run models offline on **NVIDIA (CUDA)**, **AMD / Intel / Intel MacBook Boot Camp (Vulkan + CPU)**, and **low-end PCs** (`1.1 GB` Qwen 2.5 1.5B + `82 MB` CPU Whisper Base).
 
 ---
 
