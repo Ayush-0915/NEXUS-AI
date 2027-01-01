@@ -12,7 +12,7 @@
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-3CC8FF?style=flat-square&labelColor=0D1117)
 ![.NET 10](https://img.shields.io/badge/.NET-10-80DBED?style=flat-square&labelColor=0D1117)
 
-**[Download v0.4.0 Installer](https://github.com/Ayush-0915/NEXUS-AI/releases/latest)** · **[Live Website](https://ayush-0915.github.io/NEXUS-AI/)** · **[Features](#what-nexus-ai-can-do)** · **[Setup](#install)** · **[Shortcuts](#keyboard-shortcuts)** · **[Agensi Skill](https://agensi.io/skills/build-a-windows-voice-ai-assistant)** · **[Contact](#contact)**
+**[Download v1.0.0 Installer](https://github.com/Ayush-0915/NEXUS-AI/releases/latest)** · **[Live Website](https://ayush-0915.github.io/NEXUS-AI/)** · **[Features](#what-nexus-ai-can-do)** · **[Setup](#install)** · **[Shortcuts](#keyboard-shortcuts)** · **[Agensi Skill](https://agensi.io/skills/build-a-windows-voice-ai-assistant)** · **[Contact](#contact)**
 
 <br />
 
@@ -42,7 +42,16 @@ It is **free, open source, and has zero telemetry**. You bring your own AI key (
 
 ## What Nexus AI Can Do
 
-### ✨ Siri-Style Windows Experience (`v0.4.0`)
+### 🚀 Universal Hardware & Zero-Effort First Run (`v1.0.0`)
+- **Works on ANY Windows 10/11 PC:** NVIDIA (`CUDA`), **AMD Radeon / Intel Arc & Iris / Intel MacBook Pro Boot Camp** (`Vulkan 30 MB` + `OpenBLAS CPU 22 MB`), and **CPU-only / non-GPU laptops**.
+- **Guided first-run setup wizard:** Auto-opens on first launch (`2.2 s`). Paste one free **Groq** key (recommended for all laptops — zero GPU needed) or **Google Gemini** key with a visible **Save** button + `Enter`, auto-inspects your GPU & VC++ runtime, recommends the right offline pack in 1 click, and finishes with **`Check & Launch HUD`**.
+- **Low-end offline AI (`mind.tiny`, `1.1 GB`):** Official `Qwen2.5-1.5B-Instruct-Q4_K_M.gguf` (`4096` context, `-fa auto`, `-ngl 0` CPU mode) running smoothly alongside cloud API keys as automatic offline backup.
+- **Lightweight `82 MB` CPU voice recognizer:** Official `ggml-base-q5_1.bin` (`60 MB`) + OpenBLAS (`22 MB`), visible right in **Settings → Voice** with live status & 1-click download.
+- **Free `GroqWhisper` cloud voice hearing:** Automatic `whisper-large-v3-turbo` fallback for English, Hindi & Hinglish when no Gemini key and no local Whisper pack are installed.
+- **Reliable voice & diagnostics:** `500 ms` speaker-echo tail guard, no noise cancellation while thinking, instant Gemini session cleanup on key removal, `gemini-2.5-flash` + `404`/`429` auto-fallback, `gemini-live-1` first, `startup-error.txt`, **Network check**, and **Copy diagnostic report** (never includes API keys).
+- *Compatibility note:* Apple Silicon MacBooks (`M1/M2/M3/M4`) require Windows 11 ARM via Parallels/VM (the `.exe` uses Windows-only `WPF`, `Direct3D 11`, `Win32`, `Shell32`, and `DPAPI` APIs).
+
+### ✨ Siri-Style Windows Experience
 - **Ambient edge glow + compact status pill:** When the full cockpit is closed, listening/thinking/speaking pulses softly around all 4 monitor edges (Ice Cyan or Sharingan Crimson) with a non-blocking top-right status pill.
 - **On-screen selection actions (+ inline replace):** Highlight text in any app and say **“explain this”**, **“summarize this”**, **“fix this”**, **“translate this to Hindi”**, or **“fix this and replace”**. Restores your previous clipboard text afterward and blocks secrets automatically.
 - **Focus modes:** **“study mode”**, **“coding mode”**, **“chill mode”**, **“focus mode”** (custom durations like *“for 30 minutes”*) adjust brightness, volume, Do Not Disturb, VS Code, GitHub streak, and timers in one phrase. Say **“normal mode”** to restore.
@@ -98,11 +107,11 @@ It is **free, open source, and has zero telemetry**. You bring your own AI key (
 
 ## Install
 
-1. Download **`NexusAI-Setup-0.4.0.exe`** (or the portable **`NexusAI-0.4.0-win-x64.zip`**) from the [latest GitHub release](https://github.com/Ayush-0915/NEXUS-AI/releases/latest).
+1. Download **`NexusAI-Setup-1.0.0.exe`** (or the portable **`NexusAI-1.0.0-win-x64.zip`**) from the [latest GitHub release](https://github.com/Ayush-0915/NEXUS-AI/releases/latest).
    - Requires **64-bit Windows 10 (2004+) or Windows 11**, ~300 MB disk space, no administrator rights needed.
 2. Because the installer isn't EV code-signed, Windows SmartScreen may show *"Windows protected your PC"*. Verify the SHA-256 against `SHA256.txt` on the release page first, then click **More info → Run anyway**:
    ```powershell
-   Get-FileHash .\NexusAI-Setup-0.4.0.exe
+   Get-FileHash .\NexusAI-Setup-1.0.0.exe
    ```
 3. Launch Nexus AI and paste one AI key on the first screen (see below).
 
