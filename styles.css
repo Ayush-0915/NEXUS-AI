@@ -1260,3 +1260,158 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   max-height: 76dvh;
   background: #000;
 }
+
+/* =====================================================================
+   3D ANIMATED BACKGROUND, DEPTH, PARALLAX TILT & MOTION LAYER
+   ===================================================================== */
+#bg3d {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+  opacity: 0.92;
+}
+.ambient-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(95px);
+  opacity: 0.22;
+  will-change: transform;
+  transition: background-color 0.6s ease;
+}
+.orb-a {
+  width: min(46vw, 560px);
+  height: min(46vw, 560px);
+  top: -120px;
+  right: -80px;
+  background: radial-gradient(circle, var(--volt-strong) 0%, transparent 70%);
+  animation: orbDriftA 18s ease-in-out infinite alternate;
+}
+.orb-b {
+  width: min(42vw, 500px);
+  height: min(42vw, 500px);
+  bottom: -140px;
+  left: -100px;
+  background: radial-gradient(circle, var(--volt) 0%, transparent 70%);
+  animation: orbDriftB 22s ease-in-out infinite alternate;
+}
+[data-theme="sharingan"] .orb-a,
+[data-theme="sharingan"] .orb-b {
+  opacity: 0.26;
+}
+@keyframes orbDriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-60px, 90px, 0) scale(1.16); }
+}
+@keyframes orbDriftB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(70px, -80px, 0) scale(1.14); }
+}
+
+/* Ensure all interactive content sits cleanly above the 3D canvas */
+.ticker, .nav-wrap, main, .footer { position: relative; z-index: 2; }
+.nav-wrap { z-index: 60; }
+.mode-preview { z-index: 95; }
+.lightbox { z-index: 120; }
+.toast { z-index: 140; }
+
+/* Scroll progress glowing beam on sticky nav */
+.scroll-beam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, transparent 0%, var(--volt) 45%, var(--volt-strong) 100%);
+  box-shadow: 0 0 12px var(--volt-glow);
+  pointer-events: none;
+  z-index: 5;
+  transition: width 0.08s linear;
+}
+
+/* Subtle 3D floating hero stage + radar scan line */
+.hero-stage { perspective: 1200px; }
+.stage-frame {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  animation: float3d 7s ease-in-out infinite;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.58), 0 0 42px var(--volt-soft);
+}
+.stage-frame::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 90px;
+  top: -100px;
+  background: linear-gradient(180deg, transparent 0%, var(--volt-soft) 50%, transparent 100%);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: radarSweep 6.5s linear infinite;
+  z-index: 3;
+}
+@keyframes float3d {
+  0%, 100% { transform: translateY(0px) rotateX(0.8deg) rotateY(-1.2deg); }
+  50% { transform: translateY(-9px) rotateX(-0.8deg) rotateY(1.2deg); }
+}
+@keyframes radarSweep {
+  0% { top: -100px; }
+  100% { top: 115%; }
+}
+
+/* Subtle living sheen on the hero headline stroke */
+.hero-title {
+  text-shadow: 0 0 38px var(--volt-soft);
+}
+
+/* 3D pointer-reactive card tilt & specular glare */
+.tilt-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform;
+}
+.tilt-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glare, 0);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--volt-soft), transparent 62%);
+  transition: opacity 0.22s ease;
+  z-index: 4;
+}
+.tilt-3d:hover {
+  border-color: var(--volt);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.5), 0 0 28px var(--volt-soft);
+}
+
+/* 3D depth on scroll reveals */
+.reveal {
+  opacity: 0;
+  transform: perspective(1000px) translate3d(0, 26px, -22px) rotateX(3deg);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bg3d, .ambient-orbs, .stage-frame::before { display: none; }
+  .stage-frame { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .tilt-3d { transform: none !important; }
+}

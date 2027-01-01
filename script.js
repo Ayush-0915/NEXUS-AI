@@ -608,3 +608,249 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
     });
   }, 180))
 );
+
+// =====================================================================
+// 3D Interactive HUD Background (Canvas 3D Orbital Core, Neural Field & Floor Grid)
+// Zero external dependencies, reacts live to Sharingan / Nexus Blue, mouse & scroll.
+// =====================================================================
+(function init3DScene() {
+  const canvas = document.getElementById("bg3d");
+  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  // Smooth theme RGB interpolation (Ice Cyan <-> Sharingan Crimson)
+  let colR = 128, colG = 219, colB = 237;
+  let coreR = 70, coreG = 203, coreB = 255;
+
+  // Pointer & scroll camera inertia
+  let targetMx = 0, targetMy = 0, mx = 0, my = 0;
+  let scrollProg = 0, smoothScroll = 0;
+  window.addEventListener("pointermove", (e) => {
+    targetMx = (e.clientX / Math.max(W, 1)) * 2 - 1;
+    targetMy = (e.clientY / Math.max(H, 1)) * 2 - 1;
+  }, { passive: true });
+  const scrollBeam = document.getElementById("scrollBeam");
+  function updateScroll() {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    scrollProg = Math.min(1, Math.max(0, window.scrollY / max));
+    if (scrollBeam) scrollBeam.style.width = (scrollProg * 100).toFixed(2) + "%";
+  }
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  updateScroll();
+
+  // 3D particles drifting forward in Z-space
+  const isSmall = W < 640;
+  const PARTICLE_COUNT = isSmall ? 48 : 96;
+  const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+    x: (Math.random() - 0.5) * 1800,
+    y: (Math.random() - 0.5) * 1100,
+    z: Math.random() * 1400 + 180,
+    s: Math.random() * 1.9 + 0.6,
+  }));
+
+  // 3D geodesic sphere vertices (Fibonacci sphere distribution)
+  const SPHERE_NODES = isSmall ? 42 : 68;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const spherePts = Array.from({ length: SPHERE_NODES }, (_, i) => {
+    const y = 1 - (i / (SPHERE_NODES - 1)) * 2;
+    const rad = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = golden * i;
+    return { x: Math.cos(theta) * rad, y, z: Math.sin(theta) * rad };
+  });
+
+  function rot3D(x, y, z, ax, ay, az) {
+    // Rotate X
+    let c = Math.cos(ax), s = Math.sin(ax);
+    let y1 = y * c - z * s, z1 = y * s + z * c;
+    // Rotate Y
+    c = Math.cos(ay); s = Math.sin(ay);
+    let x2 = x * c + z1 * s, z2 = -x * s + z1 * c;
+    // Rotate Z
+    c = Math.cos(az); s = Math.sin(az);
+    return { x: x2 * c - y1 * s, y: x2 * s + y1 * c, z: z2 };
+  }
+
+  function project(x, y, z, cx, cy, fov) {
+    const depth = fov + z;
+    if (depth <= 20) return null;
+    const k = fov / depth;
+    return { x: cx + x * k, y: cy + y * k, k, depth };
+  }
+
+  function drawRing3D(radius, ax, ay, az, cx, cy, fov, alpha, lineWidth, segments = 64, dash = 0) {
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= segments; i++) {
+      if (dash > 0 && Math.floor(i / dash) % 2 === 1) { started = false; continue; }
+      const a = (i / segments) * Math.PI * 2;
+      const p = rot3D(Math.cos(a) * radius, Math.sin(a) * radius, 0, ax, ay, az);
+      const pr = project(p.x, p.y, p.z + 180, cx, cy, fov);
+      if (!pr) continue;
+      if (!started) { ctx.moveTo(pr.x, pr.y); started = true; }
+      else ctx.lineTo(pr.x, pr.y);
+    }
+    ctx.strokeStyle = `rgba(${colR|0},${colG|0},${colB|0},${alpha})`;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+
+  let t = 0;
+  let rafId = 0;
+  function frame() {
+    const isRed = document.documentElement.getAttribute("data-theme") === "sharingan";
+    colR += ((isRed ? 255 : 128) - colR) * 0.06;
+    colG += ((isRed ? 59 : 219) - colG) * 0.06;
+    colB += ((isRed ? 63 : 237) - colB) * 0.06;
+    coreR += ((isRed ? 255 : 70) - coreR) * 0.06;
+    coreG += ((isRed ? 90 : 203) - coreG) * 0.06;
+    coreB += ((isRed ? 96 : 255) - coreB) * 0.06;
+
+    mx += (targetMx - mx) * 0.05;
+    my += (targetMy - my) * 0.05;
+    smoothScroll += (scrollProg - smoothScroll) * 0.06;
+    t += isRed ? 0.0085 : 0.0055;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const fov = isSmall ? 480 : 660;
+    const coreCx = isSmall ? W * 0.5 : W * 0.52 - mx * 36;
+    const coreCy = H * (0.44 - smoothScroll * 0.08) - my * 24;
+    const sphereR = Math.min(W, H) * (isSmall ? 0.34 : 0.29);
+
+    // 1. Perspective horizon floor grid gliding forward
+    const floorY = H * 0.88 - my * 18;
+    const gridSpeed = (t * 220 + smoothScroll * 400) % 90;
+    ctx.lineWidth = 1;
+    for (let iz = 1; iz <= 10; iz++) {
+      const z = iz * 90 - gridSpeed;
+      if (z < 20) continue;
+      const pL = project(-1300, 290, z, W * 0.5 - mx * 24, floorY - 120, fov);
+      const pR = project(1300, 290, z, W * 0.5 - mx * 24, floorY - 120, fov);
+      if (!pL || !pR) continue;
+      const a = Math.max(0, 0.11 * (1 - z / 920));
+      ctx.strokeStyle = `rgba(${colR|0},${colG|0},${colB|0},${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(pL.x, pL.y);
+      ctx.lineTo(pR.x, pR.y);
+      ctx.stroke();
+    }
+    for (let ix = -7; ix <= 7; ix++) {
+      const pN = project(ix * 170, 290, 20, W * 0.5 - mx * 24, floorY - 120, fov);
+      const pF = project(ix * 170, 290, 900, W * 0.5 - mx * 24, floorY - 120, fov);
+      if (!pN || !pF) continue;
+      ctx.strokeStyle = `rgba(${colR|0},${colG|0},${colB|0},0.055)`;
+      ctx.beginPath();
+      ctx.moveTo(pN.x, pN.y);
+      ctx.lineTo(pF.x, pF.y);
+      ctx.stroke();
+    }
+
+    // 2. Central 3D geodesic Nexus Core + glowing gyroscopic rings
+    const rx = my * 0.35 + t * 0.4 + smoothScroll * 1.4;
+    const ry = mx * 0.55 + t * 0.65;
+    const projNodes = spherePts.map((pt) => {
+      const r3 = rot3D(pt.x * sphereR, pt.y * sphereR, pt.z * sphereR, rx, ry, t * 0.18);
+      return project(r3.x, r3.y, r3.z + 240, coreCx, coreCy, fov);
+    }).filter(Boolean);
+
+    // Subtle node connections forming 3D holographic mesh
+    ctx.lineWidth = 0.7;
+    const maxDist = isSmall ? 58 : 74;
+    for (let i = 0; i < projNodes.length; i++) {
+      const a = projNodes[i];
+      for (let j = i + 1; j < projNodes.length; j++) {
+        const b = projNodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < maxDist * maxDist) {
+          const al = (1 - Math.sqrt(d2) / maxDist) * 0.16 * Math.min(a.k, b.k);
+          ctx.strokeStyle = `rgba(${colR|0},${colG|0},${colB|0},${al.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = `rgba(${coreR|0},${coreG|0},${coreB|0},${(0.42 * a.k).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, Math.max(1, 2.2 * a.k), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3 orbiting 3D gyroscope rings around the Nexus Core
+    drawRing3D(sphereR * 1.24, 1.15 + my * 0.35 + t * 0.35, mx * 0.45 + t * 0.25, t * 0.4, coreCx, coreCy, fov, 0.22, 1.3, 64, 0);
+    drawRing3D(sphereR * 1.46, 0.55 - t * 0.3, 1.1 + mx * 0.35 + t * 0.42, -t * 0.22, coreCx, coreCy, fov, 0.16, 1.6, 72, 4);
+    drawRing3D(sphereR * 1.68, -0.75 + t * 0.18, 0.4 - t * 0.28, t * 0.5, coreCx, coreCy, fov, 0.11, 1.1, 72, 2);
+
+    // 3. Forward-drifting 3D starfield / neural dust
+    const speed = isRed ? 2.4 : 1.3;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.z -= speed;
+      if (p.z < 60) {
+        p.z = 1480;
+        p.x = (Math.random() - 0.5) * 1800;
+        p.y = (Math.random() - 0.5) * 1100;
+      }
+      const pr = project(p.x - mx * 90, p.y - my * 60 + (smoothScroll - 0.5) * 260, p.z, W * 0.5, H * 0.5, fov);
+      if (!pr || pr.x < -10 || pr.x > W + 10 || pr.y < -10 || pr.y > H + 10) continue;
+      const al = Math.min(0.65, pr.k * 0.85 * (1 - p.z / 1550));
+      ctx.fillStyle = `rgba(${colR|0},${colG|0},${colB|0},${al.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, Math.max(0.6, p.s * pr.k * 1.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rafId = requestAnimationFrame(frame);
+  }
+  rafId = requestAnimationFrame(frame);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    } else if (!rafId) {
+      rafId = requestAnimationFrame(frame);
+    }
+  });
+})();
+
+// =====================================================================
+// Interactive 3D Pointer Tilt + Specular Glare on Cards (desktop only)
+// =====================================================================
+(function initTilt3D() {
+  if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const targets = document.querySelectorAll(".card, .pipe-step, .contact-card, .form-card, .spot-media .spot-img-btn, .code-showcase");
+  targets.forEach((el) => {
+    el.classList.add("tilt-3d");
+    const strength = el.classList.contains("card") || el.classList.contains("pipe-step") ? 6.5 : 4.0;
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (0.5 - py) * strength * 2;
+      const ry = (px - 0.5) * strength * 2;
+      el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      el.style.setProperty("--glare", "1");
+      el.style.transform = `perspective(920px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(6px)`;
+    });
+    el.addEventListener("pointerleave", () => {
+      el.style.setProperty("--glare", "0");
+      el.style.transform = "";
+    });
+  });
+})();
