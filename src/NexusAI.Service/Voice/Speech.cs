@@ -96,8 +96,10 @@ public sealed record Heard(string Text, string Lang, double Ms);
 public sealed class Whisper(Settings settings) : IDisposable
 {
     readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(120) }; readonly SemaphoreSlim _gate = new(1); Process? _p; int _port; long _used;
-    static string Exe => Path.Combine(Paths.Models, "bin", "whisper", "Release", "whisper-server.exe"); static string Model => Path.Combine(Paths.Models, "asr", "ggml-large-v3-turbo-q5_0.bin");
-    public static bool Installed => File.Exists(Exe) && File.Exists(Model); public bool Running => _p is { HasExited: false };
+    static string Exe => Path.Combine(Paths.Models, "bin", "whisper", "Release", "whisper-server.exe");
+    static string[] ModelChoices => [Path.Combine(Paths.Models, "asr", "ggml-large-v3-turbo-q5_0.bin"), Path.Combine(Paths.Models, "asr", "ggml-base-q5_1.bin")];
+    static string Model => ModelChoices.FirstOrDefault(File.Exists) ?? ModelChoices[0];
+    public static bool Installed => File.Exists(Exe) && ModelChoices.Any(File.Exists); public bool Running => _p is { HasExited: false };
     // Names the model would otherwise mishear. It is a hint to the recogniser, nothing more.
     string Hint => "Nexus AI, GitHub, Blender, OBS, YouTube, thumbnail, sponsor, render, script. " + settings.Get("voice.words", "");
 
@@ -151,6 +153,44 @@ public sealed class Whisper(Settings settings) : IDisposable
     public void Trim(TimeSpan idle) { if (Running && Environment.TickCount64 - _used > idle.TotalMilliseconds) Stop(); }
     public void Stop() { var p = _p; _p = null; if (p is { HasExited: false }) { p.Kill(); p.WaitForExit(3000); } p?.Dispose(); }
     public void Dispose() { Stop(); _http.Dispose(); }
+}
+
+/// <summary>Free cloud speech recognition via Groq Whisper (whisper-large-v3-turbo). Works on ANY Windows PC — no NVIDIA GPU or 1.3 GB download needed.</summary>
+public sealed class GroqWhisper(Secrets secrets, Settings settings, Usage usage) : IDisposable
+{
+    readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(25) };
+    public bool Available => secrets.Has("ai.groq");
+    string Hint => "Nexus AI, GitHub, YouTube, Python, code, reminder, volume, brightness, Hindi, Hinglish. " + settings.Get("voice.words", "");
+
+    public async Task<Heard> Read(float[] s, CancellationToken c = default)
+    {
+        var key = secrets.Get("ai.groq") ?? throw new InvalidOperationException("No Groq key is saved for voice hearing.");
+        var w = Stopwatch.StartNew();
+        using var f = new MultipartFormDataContent();
+        var b = new ByteArrayContent(Wav.Bytes(s, Mic.Rate));
+        b.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
+        f.Add(b, "file", "speech.wav");
+        f.Add(new StringContent("whisper-large-v3-turbo"), "model");
+        f.Add(new StringContent("verbose_json"), "response_format");
+        f.Add(new StringContent("0.0"), "temperature");
+        f.Add(new StringContent(Hint), "prompt");
+        using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.groq.com/openai/v1/audio/transcriptions") { Content = f };
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
+        using var res = await _http.SendAsync(req, c);
+        var body = await res.Content.ReadAsStringAsync(c);
+        if (!res.IsSuccessStatusCode)
+        {
+            var why = (int)res.StatusCode switch { 401 or 403 => "Groq refused the API key for voice hearing.", 429 => "Groq voice limit reached for a moment. Try again.", _ => $"Groq voice hearing returned {(int)res.StatusCode}." };
+            throw new InvalidOperationException(why);
+        }
+        usage.Add("groq-whisper", Math.Max(1, s.Length / Mic.Rate), 0);
+        var d = Json.Read<JsonElement>(body);
+        var text = Whisper.Tidy(d.Str("text") ?? "");
+        var lang = (d.Str("language") ?? "en").ToLowerInvariant();
+        return new(text, lang.StartsWith("hi") || lang == "urdu" ? "hi" : "en", w.Elapsed.TotalMilliseconds);
+    }
+
+    public void Dispose() => _http.Dispose();
 }
 
 public static class Wav

@@ -123,5 +123,5 @@ public sealed class PublicTests : IDisposable
 
     [Fact] public async Task A_file_that_is_not_the_expected_one_is_thrown_away() { var (p, file, zip) = Shop(new string('0', 64)); _answer = Files(file, zip); await p.Get("a"); Assert.Contains("isn't the file I expected", One(p, "a").Str("failed")); Assert.False(File.Exists(Path.Combine(Paths.Models, "llm", "big.bin"))); Assert.Empty(Directory.GetFiles(Path.Combine(Paths.Models, "tmp"))); }
 
-    [Fact] public void Every_published_download_has_a_fingerprint_and_comes_from_its_publisher() { foreach (var x in Parts.Standard.SelectMany(p => p.Pieces)) { Assert.Matches("^[0-9a-f]{64}$", x.Sha256); Assert.Matches("^https://(github\\.com/(ggml-org|k2-fsa)|huggingface\\.co/(google|ggerganov))/", x.Url); Assert.True(x.Size > 1_000_000); } }
+    [Fact] public void Every_published_download_has_a_fingerprint_and_comes_from_its_publisher() { foreach (var x in Parts.Standard.Concat(Parts.BuildFor(false)).SelectMany(p => p.Pieces)) { Assert.Matches("^[0-9a-f]{64}$", x.Sha256); Assert.Matches("^https://(github\\.com/(ggml-org|k2-fsa)|huggingface\\.co/(google|ggerganov|Qwen))/", x.Url); Assert.True(x.Size > 1_000_000); } }
 }

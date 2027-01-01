@@ -25,22 +25,38 @@ public sealed class Parts(HttpClient? http = null, Download[]? list = null)
         new(Llama + "llama-b13435-bin-win-cuda-13.5-x64.zip", 230106910, "87fbc108d57e6aad439463efa6d1753702eae45fecbca133616247e5b6737dde", "bin/llama", "bin/llama/llama-server.exe"),
         new(Llama + "cudart-llama-bin-win-cuda-13.5-x64.zip", 426314199, "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba", "bin/llama", "bin/llama/cublas64_13.dll"),
     ];
-    public const string Large = "llm/gemma-4-12b-it-qat-q4_0.gguf", Medium = "llm/gemma-4-E4B_q4_0-it.gguf", Small = "llm/gemma-4-E2B_q4_0-it.gguf";
-    public static readonly Download[] Standard =
+    // Official Vulkan build: runs on AMD Radeon, Intel Arc/Iris, and MacBook Pro Boot Camp GPUs (only 30 MB vs 656 MB CUDA).
+    static readonly Piece[] VulkanRunner =
     [
-        new("voice", "Offline voice", "Speaks English and Hindi without the internet. Runs on the processor.", "", [new(GH + "/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2", 349886476, "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4", "audio", "audio/kokoro-multi-lang-v1_0/model.onnx")]),
-        new("hearing", "Offline hearing", "Understands speech without the internet, and makes subtitles.", "An NVIDIA card with 4 GB.",
-        [
-            new(HF + "/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin", 574041195, "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2", "asr/ggml-large-v3-turbo-q5_0.bin"),
-            new(GH + "/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-win-cuda-12.4.0-x64.zip", 735571214, "34f872ce724ca1ff0a4afca481853e5ee74250f8cb22153e499f953562846039", "bin/whisper", "bin/whisper/Release/whisper-server.exe"),
-        ], 4),
-        new("mind.small", "Offline AI, small", "Gemma 4 E2B. For simple requests; it makes more mistakes.", "An NVIDIA card with 6 GB.", [.. Runner, new(HF + "/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/main/gemma-4-E2B_q4_0-it.gguf", 3349516256, "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634", Small)], 6),
-        new("mind.medium", "Offline AI, medium", "Gemma 4 E4B. A middle way.", "An NVIDIA card with 8 GB.", [.. Runner, new(HF + "/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B_q4_0-it.gguf", 5154941280, "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee", Medium)], 8),
-        new("mind.large", "Offline AI, large", "Gemma 4 12B, the one Nexus AI was built and tested with.", "An NVIDIA card with 12 GB or more.", [.. Runner, new(HF + "/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf", 6975879296, "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b", Large)], 12),
+        new(Llama + "llama-b13435-bin-win-vulkan-x64.zip", 30929806, "3944d9c22ea564b768eff65086dd701686912b9d4c4f88306dff6fe9c35fffc4", "bin/llama", "bin/llama/llama-server.exe"),
     ];
+    static readonly Piece VoicePack = new(GH + "/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2", 349886476, "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4", "audio", "audio/kokoro-multi-lang-v1_0/model.onnx");
+    static readonly Piece WhisperModel = new(HF + "/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin", 574041195, "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2", "asr/ggml-large-v3-turbo-q5_0.bin");
+    // Lightweight multilingual CPU model: only 60 MB (82 MB total with OpenBLAS) — fast on Intel/AMD/MacBook Boot Camp!
+    static readonly Piece WhisperBase = new(HF + "/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin", 59707625, "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898", "asr/ggml-base-q5_1.bin");
+    static readonly Piece WhisperCuda = new(GH + "/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-win-cuda-12.4.0-x64.zip", 735571214, "34f872ce724ca1ff0a4afca481853e5ee74250f8cb22153e499f953562846039", "bin/whisper", "bin/whisper/Release/whisper-server.exe");
+    // Official OpenBLAS CPU build: works on ANY x64 Windows PC (AMD, Intel, MacBook Boot Camp) — only 22 MB.
+    static readonly Piece WhisperBlas = new(GH + "/ggml-org/whisper.cpp/releases/download/b5907/whisper-blas-bin-x64.zip", 21955392, "98a4691eb23a3a2afe91b0773bea5b2b4bcd5e7432a49e588724e84268711f11", "bin/whisper", "bin/whisper/Release/whisper-server.exe");
+
+    public const string Large = "llm/gemma-4-12b-it-qat-q4_0.gguf", Medium = "llm/gemma-4-E4B_q4_0-it.gguf", Small = "llm/gemma-4-E2B_q4_0-it.gguf", Tiny = "llm/qwen2.5-1.5b-instruct-q4_k_m.gguf";
+    public static readonly Download[] Standard = BuildFor(nvidia: true);
+    public static Download[] BuildFor(bool nvidia)
+    {
+        var run = nvidia ? Runner : VulkanRunner;
+        var gpuLabel = nvidia ? "An NVIDIA card with" : "A Vulkan GPU (AMD/Intel/NVIDIA) with";
+        return
+        [
+            new("voice", "Offline voice", "Speaks English and Hindi without the internet. Runs on the processor.", "", [VoicePack]),
+            new("hearing", nvidia ? "Offline hearing" : "Offline hearing (light, CPU)", nvidia ? "Understands speech without the internet, and makes subtitles." : "Fast multilingual voice recognizer (Whisper Base, only 82 MB total). Works on MacBook Boot Camp, Intel, and AMD laptops.", nvidia ? "An NVIDIA card with 4 GB." : "Runs on any CPU (no NVIDIA card needed).", [nvidia ? WhisperModel : WhisperBase, nvidia ? WhisperCuda : WhisperBlas], nvidia ? 4 : 0),
+            new("mind.tiny", "Offline AI, tiny (low-end PC)", "Qwen 2.5 1.5B. Runs on CPU, AMD, Intel, or MacBook Boot Camp (8 GB RAM, no NVIDIA needed).", "Works on any PC (CPU or GPU).", [.. (nvidia ? Runner : VulkanRunner), new(HF + "/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf", 1117320736, "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e", Tiny)], 0),
+            new("mind.small", "Offline AI, small", "Gemma 4 E2B. For simple requests; it makes more mistakes.", $"{gpuLabel} 6 GB.", [.. run, new(HF + "/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/main/gemma-4-E2B_q4_0-it.gguf", 3349516256, "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634", Small)], 6),
+            new("mind.medium", "Offline AI, medium", "Gemma 4 E4B. A middle way.", $"{gpuLabel} 8 GB.", [.. run, new(HF + "/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/main/gemma-4-E4B_q4_0-it.gguf", 5154941280, "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee", Medium)], 8),
+            new("mind.large", "Offline AI, large", "Gemma 4 12B, the one Nexus AI was built and tested with.", $"{gpuLabel} 12 GB or more.", [.. run, new(HF + "/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/main/gemma-4-12b-it-qat-q4_0.gguf", 6975879296, "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b", Large)], 12),
+        ];
+    }
 
     const int DiskFull = unchecked((int)0x80070070);
-    readonly Download[] _all = list ?? Standard; readonly HttpClient _http = http ?? new(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(20) }) { Timeout = Timeout.InfiniteTimeSpan };
+    readonly Download[] _all = list ?? BuildFor(IsNvidia); readonly HttpClient _http = http ?? new(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(20) }) { Timeout = Timeout.InfiniteTimeSpan };
     readonly Lock _gate = new(); CancellationTokenSource? _stop; string? _at, _doing; long _got, _total; readonly Dictionary<string, string> _failed = [];
     public event Action<string>? Finished;
     static string Full(string p) => Path.Combine(Paths.Models, p.Replace('/', Path.DirectorySeparatorChar));
@@ -53,12 +69,58 @@ public sealed class Parts(HttpClient? http = null, Download[]? list = null)
     }
     static long Free() { try { return new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Paths.Models))!).AvailableFreeSpace; } catch (Exception e) when (e is IOException or ArgumentException) { return 0; } }
 
-    /// <summary>The NVIDIA card and its memory, as its own driver reports it. Asked once.</summary>
-    public static readonly Lazy<object?> Gpu = new(() =>
+    public static bool IsNvidia => DetectedGpu.Value?.Vendor == "nvidia";
+    public static double GpuGb => DetectedGpu.Value?.Gb ?? 0;
+    sealed record GpuEntry(string Name, double Gb, string Vendor);
+    static readonly Lazy<GpuEntry?> DetectedGpu = new(() =>
     {
-        try { using var p = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe"), "--query-gpu=name,memory.total --format=csv,noheader,nounits") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!; var l = p.StandardOutput.ReadLine()?.Split(','); p.WaitForExit(4000); return l is [var n, var m] && double.TryParse(m, System.Globalization.CultureInfo.InvariantCulture, out var mb) ? new { name = n.Trim(), gb = Math.Round(mb / 1024) } : null; }
-        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { return null; }
+        // 1. Prefer nvidia-smi for exact NVIDIA VRAM reporting.
+        try
+        {
+            using var p = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe"), "--query-gpu=name,memory.total --format=csv,noheader,nounits") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+            var l = p.StandardOutput.ReadLine()?.Split(','); p.WaitForExit(4000);
+            if (l is [var n, var m] && double.TryParse(m, System.Globalization.CultureInfo.InvariantCulture, out var mb))
+                return new(n.Trim(), Math.Round(mb / 1024), "nvidia");
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { }
+
+        // 2. Fallback for AMD Radeon (including MacBook Pro Boot Camp), Intel Arc/Iris, and other GPUs via Windows Registry (instant, 64-bit VRAM).
+        try
+        {
+            using var cls = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
+            if (cls == null) return null;
+            GpuEntry? best = null;
+            foreach (var sub in cls.GetSubKeyNames())
+            {
+                if (sub.Length != 4 || !sub.All(char.IsDigit)) continue;
+                using var k = cls.OpenSubKey(sub);
+                var name = (k?.GetValue("DriverDesc") as string)?.Trim();
+                if (string.IsNullOrEmpty(name) || name.Contains("Basic Display", StringComparison.OrdinalIgnoreCase)) continue;
+                double bytes = k?.GetValue("HardwareInformation.qwMemorySize") switch
+                {
+                    long l64 => l64,
+                    byte[] b when b.Length >= 8 => BitConverter.ToUInt64(b, 0),
+                    byte[] b when b.Length == 4 => BitConverter.ToUInt32(b, 0),
+                    _ => k?.GetValue("HardwareInformation.MemorySize") switch
+                    {
+                        int i32 => (uint)i32,
+                        byte[] b when b.Length >= 4 => BitConverter.ToUInt32(b, 0),
+                        _ => 0
+                    }
+                };
+                var gb = Math.Round(bytes / (1024d * 1024d * 1024d));
+                var vendor = name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) ? "nvidia"
+                    : name.Contains("AMD", StringComparison.OrdinalIgnoreCase) || name.Contains("Radeon", StringComparison.OrdinalIgnoreCase) ? "amd"
+                    : name.Contains("Intel", StringComparison.OrdinalIgnoreCase) ? "intel" : "other";
+                if (best == null || gb > best.Gb) best = new(name, gb, vendor);
+            }
+            return best;
+        }
+        catch { return null; }
     });
+
+    /// <summary>The best detected graphics card (NVIDIA, AMD, or Intel) and its memory. Asked once.</summary>
+    public static readonly Lazy<object?> Gpu = new(() => DetectedGpu.Value is { } g ? new { name = g.Name, gb = g.Gb, vendor = g.Vendor } : null);
 
     /// <summary>The offline AI and hearing are C++ programs, and need Microsoft's runtime for those. Many PCs have it from a game or another program, but a fresh one doesn't.</summary>
     public static bool Runtime => new[] { "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "vcomp140.dll" }.All(x => File.Exists(Path.Combine(Environment.SystemDirectory, x)));

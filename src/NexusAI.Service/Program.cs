@@ -76,7 +76,7 @@ public sealed class Host : IDisposable
             async Task<object> Probe(string name, string url)
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
-                try { using var req = new HttpRequestMessage(HttpMethod.Get, url); req.Headers.TryAddWithoutValidation("User-Agent", "NexusAI/0.4.1"); using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, _stop.Token); return new { name, ok = true, status = (int)res.StatusCode, ms = sw.ElapsedMilliseconds }; }
+                try { using var req = new HttpRequestMessage(HttpMethod.Get, url); req.Headers.TryAddWithoutValidation("User-Agent", "NexusAI/1.0.0"); using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, _stop.Token); return new { name, ok = true, status = (int)res.StatusCode, ms = sw.ElapsedMilliseconds }; }
                 catch (Exception ex) { return new { name, ok = false, status = 0, ms = sw.ElapsedMilliseconds, error = ex.Message }; }
             }
             var checks = await Task.WhenAll(Probe("Gemini", "https://generativelanguage.googleapis.com"), Probe("Groq", "https://api.groq.com"), Probe("GitHub", "https://api.github.com"));
@@ -138,8 +138,8 @@ public sealed class Host : IDisposable
     /// <summary>The first time, when nothing can think or speak yet, the settings window opens on its first page. Never again once it was shown.</summary>
     void Setup()
     {
-        if (k.Settings.Flag("setup.shown") || k.Cortex.Available() || k.Secrets.Has("gemini") || Environment.GetEnvironmentVariable("NEXUS_NO_SETUP") != null) return; var exe = Path.Combine(AppContext.BaseDirectory, "NexusAISettings.exe"); if (!File.Exists(exe)) return;
-        k.Settings.Set("setup.shown", "true", Origin.Owner); _ = Task.Delay(4500).ContinueWith(_ => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "Start") { UseShellExecute = false })?.Dispose(); } catch (Exception e) { Log.Error("setup", e); } });
+        if (k.Settings.Flag("setup.shown") || k.Cortex.Available() || k.Secrets.Has("gemini") || k.Secrets.Has("ai.groq") || Environment.GetEnvironmentVariable("NEXUS_NO_SETUP") != null) return; var exe = Path.Combine(AppContext.BaseDirectory, "NexusAISettings.exe"); if (!File.Exists(exe)) return;
+        k.Settings.Set("setup.shown", "true", Origin.Owner); _ = Task.Delay(2200).ContinueWith(_ => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, "Start") { UseShellExecute = false })?.Dispose(); } catch (Exception e) { Log.Error("setup", e); } });
     }
 
     /// <summary>The first thing shown after starting: the real state of the day, or an honest statement of what isn't working.</summary>

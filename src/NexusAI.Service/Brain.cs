@@ -46,7 +46,7 @@ public sealed class LocalMind(Settings settings) : IMind, IDisposable
     /// <summary>On a hard disk the first load after a restart takes about a minute, so the owner may keep the file on a faster drive.</summary>
     string Model => settings.Get("mind.path") is { Length: > 0 } own && File.Exists(own) ? own : Installed(settings.Get("mind.size")) ?? Path.Combine(Paths.Models, Parts.Large);
     /// <summary>The size the owner chose, or the largest that is here.</summary>
-    static string? Installed(string? size) => new[] { size switch { "small" => Parts.Small, "medium" => Parts.Medium, _ => Parts.Large }, Parts.Large, Parts.Medium, Parts.Small }.Select(p => Path.Combine(Paths.Models, p)).FirstOrDefault(File.Exists);
+    static string? Installed(string? size) => new[] { size switch { "tiny" => Parts.Tiny, "small" => Parts.Small, "medium" => Parts.Medium, _ => Parts.Large }, Parts.Large, Parts.Medium, Parts.Small, Parts.Tiny }.Select(p => Path.Combine(Paths.Models, p)).FirstOrDefault(File.Exists);
     /// <summary>Lets go of the loaded model, so that a changed choice takes effect with the next question.</summary>
     public void Reload() => Stop();
     public event Action? Loading;
@@ -66,7 +66,10 @@ public sealed class LocalMind(Settings settings) : IMind, IDisposable
             Volatile.Write(ref _used, Environment.TickCount64); if (Running) return; if (!Available) throw new InvalidOperationException("The local model isn't installed."); Starting = true; Loading?.Invoke();
             var l = new TcpListener(System.Net.IPAddress.Loopback, 0); l.Start(); _port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop(); var w = Stopwatch.StartNew();
             var i = new ProcessStartInfo(Exe) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(Exe)!, RedirectStandardError = true, RedirectStandardOutput = true };
-            foreach (var a in new[] { "-m", Model, "-ngl", "99", "-c", ((int)settings.Number("mind.context", 16384)).ToString(), "-fa", "on", "-ctk", "q8_0", "-ctv", "q8_0", "-np", "1", "--cache-ram", "0", "--sleep-idle-seconds", ((int)Profile.Sleep(settings)).ToString(), "--host", "127.0.0.1", "--port", _port.ToString(), "--jinja", "--no-webui" }) i.ArgumentList.Add(a);
+            var isTiny = Model.EndsWith(Path.GetFileName(Parts.Tiny), StringComparison.OrdinalIgnoreCase);
+            var ctx = (int)settings.Number("mind.context", isTiny ? 4096 : 16384);
+            var ngl = Parts.IsNvidia || Parts.GpuGb >= 2 ? "99" : "0";
+            foreach (var a in new[] { "-m", Model, "-ngl", ngl, "-c", ctx.ToString(), "-fa", "auto", "-ctk", "q8_0", "-ctv", "q8_0", "-np", "1", "--cache-ram", "0", "--sleep-idle-seconds", ((int)Profile.Sleep(settings)).ToString(), "--host", "127.0.0.1", "--port", _port.ToString(), "--jinja", "--no-webui" }) i.ArgumentList.Add(a);
             i.Environment["LLAMA_API_KEY"] = _key; // other programs on this PC can't use it
             _p = Process.Start(i)!; Leash.Hold(_p); _p.PriorityClass = ProcessPriorityClass.BelowNormal; _p.ErrorDataReceived += (_, _) => { }; _p.OutputDataReceived += (_, _) => { }; _p.BeginErrorReadLine(); _p.BeginOutputReadLine();
             while (w.Elapsed < TimeSpan.FromMinutes(4))
@@ -111,7 +114,7 @@ public sealed partial class Cortex(IEnumerable<IMind> minds, Settings settings, 
     public bool Available(bool privateOnly = false) => _minds.Any(m => m.Available && (m.Private || !privateOnly));
 
     /// <summary>Private material stays on this PC. Only work without it may go to a cloud model, and only if the owner turned that on.</summary>
-    IEnumerable<IMind> Order(bool privateOnly) => _minds.Where(m => m.Available && (m.Private || !privateOnly)).OrderBy(m => settings.Get("mind.prefer", "local") is var first && (m.Id == first || first == "cloud" && m.Id != "local") ? 0 : 1);
+    IEnumerable<IMind> Order(bool privateOnly) => _minds.Where(m => m.Available && (m.Private || !privateOnly)).OrderBy(m => settings.Get("mind.prefer", Parts.IsNvidia ? "local" : "cloud") is var first && (m.Id == first || first == "cloud" && m.Id != "local") ? 0 : 1);
 
     [System.Text.RegularExpressions.GeneratedRegex(@"<\|?/?tool_(call|response)\|?>.*?(<\|?/?tool_(call|response)\|?>|$)|\bcall:\w+\{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Singleline)] private static partial System.Text.RegularExpressions.Regex Leak();
     static string Cut(string s, int n) => s.Length <= n ? s : s[..n] + " …(shortened)";
