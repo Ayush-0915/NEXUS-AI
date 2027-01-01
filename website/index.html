@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20270101t" />
+  <link rel="stylesheet" href="styles.css?v=20270101x" />
 </head>
 <body>
   <canvas id="bg3d" aria-hidden="true"></canvas>
@@ -726,13 +726,23 @@ bash scripts/get-models.sh small
     </div>
   </div>
 
-  <!-- Custom Floating Cursor (desktop fine-pointer only) -->
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <!-- Nexus Animated Custom Cursor (desktop fine-pointer only) -->
+  <div class="nx-trail" id="nxTrail" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <div class="nx-cursor" id="nxCursor" aria-hidden="true">
+    <svg class="nx-arrow" viewBox="0 0 28 28" width="26" height="26">
+      <path class="nx-arrow-fill" d="M4 3 L23 12 L13.5 14.5 L11 24 Z" />
+      <path class="nx-arrow-core" d="M6.8 6.2 L19.5 12 L13.2 13.7 L11.4 20.1 Z" />
+    </svg>
+    <span class="nx-lock" aria-hidden="true">
+      <b></b><b></b><b></b><b></b>
+    </span>
+  </div>
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20270101t"></script>
+  <script src="script.js?v=20270101x"></script>
 </body>
 </html>
