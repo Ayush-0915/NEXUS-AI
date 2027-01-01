@@ -171,14 +171,27 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && modePreview && !modePreview.hidden) closeModePreview();
 });
 
-// Live Nexus Blue / Mangekyō Sharingan theme toggle
+// Live Lime / Mangekyō Sharingan theme toggle
 const themeBtn = document.getElementById("themeToggle");
 const themeLabel = document.getElementById("themeLabel");
+const sfSculpt = document.getElementById("sfSculpt");
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const SCULPT_URLS = {
+  blue: "assets/nexus-sculpture.jpg?v=20270101j",
+  sharingan: "assets/nexus-sculpture-sharingan.jpg?v=20270101j",
+};
 function applyTheme(mode, syncShot = false) {
   const isRed = mode === "sharingan";
   if (isRed) document.documentElement.setAttribute("data-theme", "sharingan");
   else document.documentElement.removeAttribute("data-theme");
-  if (themeLabel) themeLabel.textContent = isRed ? "Nexus Blue" : "Sharingan";
+  if (themeLabel) themeLabel.textContent = isRed ? "Lime Mode" : "Sharingan";
+  if (themeColorMeta) themeColorMeta.setAttribute("content", isRed ? "#f8f5f5" : "#f3f5f4");
+  if (sfSculpt) {
+    sfSculpt.src = isRed ? SCULPT_URLS.sharingan : SCULPT_URLS.blue;
+    sfSculpt.alt = isRed
+      ? "Nexus AI sculptural 3D chrome and ruby-crimson glass sphere"
+      : "Nexus AI sculptural 3D chrome and neon-lime glass sphere";
+  }
   try { localStorage.setItem("nexus_site_theme", mode); } catch {}
   if (syncShot) {
     const targetImg = isRed ? "assets/sharingan.jpg" : "assets/cockpit.jpg";

@@ -26,22 +26,22 @@
   --radius: 14px;
 }
 
-/* Live Mangekyō Sharingan mode */
+/* Live Mangekyō Sharingan mode — clean Sapforce editorial light-crimson palette */
 [data-theme="sharingan"] {
-  --bg: #0c0607;
-  --bg-2: #13090a;
-  --surface: #180c0d;
-  --surface-2: #201012;
-  --ink: #fdf1f1;
-  --ink-dim: #bfa1a2;
-  --ink-faint: #8c6e70;
-  --ink-dark: #190506;
-  --volt: #ff3b3f;
-  --volt-strong: #ff5c60;
-  --volt-soft: rgba(255, 59, 63, 0.14);
-  --volt-glow: rgba(255, 59, 63, 0.32);
-  --line: rgba(255, 59, 63, 0.24);
-  --line-dim: rgba(253, 241, 241, 0.11);
+  --bg: #f8f5f5;
+  --bg-2: #f1eaea;
+  --surface: #ffffff;
+  --surface-2: #f6efef;
+  --ink: #170e0f;
+  --ink-dim: #5c494b;
+  --ink-faint: #8a7577;
+  --ink-dark: #ffffff;
+  --volt: #e62e35;
+  --volt-strong: #c91f26;
+  --volt-soft: rgba(230, 46, 53, 0.14);
+  --volt-glow: rgba(230, 46, 53, 0.34);
+  --line: rgba(23, 14, 15, 0.11);
+  --line-dim: rgba(23, 14, 15, 0.08);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -2044,10 +2044,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   pointer-events: none;
 }
 [data-theme="sharingan"] .sf-sculpt {
-  mix-blend-mode: normal;
-  border-radius: 28px;
-  filter: hue-rotate(250deg) saturate(1.45) brightness(0.92);
-  box-shadow: 0 24px 60px rgba(255, 59, 63, 0.26);
+  mix-blend-mode: multiply;
+  filter: brightness(1.06) contrast(1.05);
+  border-radius: 0;
+  box-shadow: none;
 }
 @keyframes sfSculptFloat {
   0%, 100% { translate: 0 0; }
@@ -2250,8 +2250,339 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   .sf-sculpt { max-width: 300px; }
   .sf-index { text-align: center; }
   .sf-index div { justify-content: center; }
-  :root:not([data-theme="sharingan"]) .nav-pill {
+  :root:not([data-theme="sharingan"]) .nav-pill,
+  [data-theme="sharingan"] .nav-pill {
     background: rgba(255, 255, 255, 0.98);
     border-color: rgba(16, 19, 22, 0.1);
   }
 }
+
+/* =====================================================================
+   SHARINGAN LIGHT EDITORIAL THEME (Rose-Alabaster + Charcoal + Crimson)
+   Matches default Sapforce aesthetic — zero dark box, zero busy bg3d.
+   ===================================================================== */
+[data-theme="sharingan"] body {
+  background: #f8f5f5;
+  color: #170e0f;
+}
+[data-theme="sharingan"] #bg3d,
+[data-theme="sharingan"] .ambient-orbs,
+[data-theme="sharingan"] .grain {
+  display: none !important;
+}
+
+/* Crisp light floating pill navbar */
+[data-theme="sharingan"] .nav-wrap {
+  background: rgba(248, 245, 245, 0.88);
+  border-bottom: 1px solid rgba(23, 14, 15, 0.06);
+}
+[data-theme="sharingan"] .nav-pill {
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(23, 14, 15, 0.08);
+  box-shadow: 0 6px 24px rgba(23, 14, 15, 0.06);
+  color: #5c494b;
+}
+[data-theme="sharingan"] .nav-pill a:hover { color: #170e0f; }
+[data-theme="sharingan"] .pill-brand {
+  color: #170e0f !important;
+  border-right-color: rgba(23, 14, 15, 0.12);
+}
+[data-theme="sharingan"] .pill-brand .volt { color: #e62e35; }
+[data-theme="sharingan"] .brand-mark {
+  background: #e62e35;
+  box-shadow: 0 0 0 3px rgba(230, 46, 53, 0.2);
+}
+[data-theme="sharingan"] .theme-btn {
+  background: #ffffff;
+  color: #170e0f;
+  border: 1px solid rgba(23, 14, 15, 0.12);
+}
+[data-theme="sharingan"] .theme-dot {
+  background: #b8ee2a;
+  box-shadow: 0 0 8px rgba(184, 238, 42, 0.7);
+}
+[data-theme="sharingan"] .nav-login { color: #5c494b; }
+[data-theme="sharingan"] .nav-login:hover { color: #170e0f; }
+[data-theme="sharingan"] .btn-pill-cta {
+  background: #f2eaea;
+  border: 1px solid rgba(23, 14, 15, 0.1);
+  color: #170e0f;
+}
+[data-theme="sharingan"] .btn-pill-cta:hover {
+  background: #e62e35;
+  border-color: #e62e35;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(230, 46, 53, 0.28);
+}
+[data-theme="sharingan"] .menu-btn {
+  color: #170e0f;
+  border-color: rgba(23, 14, 15, 0.15);
+}
+
+/* Sapforce Hero Card: pure white top + soft rose-alabaster bottom */
+[data-theme="sharingan"] .sf-hero {
+  background: #f4eded;
+  border: 1px solid rgba(23, 14, 15, 0.08);
+  box-shadow: 0 28px 80px rgba(23, 14, 15, 0.08);
+  min-height: auto;
+}
+[data-theme="sharingan"] .sf-top {
+  background: #ffffff;
+  padding: clamp(2rem, 4.2vw, 3.4rem) clamp(1.2rem, 3.2vw, 2.8rem) clamp(1.4rem, 3vw, 2.4rem);
+  border-bottom: 1px solid rgba(23, 14, 15, 0.06);
+}
+[data-theme="sharingan"] .sf-wordmark {
+  background: linear-gradient(180deg, #170e0f 0%, #3d2225 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(3.3rem, 13.6vw, 11.8rem);
+  line-height: 0.88;
+}
+[data-theme="sharingan"] .sf-dot {
+  -webkit-text-fill-color: #e62e35;
+  color: #e62e35;
+}
+[data-theme="sharingan"] .sf-bottom {
+  background: #f4eded;
+  padding: clamp(1.4rem, 2.8vw, 2.2rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1.6rem, 3.2vw, 2.5rem);
+  gap: 0.85rem;
+}
+[data-theme="sharingan"] .sf-avatars span {
+  background: #ffffff;
+  border-color: #f4eded;
+  box-shadow: 0 4px 12px rgba(23, 14, 15, 0.1);
+}
+[data-theme="sharingan"] .sf-stat-text strong { color: #170e0f; }
+[data-theme="sharingan"] .sf-stat-text span { color: #6e595b; }
+[data-theme="sharingan"] .sf-index { color: #6e595b; }
+[data-theme="sharingan"] .sf-index b { color: #c91f26; }
+[data-theme="sharingan"] .sf-copy p { color: #170e0f; }
+[data-theme="sharingan"] .sf-dots {
+  background-image: radial-gradient(circle, #c91f26 1.25px, transparent 1.45px);
+  opacity: 0.36;
+}
+[data-theme="sharingan"] .sf-btn-dark {
+  background: #170e0f;
+  color: #ffffff;
+  border-color: #170e0f;
+}
+[data-theme="sharingan"] .sf-btn-dark:hover {
+  background: #e62e35;
+  color: #ffffff;
+  border-color: #e62e35;
+  box-shadow: 0 10px 24px rgba(230, 46, 53, 0.32);
+}
+[data-theme="sharingan"] .sf-btn-ghost {
+  background: #ffffff;
+  color: #170e0f;
+  border: 1px solid rgba(23, 14, 15, 0.14);
+}
+[data-theme="sharingan"] .sf-btn-ghost:hover { border-color: #170e0f; }
+[data-theme="sharingan"] .sf-circle-cta {
+  background: #e62e35;
+  color: #ffffff;
+  box-shadow: 0 16px 40px rgba(230, 46, 53, 0.34);
+}
+[data-theme="sharingan"] .sf-circle-cta:hover {
+  background: #c91f26;
+  box-shadow: 0 22px 52px rgba(201, 31, 38, 0.44);
+}
+
+/* Harmonized light-crimson sections below hero */
+[data-theme="sharingan"] .volt { color: #c91f26; }
+[data-theme="sharingan"] .tag {
+  background: #fce6e7;
+  color: #9e1a20;
+  border-color: rgba(230, 46, 53, 0.18);
+}
+[data-theme="sharingan"] .tag-volt {
+  background: #e62e35;
+  color: #ffffff;
+  border-color: #e62e35;
+}
+[data-theme="sharingan"] .band-dark {
+  background: #ffffff;
+  border-top: 1px solid rgba(23, 14, 15, 0.07);
+  border-bottom: 1px solid rgba(23, 14, 15, 0.07);
+}
+[data-theme="sharingan"] .pipe-step,
+[data-theme="sharingan"] .card,
+[data-theme="sharingan"] .spotlight,
+[data-theme="sharingan"] .contact-card,
+[data-theme="sharingan"] .form-card {
+  background: #ffffff;
+  border-color: rgba(23, 14, 15, 0.09);
+  box-shadow: 0 14px 36px rgba(23, 14, 15, 0.045);
+  color: #170e0f;
+}
+[data-theme="sharingan"] .card-accent {
+  background: linear-gradient(155deg, #fff1f1 0%, #ffffff 70%);
+  border-color: rgba(230, 46, 53, 0.32);
+}
+[data-theme="sharingan"] .card-dark {
+  background: #170e0f;
+  color: #faf5f5;
+  border-color: #170e0f;
+}
+[data-theme="sharingan"] .card-dark h3 { color: #ffffff; }
+[data-theme="sharingan"] .card-dark p { color: #d6c5c7; }
+[data-theme="sharingan"] .card-volt {
+  background: #e62e35;
+  color: #ffffff;
+  border-color: #c91f26;
+  box-shadow: 0 14px 36px rgba(230, 46, 53, 0.24);
+}
+[data-theme="sharingan"] .card-volt .card-k { color: rgba(255, 255, 255, 0.85); }
+[data-theme="sharingan"] .card-volt h3,
+[data-theme="sharingan"] .card-volt p { color: #ffffff; }
+[data-theme="sharingan"] .card-volt code {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+[data-theme="sharingan"] .card code,
+[data-theme="sharingan"] .pipe-step code {
+  background: rgba(230, 46, 53, 0.08);
+  color: #9e1a20;
+}
+[data-theme="sharingan"] .card-dark code {
+  background: rgba(255, 92, 98, 0.18);
+  color: #ff9a9e;
+}
+[data-theme="sharingan"] .card-k { color: #8a7577; }
+[data-theme="sharingan"] .card-dark .card-k { color: #ff7a7f; }
+[data-theme="sharingan"] .pill-list li {
+  background: #f6efef;
+  color: #170e0f;
+  border-color: rgba(23, 14, 15, 0.1);
+}
+[data-theme="sharingan"] .conn {
+  color: #6e595b;
+  border-color: rgba(23, 14, 15, 0.12);
+}
+[data-theme="sharingan"] .conn.on {
+  color: #1e5631;
+  border-color: rgba(30, 86, 49, 0.35);
+  background: rgba(140, 214, 168, 0.22);
+}
+[data-theme="sharingan"] .console {
+  background: #170e0f;
+  border-color: #170e0f;
+  color: #faf5f5;
+  box-shadow: 0 24px 60px rgba(23, 14, 15, 0.16);
+}
+[data-theme="sharingan"] .console-bar {
+  background: #231416;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  color: #e8dadc;
+}
+[data-theme="sharingan"] .console-badge {
+  color: #ff8e92;
+  border-color: rgba(255, 92, 98, 0.32);
+  background: rgba(230, 46, 53, 0.16);
+}
+[data-theme="sharingan"] .console .chip {
+  background: #261618;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #d6c5c7;
+}
+[data-theme="sharingan"] .console .chip:hover { color: #ffffff; border-color: #ff5c62; }
+[data-theme="sharingan"] .console .chip.active {
+  background: #e62e35;
+  border-color: #e62e35;
+  color: #ffffff;
+}
+[data-theme="sharingan"] .console .c-line { color: #faf5f5; }
+[data-theme="sharingan"] .console .c-meta { color: #b79ea1; }
+[data-theme="sharingan"] .console .c-out {
+  background: #241416;
+  color: #faf5f5;
+  border-left-color: #ff5c62;
+}
+[data-theme="sharingan"] .code-showcase {
+  background: #170e0f;
+  border-color: rgba(23, 14, 15, 0.14);
+  box-shadow: 0 20px 48px rgba(23, 14, 15, 0.12);
+}
+[data-theme="sharingan"] .cs-head {
+  background: #241416;
+  color: #d6c5c7;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="sharingan"] .cs-pill {
+  color: #ff8e92;
+  border-color: rgba(255, 92, 98, 0.32);
+  background: rgba(230, 46, 53, 0.18);
+}
+[data-theme="sharingan"] .cs-body { color: #f6ecee; }
+[data-theme="sharingan"] .cs-dim { color: #b79ea1; }
+[data-theme="sharingan"] .stage-frame {
+  background: #120d0e;
+  border-color: rgba(23, 14, 15, 0.12);
+  box-shadow: 0 28px 70px rgba(23, 14, 15, 0.15);
+}
+[data-theme="sharingan"] .stage-tab {
+  background: #ffffff;
+  color: #5c494b;
+  border-color: rgba(23, 14, 15, 0.12);
+}
+[data-theme="sharingan"] .stage-tab.active {
+  background: #170e0f;
+  color: #ff6b70;
+  border-color: #170e0f;
+}
+[data-theme="sharingan"] .mini-code { color: #f4eaec; background: #170e0f; }
+[data-theme="sharingan"] .contact-item { border-color: rgba(23, 14, 15, 0.1); }
+[data-theme="sharingan"] .field input,
+[data-theme="sharingan"] .field select,
+[data-theme="sharingan"] .field textarea {
+  background: #f6f0f0;
+  color: #170e0f;
+  border-color: rgba(23, 14, 15, 0.14);
+}
+[data-theme="sharingan"] .interest {
+  background: #f6f0f0;
+  color: #170e0f;
+  border-color: rgba(23, 14, 15, 0.12);
+}
+[data-theme="sharingan"] .interest.active {
+  background: #e62e35;
+  color: #ffffff;
+  border-color: #e62e35;
+}
+[data-theme="sharingan"] .ticket {
+  background: #fff8f8;
+  border-color: #e62e35;
+  color: #170e0f;
+  box-shadow: 0 14px 34px rgba(230, 46, 53, 0.12);
+}
+[data-theme="sharingan"] .btn-volt {
+  background: #170e0f;
+  color: #ffffff;
+  border-color: #170e0f;
+  box-shadow: none;
+}
+[data-theme="sharingan"] .btn-volt:hover {
+  background: #e62e35;
+  color: #ffffff;
+  border-color: #e62e35;
+}
+[data-theme="sharingan"] .footer {
+  background: #ffffff;
+  border-top: 1px solid rgba(23, 14, 15, 0.08);
+  color: #5c494b;
+}
+[data-theme="sharingan"] .mega-mark {
+  color: rgba(23, 14, 15, 0.05);
+}
+[data-theme="sharingan"] .tilt-3d:hover {
+  border-color: rgba(230, 46, 53, 0.34);
+  box-shadow: 0 22px 48px rgba(23, 14, 15, 0.09);
+}
+[data-theme="sharingan"] .toast {
+  background: #e62e35;
+  color: #ffffff;
+}
+[data-theme="sharingan"] .stage-frame .stage-label { color: #ff6b70; }
+[data-theme="sharingan"] .stage-frame .stage-caption { color: #d6c5c7; }
+[data-theme="sharingan"] .stage-frame .stage-hint { color: #a79295; }
