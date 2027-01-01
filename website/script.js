@@ -4,21 +4,98 @@ const PRE_REG_ENDPOINT = "https://formsubmit.co/ajax/ayushofficaluse@gmail.com";
 const OWNER_EMAIL = "ayushofficaluse@gmail.com";
 
 // Mode-switch audio (same built-in sounds as Nexus AI: advanced.wav & relax.wav)
-const modeSounds = {
-  sharingan: new Audio("assets/sounds/sharingan.wav"),
-  blue: new Audio("assets/sounds/normal.wav"),
+// Uses Web Audio API on HTTP(S) for instant zero-lag playback on desktop & iOS/Android,
+// with HTML5 Audio fallback (including local file:// preview).
+const MODE_AUDIO_URLS = {
+  sharingan: "assets/sounds/sharingan.wav?v=20270101",
+  blue: "assets/sounds/normal.wav?v=20270101",
 };
-Object.values(modeSounds).forEach((a) => {
-  a.preload = "auto";
-  a.volume = 0.85;
-});
-function playModeSound(mode) {
-  Object.values(modeSounds).forEach((a) => {
+const MODE_AUDIO_GAIN = { sharingan: 0.9, blue: 1.25 };
+const fallbackAudio = {
+  sharingan: new Audio(MODE_AUDIO_URLS.sharingan),
+  blue: new Audio(MODE_AUDIO_URLS.blue),
+};
+Object.values(fallbackAudio).forEach((a) => { a.preload = "auto"; a.volume = 0.9; });
+
+let audioCtx = null;
+const decodedBuffers = {};
+let activeSource = null;
+let playSeq = 0;
+
+function ensureAudioCtx() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx || location.protocol === "file:") return null;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+async function loadModeBuffer(mode) {
+  if (decodedBuffers[mode]) return decodedBuffers[mode];
+  const ctx = ensureAudioCtx();
+  if (!ctx) return null;
+  try {
+    const resp = await fetch(MODE_AUDIO_URLS[mode]);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const arr = await resp.arrayBuffer();
+    decodedBuffers[mode] = await ctx.decodeAudioData(arr);
+    return decodedBuffers[mode];
+  } catch (err) {
+    console.warn("Mode audio preload failed:", mode, err);
+    return null;
+  }
+}
+
+function stopAllModeAudio() {
+  if (activeSource) {
+    try { activeSource.stop(); } catch {}
+    activeSource = null;
+  }
+  Object.values(fallbackAudio).forEach((a) => {
     try { a.pause(); a.currentTime = 0; } catch {}
   });
-  const clip = modeSounds[mode];
+}
+
+function playFallbackAudio(mode) {
+  const clip = fallbackAudio[mode];
   if (!clip) return;
-  try { clip.play()?.catch(() => {}); } catch {}
+  try {
+    clip.currentTime = 0;
+    const p = clip.play();
+    if (p && typeof p.catch === "function") p.catch((err) => console.warn("Audio play blocked:", err));
+  } catch (err) {
+    console.warn("Audio play failed:", err);
+  }
+}
+
+function playModeSound(mode) {
+  const seq = ++playSeq;
+  stopAllModeAudio();
+  const ctx = ensureAudioCtx();
+  if (!ctx) {
+    playFallbackAudio(mode);
+    return;
+  }
+  const startBuffer = (buf) => {
+    if (seq !== playSeq) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const gain = ctx.createGain();
+    gain.gain.value = MODE_AUDIO_GAIN[mode] ?? 0.9;
+    src.connect(gain).connect(ctx.destination);
+    activeSource = src;
+    src.onended = () => { if (activeSource === src) activeSource = null; };
+    src.start(0);
+  };
+  if (decodedBuffers[mode]) {
+    startBuffer(decodedBuffers[mode]);
+  } else {
+    loadModeBuffer(mode).then((buf) => {
+      if (seq !== playSeq) return;
+      if (buf) startBuffer(buf);
+      else playFallbackAudio(mode);
+    });
+  }
 }
 
 // Live Nexus Blue / Mangekyō Sharingan theme toggle
