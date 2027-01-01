@@ -623,8 +623,9 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
 );
 
 // =====================================================================
-// 3D Interactive HUD Background (Canvas 3D Orbital Core, Neural Field & Floor Grid)
-// Zero external dependencies, reacts live to Sharingan / Nexus Blue, mouse & scroll.
+// Light Editorial 3D Spatial Background (Canvas 3D Glass Orbs, Orbital Rings,
+// Geometric Prisms & Undulating Dot-Wave) — reacts live to Blue / Sharingan,
+// mouse parallax & scroll depth. Zero external dependencies.
 // =====================================================================
 (function init3DScene() {
   const canvas = document.getElementById("bg3d");
@@ -646,11 +647,12 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
   resize();
   window.addEventListener("resize", resize);
 
-  // Smooth theme RGB interpolation (Ice Cyan <-> Sharingan Crimson)
-  let colR = 128, colG = 219, colB = 237;
-  let coreR = 70, coreG = 203, coreB = 255;
+  // Smooth RGB theme interpolation (Electric Sky-Blue <-> Ruby Crimson)
+  let aR = 30, aG = 167, aB = 253;   // primary accent
+  let bR = 2,  bG = 119, bB = 230;   // deep accent
+  let sR = 128, sG = 148, sB = 168;  // brushed silver/chrome
 
-  // Pointer & scroll camera inertia
+  // Pointer & scroll inertia
   let targetMx = 0, targetMy = 0, mx = 0, my = 0;
   let scrollProg = 0, smoothScroll = 0;
   window.addEventListener("pointermove", (e) => {
@@ -666,167 +668,229 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
   window.addEventListener("scroll", updateScroll, { passive: true });
   updateScroll();
 
-  // 3D particles drifting forward in Z-space
-  const isSmall = W < 640;
-  const PARTICLE_COUNT = isSmall ? 48 : 96;
-  const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
-    x: (Math.random() - 0.5) * 1800,
-    y: (Math.random() - 0.5) * 1100,
-    z: Math.random() * 1400 + 180,
-    s: Math.random() * 1.9 + 0.6,
-  }));
-
-  // 3D geodesic sphere vertices (Fibonacci sphere distribution)
-  const SPHERE_NODES = isSmall ? 42 : 68;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  const spherePts = Array.from({ length: SPHERE_NODES }, (_, i) => {
-    const y = 1 - (i / (SPHERE_NODES - 1)) * 2;
-    const rad = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = golden * i;
-    return { x: Math.cos(theta) * rad, y, z: Math.sin(theta) * rad };
-  });
+  const isSmall = () => W < 680;
 
   function rot3D(x, y, z, ax, ay, az) {
-    // Rotate X
     let c = Math.cos(ax), s = Math.sin(ax);
     let y1 = y * c - z * s, z1 = y * s + z * c;
-    // Rotate Y
     c = Math.cos(ay); s = Math.sin(ay);
     let x2 = x * c + z1 * s, z2 = -x * s + z1 * c;
-    // Rotate Z
     c = Math.cos(az); s = Math.sin(az);
     return { x: x2 * c - y1 * s, y: x2 * s + y1 * c, z: z2 };
   }
 
   function project(x, y, z, cx, cy, fov) {
     const depth = fov + z;
-    if (depth <= 20) return null;
+    if (depth <= 40) return null;
     const k = fov / depth;
     return { x: cx + x * k, y: cy + y * k, k, depth };
   }
 
-  function drawRing3D(radius, ax, ay, az, cx, cy, fov, alpha, lineWidth, segments = 64, dash = 0) {
+  // Draw a glossy translucent 3D liquid-glass sphere with Fresnel rim & soft shadow
+  function drawGlassOrb(x, y, r, useAccent, alpha = 1) {
+    const cr = useAccent ? aR : sR;
+    const cg = useAccent ? aG : sG;
+    const cb = useAccent ? aB : sB;
+    const dr = useAccent ? bR : sR * 0.72;
+    const dg = useAccent ? bG : sG * 0.72;
+    const db = useAccent ? bB : sB * 0.72;
+
+    // Soft diffuse floor/halo glow
+    const halo = ctx.createRadialGradient(x, y + r * 0.14, r * 0.15, x, y + r * 0.14, r * 1.48);
+    halo.addColorStop(0, `rgba(${cr|0},${cg|0},${cb|0},${(0.16 * alpha).toFixed(3)})`);
+    halo.addColorStop(1, `rgba(${cr|0},${cg|0},${cb|0},0)`);
+    ctx.fillStyle = halo;
     ctx.beginPath();
-    let started = false;
-    for (let i = 0; i <= segments; i++) {
-      if (dash > 0 && Math.floor(i / dash) % 2 === 1) { started = false; continue; }
-      const a = (i / segments) * Math.PI * 2;
-      const p = rot3D(Math.cos(a) * radius, Math.sin(a) * radius, 0, ax, ay, az);
-      const pr = project(p.x, p.y, p.z + 180, cx, cy, fov);
-      if (!pr) continue;
-      if (!started) { ctx.moveTo(pr.x, pr.y); started = true; }
-      else ctx.lineTo(pr.x, pr.y);
+    ctx.arc(x, y + r * 0.14, r * 1.48, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sphere body gradient
+    const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.36, r * 0.08, x, y, r);
+    g.addColorStop(0, `rgba(255,255,255,${(0.92 * alpha).toFixed(3)})`);
+    g.addColorStop(0.32, `rgba(${Math.min(255, cr + 75)|0},${Math.min(255, cg + 75)|0},${Math.min(255, cb + 75)|0},${(0.55 * alpha).toFixed(3)})`);
+    g.addColorStop(0.76, `rgba(${cr|0},${cg|0},${cb|0},${(0.36 * alpha).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${dr|0},${dg|0},${db|0},${(0.52 * alpha).toFixed(3)})`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp glass rim
+    ctx.strokeStyle = `rgba(255,255,255,${(0.75 * alpha).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1, r * 0.025);
+    ctx.stroke();
+
+    // Specular highlight crescent
+    ctx.fillStyle = `rgba(255,255,255,${(0.78 * alpha).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.3, y - r * 0.34, r * 0.24, r * 0.12, -0.62, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Draw a smooth depth-shaded 3D orbital metallic/glass ring
+  function drawOrbitRing(cx, cy, radius, ax, ay, az, fov, useAccent, lw, baseAlpha) {
+    const segs = 72;
+    const cr = useAccent ? aR : sR;
+    const cg = useAccent ? aG : sG;
+    const cb = useAccent ? aB : sB;
+    let prev = null;
+    for (let i = 0; i <= segs; i++) {
+      const ang = (i / segs) * Math.PI * 2;
+      const p = rot3D(Math.cos(ang) * radius, Math.sin(ang) * radius, 0, ax, ay, az);
+      const pr = project(p.x, p.y, p.z + 240, cx, cy, fov);
+      if (!pr) { prev = null; continue; }
+      if (prev) {
+        const depthFade = Math.max(0.28, Math.min(1.0, 0.7 - p.z / (radius * 2.1)));
+        ctx.strokeStyle = `rgba(${cr|0},${cg|0},${cb|0},${(baseAlpha * depthFade).toFixed(3)})`;
+        ctx.lineWidth = lw * pr.k;
+        ctx.beginPath();
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo(pr.x, pr.y);
+        ctx.stroke();
+      }
+      prev = pr;
     }
-    ctx.strokeStyle = `rgba(${colR|0},${colG|0},${colB|0},${alpha})`;
-    ctx.lineWidth = lineWidth;
+  }
+
+  // Delicate 3D wireframe octahedron/diamond prism
+  const prismVerts = [
+    [0, 1.35, 0], [0, -1.35, 0],
+    [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1],
+  ];
+  const prismEdges = [
+    [0,2],[0,3],[0,4],[0,5],
+    [1,2],[1,3],[1,4],[1,5],
+    [2,4],[4,3],[3,5],[5,2],
+  ];
+  function drawPrism(cx, cy, size, ax, ay, az, fov, useAccent, alpha) {
+    const cr = useAccent ? aR : sR;
+    const cg = useAccent ? aG : sG;
+    const cb = useAccent ? aB : sB;
+    const pts = prismVerts.map(([vx, vy, vz]) => {
+      const r = rot3D(vx * size, vy * size, vz * size, ax, ay, az);
+      return project(r.x, r.y, r.z + 260, cx, cy, fov);
+    });
+    ctx.strokeStyle = `rgba(${cr|0},${cg|0},${cb|0},${alpha.toFixed(3)})`;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    for (const [i, j] of prismEdges) {
+      if (!pts[i] || !pts[j]) continue;
+      ctx.moveTo(pts[i].x, pts[i].y);
+      ctx.lineTo(pts[j].x, pts[j].y);
+    }
     ctx.stroke();
   }
+
+  // Soft 3D glass orb descriptors (positioned around margins for clean editorial framing)
+  const orbs = [
+    { nx: 0.08, ny: 0.22, r: 68, z: 0.9, accent: true,  ph: 0.0, sp: 0.72 },
+    { nx: 0.93, ny: 0.30, r: 52, z: 1.1, accent: true,  ph: 1.7, sp: 0.65 },
+    { nx: 0.90, ny: 0.78, r: 78, z: 0.75, accent: false, ph: 2.9, sp: 0.54 },
+    { nx: 0.06, ny: 0.76, r: 44, z: 1.25, accent: true,  ph: 4.1, sp: 0.85 },
+    { nx: 0.24, ny: 0.90, r: 26, z: 1.4, accent: false, ph: 5.2, sp: 0.92 },
+    { nx: 0.77, ny: 0.14, r: 24, z: 1.35, accent: true,  ph: 0.9, sp: 0.88 },
+  ];
 
   let t = 0;
   let rafId = 0;
   function frame() {
     const isRed = document.documentElement.getAttribute("data-theme") === "sharingan";
-    colR += ((isRed ? 255 : 128) - colR) * 0.06;
-    colG += ((isRed ? 59 : 219) - colG) * 0.06;
-    colB += ((isRed ? 63 : 237) - colB) * 0.06;
-    coreR += ((isRed ? 255 : 70) - coreR) * 0.06;
-    coreG += ((isRed ? 90 : 203) - coreG) * 0.06;
-    coreB += ((isRed ? 96 : 255) - coreB) * 0.06;
+    aR += ((isRed ? 230 : 30)  - aR) * 0.06;
+    aG += ((isRed ? 46  : 167) - aG) * 0.06;
+    aB += ((isRed ? 53  : 253) - aB) * 0.06;
+    bR += ((isRed ? 185 : 2)   - bR) * 0.06;
+    bG += ((isRed ? 24  : 119) - bG) * 0.06;
+    bB += ((isRed ? 32  : 230) - bB) * 0.06;
+    sR += ((isRed ? 142 : 122) - sR) * 0.06;
+    sG += ((isRed ? 116 : 140) - sG) * 0.06;
+    sB += ((isRed ? 120 : 158) - sB) * 0.06;
 
     mx += (targetMx - mx) * 0.05;
     my += (targetMy - my) * 0.05;
     smoothScroll += (scrollProg - smoothScroll) * 0.06;
-    t += isRed ? 0.0085 : 0.0055;
+    t += isRed ? 0.011 : 0.0085;
 
     ctx.clearRect(0, 0, W, H);
+    const small = isSmall();
+    const fov = small ? 520 : 760;
 
-    const fov = isSmall ? 480 : 660;
-    const coreCx = isSmall ? W * 0.5 : W * 0.52 - mx * 36;
-    const coreCy = H * (0.44 - smoothScroll * 0.08) - my * 24;
-    const sphereR = Math.min(W, H) * (isSmall ? 0.34 : 0.29);
-
-    // 1. Perspective horizon floor grid gliding forward
-    const floorY = H * 0.88 - my * 18;
-    const gridSpeed = (t * 220 + smoothScroll * 400) % 90;
-    ctx.lineWidth = 1;
-    for (let iz = 1; iz <= 10; iz++) {
-      const z = iz * 90 - gridSpeed;
-      if (z < 20) continue;
-      const pL = project(-1300, 290, z, W * 0.5 - mx * 24, floorY - 120, fov);
-      const pR = project(1300, 290, z, W * 0.5 - mx * 24, floorY - 120, fov);
-      if (!pL || !pR) continue;
-      const a = Math.max(0, 0.11 * (1 - z / 920));
-      ctx.strokeStyle = `rgba(${colR|0},${colG|0},${colB|0},${a.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(pL.x, pL.y);
-      ctx.lineTo(pR.x, pR.y);
-      ctx.stroke();
-    }
-    for (let ix = -7; ix <= 7; ix++) {
-      const pN = project(ix * 170, 290, 20, W * 0.5 - mx * 24, floorY - 120, fov);
-      const pF = project(ix * 170, 290, 900, W * 0.5 - mx * 24, floorY - 120, fov);
-      if (!pN || !pF) continue;
-      ctx.strokeStyle = `rgba(${colR|0},${colG|0},${colB|0},0.055)`;
-      ctx.beginPath();
-      ctx.moveTo(pN.x, pN.y);
-      ctx.lineTo(pF.x, pF.y);
-      ctx.stroke();
-    }
-
-    // 2. Central 3D geodesic Nexus Core + glowing gyroscopic rings
-    const rx = my * 0.35 + t * 0.4 + smoothScroll * 1.4;
-    const ry = mx * 0.55 + t * 0.65;
-    const projNodes = spherePts.map((pt) => {
-      const r3 = rot3D(pt.x * sphereR, pt.y * sphereR, pt.z * sphereR, rx, ry, t * 0.18);
-      return project(r3.x, r3.y, r3.z + 240, coreCx, coreCy, fov);
-    }).filter(Boolean);
-
-    // Subtle node connections forming 3D holographic mesh
-    ctx.lineWidth = 0.7;
-    const maxDist = isSmall ? 58 : 74;
-    for (let i = 0; i < projNodes.length; i++) {
-      const a = projNodes[i];
-      for (let j = i + 1; j < projNodes.length; j++) {
-        const b = projNodes[j];
-        const dx = a.x - b.x, dy = a.y - b.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < maxDist * maxDist) {
-          const al = (1 - Math.sqrt(d2) / maxDist) * 0.16 * Math.min(a.k, b.k);
-          ctx.strokeStyle = `rgba(${colR|0},${colG|0},${colB|0},${al.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
-        }
+    // 1. Subtle 3D undulating wave dot-lattice across the lower depth field
+    const cols = small ? 14 : 24;
+    const rows = small ? 6 : 9;
+    const spanX = small ? 900 : 1850;
+    const baseY = 230 - smoothScroll * 60;
+    for (let r = 0; r < rows; r++) {
+      const z = 120 + r * 115;
+      for (let c = 0; c < cols; c++) {
+        const x = ((c / (cols - 1)) - 0.5) * spanX - mx * 55;
+        const wave = Math.sin(c * 0.42 + t * 1.45) * 28 + Math.cos(r * 0.58 + t * 1.1) * 22;
+        const pr = project(x, baseY + wave - my * 22, z, W * 0.5, H * 0.56, fov);
+        if (!pr || pr.x < -12 || pr.x > W + 12 || pr.y < -12 || pr.y > H + 12) continue;
+        const fade = Math.max(0.05, Math.min(0.32, pr.k * 0.36 * (1 - r / (rows + 1.5))));
+        const isPeak = (Math.sin(c * 0.42 + t * 1.45) + Math.cos(r * 0.58 + t * 1.1)) > 0.7;
+        ctx.fillStyle = isPeak
+          ? `rgba(${aR|0},${aG|0},${aB|0},${(fade * 1.35).toFixed(3)})`
+          : `rgba(${sR|0},${sG|0},${sB|0},${fade.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(pr.x, pr.y, Math.max(1.0, (isPeak ? 2.5 : 1.7) * pr.k), 0, Math.PI * 2);
+        ctx.fill();
       }
-      ctx.fillStyle = `rgba(${coreR|0},${coreG|0},${coreB|0},${(0.42 * a.k).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(a.x, a.y, Math.max(1, 2.2 * a.k), 0, Math.PI * 2);
-      ctx.fill();
     }
 
-    // 3 orbiting 3D gyroscope rings around the Nexus Core
-    drawRing3D(sphereR * 1.24, 1.15 + my * 0.35 + t * 0.35, mx * 0.45 + t * 0.25, t * 0.4, coreCx, coreCy, fov, 0.22, 1.3, 64, 0);
-    drawRing3D(sphereR * 1.46, 0.55 - t * 0.3, 1.1 + mx * 0.35 + t * 0.42, -t * 0.22, coreCx, coreCy, fov, 0.16, 1.6, 72, 4);
-    drawRing3D(sphereR * 1.68, -0.75 + t * 0.18, 0.4 - t * 0.28, t * 0.5, coreCx, coreCy, fov, 0.11, 1.1, 72, 2);
+    // 2. Two sweeping 3D orbital rings flanking left & right edges
+    const ringScale = small ? 0.58 : 1.0;
+    drawOrbitRing(
+      W * 0.08 - mx * 24,
+      H * (0.34 - smoothScroll * 0.14) - my * 18,
+      205 * ringScale,
+      1.05 + t * 0.32 + my * 0.25,
+      0.42 + t * 0.26 + mx * 0.3,
+      t * 0.16,
+      fov, true, 2.2, 0.34
+    );
+    drawOrbitRing(
+      W * 0.92 + mx * 26,
+      H * (0.64 - smoothScroll * 0.18) - my * 20,
+      235 * ringScale,
+      -0.88 + t * 0.24 - my * 0.22,
+      -0.55 - t * 0.3 + mx * 0.28,
+      -t * 0.18,
+      fov, false, 2.0, 0.30
+    );
+    drawOrbitRing(
+      W * 0.92 + mx * 20,
+      H * (0.64 - smoothScroll * 0.18) - my * 16,
+      178 * ringScale,
+      0.65 - t * 0.35,
+      0.9 + t * 0.2,
+      t * 0.22,
+      fov, true, 1.5, 0.26
+    );
 
-    // 3. Forward-drifting 3D starfield / neural dust
-    const speed = isRed ? 2.4 : 1.3;
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.z -= speed;
-      if (p.z < 60) {
-        p.z = 1480;
-        p.x = (Math.random() - 0.5) * 1800;
-        p.y = (Math.random() - 0.5) * 1100;
-      }
-      const pr = project(p.x - mx * 90, p.y - my * 60 + (smoothScroll - 0.5) * 260, p.z, W * 0.5, H * 0.5, fov);
-      if (!pr || pr.x < -10 || pr.x > W + 10 || pr.y < -10 || pr.y > H + 10) continue;
-      const al = Math.min(0.65, pr.k * 0.85 * (1 - p.z / 1550));
-      ctx.fillStyle = `rgba(${colR|0},${colG|0},${colB|0},${al.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(pr.x, pr.y, Math.max(0.6, p.s * pr.k * 1.5), 0, Math.PI * 2);
-      ctx.fill();
+    // 3. Delicate rotating 3D geometric diamond prisms
+    drawPrism(
+      W * (small ? 0.86 : 0.91) - mx * 30,
+      H * (0.20 + smoothScroll * 0.12) - my * 18,
+      small ? 26 : 42,
+      t * 0.55 + my * 0.4, t * 0.72 + mx * 0.5, t * 0.22,
+      fov, true, 0.28
+    );
+    drawPrism(
+      W * (small ? 0.14 : 0.08) + mx * 26,
+      H * (0.78 - smoothScroll * 0.10) + my * 16,
+      small ? 22 : 36,
+      -t * 0.42, t * 0.62 - mx * 0.4, -t * 0.28,
+      fov, false, 0.26
+    );
+
+    // 4. Floating 3D liquid-glass orbs with smooth bobbing + scroll/mouse parallax
+    const orbScale = small ? 0.56 : 1.0;
+    for (const o of orbs) {
+      const bobX = Math.cos(t * o.sp * 0.7 + o.ph) * 14;
+      const bobY = Math.sin(t * o.sp + o.ph) * 18;
+      const px = W * o.nx + bobX - mx * 32 * o.z;
+      const py = H * o.ny + bobY - my * 24 * o.z + (0.5 - smoothScroll) * 70 * o.z;
+      drawGlassOrb(px, py, o.r * orbScale, o.accent, small ? 0.68 : 0.85);
     }
 
     rafId = requestAnimationFrame(frame);

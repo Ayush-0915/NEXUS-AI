@@ -1935,10 +1935,22 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   background: #f3f5f4;
   color: #101316;
 }
-:root:not([data-theme="sharingan"]) #bg3d,
-:root:not([data-theme="sharingan"]) .ambient-orbs,
 :root:not([data-theme="sharingan"]) .grain {
   display: none !important;
+}
+:root:not([data-theme="sharingan"]) #bg3d {
+  display: block !important;
+  opacity: 0.92;
+}
+:root:not([data-theme="sharingan"]) .ambient-orbs {
+  display: block !important;
+}
+:root:not([data-theme="sharingan"]) .orb { opacity: 0.14; }
+:root:not([data-theme="sharingan"]) .orb-a {
+  background: radial-gradient(circle, rgba(30, 167, 253, 0.55) 0%, transparent 70%);
+}
+:root:not([data-theme="sharingan"]) .orb-b {
+  background: radial-gradient(circle, rgba(162, 210, 255, 0.55) 0%, transparent 70%);
 }
 
 /* Crisp light floating pill navbar */
@@ -2121,7 +2133,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   border-color: rgba(16, 19, 22, 0.08);
 }
 :root:not([data-theme="sharingan"]) .band-dark {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid rgba(16, 19, 22, 0.07);
   border-bottom: 1px solid rgba(16, 19, 22, 0.07);
 }
@@ -2228,7 +2242,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   border-color: #c2f532;
 }
 :root:not([data-theme="sharingan"]) .footer {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid rgba(16, 19, 22, 0.08);
   color: #464e55;
 }
@@ -2265,10 +2281,22 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   background: #f8f5f5;
   color: #170e0f;
 }
-[data-theme="sharingan"] #bg3d,
-[data-theme="sharingan"] .ambient-orbs,
 [data-theme="sharingan"] .grain {
   display: none !important;
+}
+[data-theme="sharingan"] #bg3d {
+  display: block !important;
+  opacity: 0.92;
+}
+[data-theme="sharingan"] .ambient-orbs {
+  display: block !important;
+}
+[data-theme="sharingan"] .orb { opacity: 0.14; }
+[data-theme="sharingan"] .orb-a {
+  background: radial-gradient(circle, rgba(230, 46, 53, 0.45) 0%, transparent 70%);
+}
+[data-theme="sharingan"] .orb-b {
+  background: radial-gradient(circle, rgba(255, 148, 152, 0.48) 0%, transparent 70%);
 }
 
 /* Crisp light floating pill navbar */
@@ -2402,7 +2430,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   border-color: #e62e35;
 }
 [data-theme="sharingan"] .band-dark {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid rgba(23, 14, 15, 0.07);
   border-bottom: 1px solid rgba(23, 14, 15, 0.07);
 }
@@ -2568,7 +2598,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   border-color: #e62e35;
 }
 [data-theme="sharingan"] .footer {
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid rgba(23, 14, 15, 0.08);
   color: #5c494b;
 }
