@@ -100,8 +100,8 @@ function playModeSound(mode) {
 
 // Mode-switch live capture preview (real Nexus AI recordings with synced built-in audio)
 const MODE_VIDEO_URLS = {
-  sharingan: "assets/videos/to-sharingan.mp4?v=20270101b",
-  blue: "assets/videos/to-normal.mp4?v=20270101b",
+  sharingan: "assets/videos/to-sharingan.mp4?v=20270101c",
+  blue: "assets/videos/to-normal.mp4?v=20270101c",
 };
 const modePreview = document.getElementById("modePreview");
 const modePreviewTag = document.getElementById("modePreviewTag");
