@@ -1547,39 +1547,195 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   filter: drop-shadow(0 0 28px var(--volt-glow));
 }
 
-/* Overlapping 3D Liquid-Chrome Sculptural Orb */
-.sf-orb-stage {
+/* Overlapping Gen-Z Modern Glassmorphism Centerpiece */
+.sf-glass-stage {
   position: absolute;
   left: 50%;
-  top: 56%;
+  top: 52%;
   transform: translate(-50%, -50%);
-  width: min(74vw, 560px);
-  height: min(74vw, 560px);
+  width: min(86vw, 460px);
+  height: min(64vw, 350px);
   z-index: 3;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  pointer-events: auto;
+}
+.gz-core {
+  width: clamp(238px, 46vw, 310px);
+  aspect-ratio: 1 / 1;
+  border-radius: 36px;
+  padding: 1.2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(128, 219, 237, 0.08) 100%);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.55),
+    0 0 60px var(--volt-soft),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  animation: gzCoreFloat 6s ease-in-out infinite;
+  overflow: hidden;
+}
+.gz-core::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, transparent 0deg, var(--volt-soft) 90deg, transparent 180deg, rgba(255, 255, 255, 0.07) 270deg, transparent 360deg);
+  animation: gzSpin 14s linear infinite;
   pointer-events: none;
+}
+.gz-core::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(240px circle at var(--gx, 35%) var(--gy, 25%), rgba(255, 255, 255, 0.22), transparent 60%);
+}
+[data-theme="sharingan"] .gz-core {
+  background:
+    linear-gradient(145deg, rgba(255, 190, 192, 0.13) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(255, 59, 63, 0.14) 100%);
+  border-color: rgba(255, 110, 114, 0.36);
+}
+@keyframes gzCoreFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+@keyframes gzSpin { to { transform: rotate(360deg); } }
+
+.gz-core-top, .gz-core-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: rgba(241, 246, 249, 0.85);
+}
+.gz-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--volt);
+}
+.gz-ver {
+  padding: 0.18rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+}
+.gz-core-foot {
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  letter-spacing: 0;
+  color: rgba(241, 246, 249, 0.82);
+}
+.gz-core-foot strong { color: var(--volt); }
+
+.gz-eye {
+  position: relative;
+  z-index: 2;
+  width: 148px;
+  height: 148px;
+  margin: auto;
   display: grid;
   place-items: center;
 }
-#sapOrb {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.sf-orb-glow {
+.gz-ring {
   position: absolute;
-  width: 58%;
-  height: 58%;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--volt-glow) 0%, transparent 72%);
-  filter: blur(42px);
-  z-index: -1;
-  opacity: 0.55;
-  animation: orbPulse 5.5s ease-in-out infinite alternate;
+  pointer-events: none;
 }
-@keyframes orbPulse {
-  from { transform: scale(0.92); opacity: 0.42; }
-  to { transform: scale(1.1); opacity: 0.68; }
+.gz-ring.r1 {
+  inset: 0;
+  border: 1.5px solid var(--volt);
+  opacity: 0.48;
+  box-shadow: 0 0 22px var(--volt-soft), inset 0 0 18px var(--volt-soft);
 }
+.gz-ring.r2 {
+  inset: 14px;
+  border: 1.5px dashed var(--volt);
+  opacity: 0.68;
+  animation: gzSpin 18s linear infinite reverse;
+}
+.gz-ring.r3 {
+  inset: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.gz-iris {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.42), var(--volt) 45%, rgba(6, 16, 24, 0.88) 100%);
+  box-shadow: 0 0 36px var(--volt-glow), inset 0 2px 6px rgba(255, 255, 255, 0.45);
+}
+.gz-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+}
+.gz-wave i {
+  display: block;
+  width: 3px;
+  border-radius: 999px;
+  background: rgba(5, 10, 16, 0.86);
+  animation: gzBar 1.15s ease-in-out infinite;
+}
+.gz-wave i:nth-child(1) { height: 9px; animation-delay: 0s; }
+.gz-wave i:nth-child(2) { height: 18px; animation-delay: 0.14s; }
+.gz-wave i:nth-child(3) { height: 24px; animation-delay: 0.28s; }
+.gz-wave i:nth-child(4) { height: 16px; animation-delay: 0.42s; }
+.gz-wave i:nth-child(5) { height: 10px; animation-delay: 0.56s; }
+@keyframes gzBar {
+  0%, 100% { transform: scaleY(0.42); opacity: 0.7; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Floating Gen-Z satellite glass chips */
+.gz-float {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.48rem 0.86rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(18, 28, 42, 0.58);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+[data-theme="sharingan"] .gz-float {
+  background: rgba(34, 12, 14, 0.62);
+  border-color: rgba(255, 110, 114, 0.3);
+}
+.gz-chip-1 { top: 8%; left: -12%; animation: gzChipA 5.2s ease-in-out infinite alternate; }
+.gz-chip-2 { top: 20%; right: -10%; animation: gzChipB 6.1s ease-in-out infinite alternate; }
+.gz-chip-3 { bottom: 6%; right: -4%; animation: gzChipA 5.7s ease-in-out infinite alternate-reverse; }
+@keyframes gzChipA { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+@keyframes gzChipB { from { transform: translateY(0); } to { transform: translateY(10px); } }
 
 .sf-bottom {
   position: relative;
@@ -1726,11 +1882,17 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 @media (max-width: 720px) {
   .sf-hero { min-height: 520px; border-radius: 18px; }
   .sf-wordmark { font-size: clamp(2.85rem, 15.2vw, 5.2rem); }
-  .sf-orb-stage {
+  .sf-glass-stage {
     top: 44%;
-    width: min(82vw, 340px);
-    height: min(82vw, 340px);
+    width: 100%;
+    height: 280px;
   }
+  .gz-core { width: 224px; border-radius: 28px; padding: 0.95rem; }
+  .gz-eye { width: 118px; height: 118px; }
+  .gz-iris { width: 62px; height: 62px; }
+  .gz-chip-1 { top: 0; left: 4%; font-size: 0.65rem; padding: 0.36rem 0.68rem; }
+  .gz-chip-2 { top: 16%; right: 2%; font-size: 0.65rem; padding: 0.36rem 0.68rem; }
+  .gz-chip-3 { bottom: 2%; right: 6%; font-size: 0.65rem; padding: 0.36rem 0.68rem; }
   .sf-mid-row { flex-direction: column; gap: 1rem; }
   .sf-index { text-align: left; }
   .sf-index div { justify-content: flex-start; }
@@ -1739,7 +1901,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 }
 @media (max-width: 380px) {
   .sf-wordmark { font-size: 2.65rem; }
-  .sf-orb-stage { width: 250px; height: 250px; top: 40%; }
+  .sf-glass-stage { height: 240px; top: 41%; }
+  .gz-core { width: 196px; border-radius: 24px; }
+  .gz-eye { width: 96px; height: 96px; }
+  .gz-iris { width: 52px; height: 52px; }
+  .gz-float { display: none; }
   .sf-copy p { font-size: 0.94rem; }
   .sf-circle-cta { width: 96px; height: 96px; font-size: 0.76rem; }
 }
