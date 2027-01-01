@@ -735,3 +735,70 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
     img.style.setProperty("--sy", "0px");
   });
 })();
+
+// =====================================================================
+// Sleek Floating Custom Cursor (auto-sleeps when pointer stops -> 0% idle CPU)
+// Desktop fine-pointer only; disabled on touch & prefers-reduced-motion.
+// =====================================================================
+(function initFloatingCursor() {
+  if (
+    !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) return;
+
+  const dot = document.getElementById("cursorDot");
+  const ring = document.getElementById("cursorRing");
+  if (!dot || !ring) return;
+
+  document.body.classList.add("custom-cursor");
+
+  let tx = -100, ty = -100;
+  let rx = -100, ry = -100;
+  let raf = 0;
+  let shown = false;
+
+  const INTERACTIVE = "a, button, [role='tab'], .chip, .interest, .stage-img-btn, .spot-img-btn, .sf-circle-cta, .card";
+  const TEXT_INPUT = "input, textarea, select";
+
+  function tick() {
+    rx += (tx - rx) * 0.18;
+    ry += (ty - ry) * 0.18;
+    ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+    if (Math.abs(tx - rx) > 0.15 || Math.abs(ty - ry) > 0.15) {
+      raf = requestAnimationFrame(tick);
+    } else {
+      rx = tx; ry = ty;
+      ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+      raf = 0;
+    }
+  }
+
+  window.addEventListener("pointermove", (e) => {
+    tx = e.clientX;
+    ty = e.clientY;
+    dot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    if (!shown) {
+      shown = true;
+      rx = tx; ry = ty;
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      dot.classList.add("visible");
+      ring.classList.add("visible");
+    }
+    const target = e.target;
+    const onText = target && target.closest && target.closest(TEXT_INPUT);
+    const isHover = !onText && target && target.closest && target.closest(INTERACTIVE);
+    dot.classList.toggle("on-text", Boolean(onText));
+    ring.classList.toggle("on-text", Boolean(onText));
+    dot.classList.toggle("is-hover", Boolean(isHover));
+    ring.classList.toggle("is-hover", Boolean(isHover));
+    if (!raf) raf = requestAnimationFrame(tick);
+  }, { passive: true });
+
+  window.addEventListener("pointerdown", () => ring.classList.add("is-down"), { passive: true });
+  window.addEventListener("pointerup", () => ring.classList.remove("is-down"), { passive: true });
+  document.addEventListener("pointerleave", () => {
+    shown = false;
+    dot.classList.remove("visible", "is-hover", "is-down");
+    ring.classList.remove("visible", "is-hover", "is-down");
+  });
+})();
