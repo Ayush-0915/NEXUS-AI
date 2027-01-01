@@ -1909,3 +1909,349 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   .sf-copy p { font-size: 0.94rem; }
   .sf-circle-cta { width: 96px; height: 96px; font-size: 0.76rem; }
 }
+
+/* =====================================================================
+   EXACT SAPFORCE LIGHT EDITORIAL THEME (Pure White + Off-White + Neon Lime)
+   Default mode is ultra-clean light; Sharingan toggle switches to dark crimson.
+   ===================================================================== */
+:root:not([data-theme="sharingan"]) {
+  --bg: #f3f5f4;
+  --bg-2: #e9ecea;
+  --surface: #ffffff;
+  --surface-2: #f4f6f5;
+  --ink: #101316;
+  --ink-dim: #4c555d;
+  --ink-faint: #78828a;
+  --ink-dark: #101316;
+  --volt: #c9f54b;
+  --volt-strong: #b4e629;
+  --volt-soft: rgba(201, 245, 75, 0.24);
+  --volt-glow: rgba(185, 232, 48, 0.45);
+  --line: rgba(16, 19, 22, 0.11);
+  --line-dim: rgba(16, 19, 22, 0.08);
+}
+
+:root:not([data-theme="sharingan"]) body {
+  background: #f3f5f4;
+  color: #101316;
+}
+:root:not([data-theme="sharingan"]) #bg3d,
+:root:not([data-theme="sharingan"]) .ambient-orbs,
+:root:not([data-theme="sharingan"]) .grain {
+  display: none !important;
+}
+
+/* Crisp light floating pill navbar */
+:root:not([data-theme="sharingan"]) .nav-wrap {
+  background: rgba(243, 245, 244, 0.88);
+  border-bottom: 1px solid rgba(16, 19, 22, 0.06);
+}
+:root:not([data-theme="sharingan"]) .nav-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(16, 19, 22, 0.08);
+  box-shadow: 0 6px 24px rgba(16, 19, 22, 0.06);
+  color: #464e55;
+}
+:root:not([data-theme="sharingan"]) .nav-pill a:hover { color: #101316; }
+:root:not([data-theme="sharingan"]) .pill-brand {
+  color: #101316 !important;
+  border-right-color: rgba(16, 19, 22, 0.12);
+}
+:root:not([data-theme="sharingan"]) .pill-brand .volt { color: #101316; }
+:root:not([data-theme="sharingan"]) .brand-mark {
+  background: #101316;
+  box-shadow: 0 0 0 3px #c9f54b;
+}
+:root:not([data-theme="sharingan"]) .theme-btn {
+  background: #ffffff;
+  color: #101316;
+  border: 1px solid rgba(16, 19, 22, 0.12);
+}
+:root:not([data-theme="sharingan"]) .theme-dot {
+  background: #ff3b3f;
+  box-shadow: 0 0 8px rgba(255, 59, 63, 0.55);
+}
+:root:not([data-theme="sharingan"]) .btn-pill-cta {
+  background: #eff1f0;
+  border: 1px solid rgba(16, 19, 22, 0.1);
+  color: #101316;
+}
+:root:not([data-theme="sharingan"]) .btn-pill-cta:hover {
+  background: #c9f54b;
+  border-color: #c9f54b;
+  color: #101316;
+}
+:root:not([data-theme="sharingan"]) .menu-btn {
+  color: #101316;
+  border-color: rgba(16, 19, 22, 0.15);
+}
+
+/* Sapforce Hero Card: pure white top + soft off-white bottom, ZERO overlap on NEXUS AI. */
+:root:not([data-theme="sharingan"]) .sf-hero {
+  background: #f1f3f2;
+  border: 1px solid rgba(16, 19, 22, 0.08);
+  box-shadow: 0 28px 80px rgba(16, 19, 22, 0.08);
+  min-height: auto;
+}
+:root:not([data-theme="sharingan"]) .sf-top {
+  background: #ffffff;
+  padding: clamp(2rem, 4.2vw, 3.4rem) clamp(1.2rem, 3.2vw, 2.8rem) clamp(1.4rem, 3vw, 2.4rem);
+  border-bottom: 1px solid rgba(16, 19, 22, 0.06);
+}
+:root:not([data-theme="sharingan"]) .sf-wordmark {
+  background: linear-gradient(180deg, #0e1114 0%, #262c32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(3.3rem, 13.6vw, 11.8rem);
+  line-height: 0.88;
+}
+.sf-dot {
+  -webkit-text-fill-color: #101316;
+  color: #101316;
+}
+[data-theme="sharingan"] .sf-dot {
+  -webkit-text-fill-color: #ff3b3f;
+  color: #ff3b3f;
+}
+
+:root:not([data-theme="sharingan"]) .sf-bottom {
+  background: #f1f3f2;
+  padding: clamp(1.4rem, 2.8vw, 2.2rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1.6rem, 3.2vw, 2.5rem);
+  gap: 0.85rem;
+}
+.sf-grid-mid {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 430px) 1fr;
+  align-items: center;
+  gap: 1.5rem;
+}
+.sf-sculpt-wrap {
+  display: grid;
+  place-items: center;
+  padding: 0.25rem 0;
+}
+.sf-sculpt {
+  width: 100%;
+  max-width: 410px;
+  height: auto;
+  display: block;
+  mix-blend-mode: multiply;
+  filter: brightness(1.06) contrast(1.05);
+  animation: sfSculptFloat 6.5s ease-in-out infinite;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+  pointer-events: none;
+}
+[data-theme="sharingan"] .sf-sculpt {
+  mix-blend-mode: normal;
+  border-radius: 28px;
+  filter: hue-rotate(250deg) saturate(1.45) brightness(0.92);
+  box-shadow: 0 24px 60px rgba(255, 59, 63, 0.26);
+}
+@keyframes sfSculptFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+:root:not([data-theme="sharingan"]) .sf-avatars span {
+  background: #ffffff;
+  border-color: #f1f3f2;
+  box-shadow: 0 4px 12px rgba(16, 19, 22, 0.1);
+}
+:root:not([data-theme="sharingan"]) .sf-stat-text strong { color: #101316; }
+:root:not([data-theme="sharingan"]) .sf-stat-text span { color: #5b656d; }
+:root:not([data-theme="sharingan"]) .sf-index { color: #5b656d; }
+:root:not([data-theme="sharingan"]) .sf-index b { color: #101316; }
+:root:not([data-theme="sharingan"]) .sf-copy p { color: #101316; }
+:root:not([data-theme="sharingan"]) .sf-dots {
+  background-image: radial-gradient(circle, #101316 1.25px, transparent 1.45px);
+  opacity: 0.42;
+}
+.sf-btn-dark {
+  background: #101316;
+  color: #ffffff;
+  border-color: #101316;
+}
+.sf-btn-dark:hover {
+  background: #c9f54b;
+  color: #101316;
+  border-color: #c9f54b;
+  box-shadow: 0 10px 24px rgba(185, 232, 48, 0.35);
+}
+.sf-btn-ghost {
+  background: #ffffff;
+  color: #101316;
+  border: 1px solid rgba(16, 19, 22, 0.14);
+}
+.sf-btn-ghost:hover {
+  border-color: #101316;
+}
+[data-theme="sharingan"] .sf-btn-dark {
+  background: #ff3b3f;
+  color: #fff;
+  border-color: #ff3b3f;
+}
+[data-theme="sharingan"] .sf-btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+:root:not([data-theme="sharingan"]) .sf-circle-cta {
+  background: #d2ff4f;
+  color: #101316;
+  box-shadow: 0 16px 40px rgba(185, 232, 48, 0.38);
+}
+:root:not([data-theme="sharingan"]) .sf-circle-cta:hover {
+  background: #c2f532;
+  box-shadow: 0 22px 52px rgba(175, 225, 30, 0.5);
+}
+
+/* Harmonized Sapforce light theme for all sections below hero */
+:root:not([data-theme="sharingan"]) .volt { color: #547300; }
+:root:not([data-theme="sharingan"]) .tag {
+  background: #e7f6b8;
+  color: #101316;
+  border-color: rgba(16, 19, 22, 0.1);
+}
+:root:not([data-theme="sharingan"]) .tag-volt {
+  background: #d2ff4f;
+  color: #101316;
+  border-color: rgba(16, 19, 22, 0.08);
+}
+:root:not([data-theme="sharingan"]) .band-dark {
+  background: #ffffff;
+  border-top: 1px solid rgba(16, 19, 22, 0.07);
+  border-bottom: 1px solid rgba(16, 19, 22, 0.07);
+}
+:root:not([data-theme="sharingan"]) .pipe-step,
+:root:not([data-theme="sharingan"]) .card,
+:root:not([data-theme="sharingan"]) .spotlight,
+:root:not([data-theme="sharingan"]) .contact-card,
+:root:not([data-theme="sharingan"]) .form-card {
+  background: #ffffff;
+  border-color: rgba(16, 19, 22, 0.09);
+  box-shadow: 0 14px 36px rgba(16, 19, 22, 0.045);
+  color: #101316;
+}
+:root:not([data-theme="sharingan"]) .card-accent {
+  background: linear-gradient(155deg, #f9ffe5 0%, #ffffff 70%);
+  border-color: rgba(155, 200, 30, 0.45);
+}
+:root:not([data-theme="sharingan"]) .card-dark {
+  background: #101316;
+  color: #f4f6f5;
+  border-color: #101316;
+}
+:root:not([data-theme="sharingan"]) .card-dark h3 { color: #ffffff; }
+:root:not([data-theme="sharingan"]) .card-dark p { color: #b7c0c7; }
+:root:not([data-theme="sharingan"]) .card-volt {
+  background: #d2ff4f;
+  border-color: #c2f532;
+  box-shadow: 0 14px 36px rgba(185, 232, 48, 0.25);
+}
+:root:not([data-theme="sharingan"]) .card code,
+:root:not([data-theme="sharingan"]) .pipe-step code {
+  background: rgba(16, 19, 22, 0.07);
+  color: #101316;
+}
+:root:not([data-theme="sharingan"]) .card-dark code {
+  background: rgba(201, 245, 75, 0.16);
+  color: #d2ff4f;
+}
+:root:not([data-theme="sharingan"]) .pill-list li {
+  background: #f1f3f2;
+  color: #101316;
+  border-color: rgba(16, 19, 22, 0.1);
+}
+:root:not([data-theme="sharingan"]) .conn {
+  color: #5b656d;
+  border-color: rgba(16, 19, 22, 0.12);
+}
+:root:not([data-theme="sharingan"]) .conn.on {
+  color: #215732;
+  border-color: rgba(33, 87, 50, 0.35);
+  background: rgba(140, 214, 168, 0.22);
+}
+:root:not([data-theme="sharingan"]) .console {
+  background: #101316;
+  border-color: #101316;
+  color: #f4f6f5;
+  box-shadow: 0 24px 60px rgba(16, 19, 22, 0.14);
+}
+:root:not([data-theme="sharingan"]) .stage-frame {
+  background: #0d1218;
+  border-color: rgba(16, 19, 22, 0.12);
+  box-shadow: 0 28px 70px rgba(16, 19, 22, 0.14);
+}
+:root:not([data-theme="sharingan"]) .stage-tab {
+  background: #ffffff;
+  color: #464e55;
+  border-color: rgba(16, 19, 22, 0.12);
+}
+:root:not([data-theme="sharingan"]) .stage-tab.active {
+  background: #101316;
+  color: #d2ff4f;
+  border-color: #101316;
+}
+:root:not([data-theme="sharingan"]) .card-k { color: #5b656d; }
+:root:not([data-theme="sharingan"]) .card-dark .card-k { color: #d2ff4f; }
+:root:not([data-theme="sharingan"]) .mini-code { color: #e8eef2; }
+:root:not([data-theme="sharingan"]) .contact-item { border-color: rgba(16, 19, 22, 0.1); }
+:root:not([data-theme="sharingan"]) .field input,
+:root:not([data-theme="sharingan"]) .field select,
+:root:not([data-theme="sharingan"]) .field textarea {
+  background: #f4f6f5;
+  color: #101316;
+  border-color: rgba(16, 19, 22, 0.14);
+}
+:root:not([data-theme="sharingan"]) .interest {
+  background: #f4f6f5;
+  color: #101316;
+  border-color: rgba(16, 19, 22, 0.12);
+}
+:root:not([data-theme="sharingan"]) .interest.active {
+  background: #101316;
+  color: #d2ff4f;
+  border-color: #101316;
+}
+:root:not([data-theme="sharingan"]) .btn-volt {
+  background: #101316;
+  color: #d2ff4f;
+  border-color: #101316;
+  box-shadow: none;
+}
+:root:not([data-theme="sharingan"]) .btn-volt:hover {
+  background: #d2ff4f;
+  color: #101316;
+  border-color: #c2f532;
+}
+:root:not([data-theme="sharingan"]) .footer {
+  background: #ffffff;
+  border-top: 1px solid rgba(16, 19, 22, 0.08);
+  color: #464e55;
+}
+:root:not([data-theme="sharingan"]) .mega-mark {
+  color: rgba(16, 19, 22, 0.055);
+}
+:root:not([data-theme="sharingan"]) .tilt-3d:hover {
+  border-color: rgba(16, 19, 22, 0.25);
+  box-shadow: 0 22px 48px rgba(16, 19, 22, 0.09);
+}
+
+@media (max-width: 920px) {
+  .sf-grid-mid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 1rem;
+  }
+  .sf-sculpt { max-width: 300px; }
+  .sf-index { text-align: center; }
+  .sf-index div { justify-content: center; }
+  :root:not([data-theme="sharingan"]) .nav-pill {
+    background: rgba(255, 255, 255, 0.98);
+    border-color: rgba(16, 19, 22, 0.1);
+  }
+}
