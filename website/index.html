@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20270101b" />
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -672,9 +672,20 @@ bash scripts/get-models.sh small
     <p id="lightboxCap"></p>
   </div>
 
+  <!-- Mode Switch Live Preview Overlay -->
+  <div class="mode-preview" id="modePreview" hidden role="dialog" aria-modal="true" aria-label="Nexus AI mode transition preview">
+    <div class="mode-preview-box">
+      <div class="mode-preview-bar">
+        <span class="mode-preview-tag" id="modePreviewTag">MANGEKYŌ SHARINGAN // LIVE CAPTURE</span>
+        <button class="mode-preview-skip" id="modePreviewSkip" type="button" aria-label="Skip preview">Skip ✕</button>
+      </div>
+      <video id="modePreviewVideo" playsinline preload="metadata"></video>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20270101"></script>
+  <script src="script.js?v=20270101b"></script>
 </body>
 </html>
