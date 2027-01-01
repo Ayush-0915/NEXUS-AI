@@ -2298,8 +2298,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   border: 1px solid rgba(23, 14, 15, 0.12);
 }
 [data-theme="sharingan"] .theme-dot {
-  background: #b8ee2a;
-  box-shadow: 0 0 8px rgba(184, 238, 42, 0.7);
+  background: #1ea7fd;
+  box-shadow: 0 0 8px rgba(30, 167, 253, 0.7);
 }
 [data-theme="sharingan"] .nav-login { color: #5c494b; }
 [data-theme="sharingan"] .nav-login:hover { color: #170e0f; }
