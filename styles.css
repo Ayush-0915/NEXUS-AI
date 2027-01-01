@@ -1912,25 +1912,25 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
    Default mode is ultra-clean light; Sharingan toggle switches to dark crimson.
    ===================================================================== */
 :root:not([data-theme="sharingan"]) {
-  --bg: #f3f5f4;
-  --bg-2: #e9ecea;
+  --bg: #edf3f9;
+  --bg-2: #e3ecf5;
   --surface: #ffffff;
-  --surface-2: #f4f6f5;
-  --ink: #101316;
-  --ink-dim: #4c555d;
-  --ink-faint: #78828a;
-  --ink-dark: #101316;
-  --volt: #c9f54b;
-  --volt-strong: #b4e629;
-  --volt-soft: rgba(201, 245, 75, 0.24);
-  --volt-glow: rgba(185, 232, 48, 0.45);
-  --line: rgba(16, 19, 22, 0.11);
-  --line-dim: rgba(16, 19, 22, 0.08);
+  --surface-2: #f1f6fb;
+  --ink: #0e1726;
+  --ink-dim: #465569;
+  --ink-faint: #708299;
+  --ink-dark: #ffffff;
+  --volt: #0ea5e9;
+  --volt-strong: #0284c7;
+  --volt-soft: rgba(14, 165, 233, 0.16);
+  --volt-glow: rgba(14, 165, 233, 0.36);
+  --line: rgba(14, 23, 38, 0.10);
+  --line-dim: rgba(14, 23, 38, 0.08);
 }
 
 :root:not([data-theme="sharingan"]) body {
-  background: #f5f8fc;
-  color: #101316;
+  background: linear-gradient(160deg, #f7faff 0%, #eaf1f8 52%, #e4ecf5 100%);
+  color: #0e1726;
 }
 :root:not([data-theme="sharingan"]) .grain,
 :root:not([data-theme="sharingan"]) #bg3d {
@@ -1939,10 +1939,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 :root:not([data-theme="sharingan"]) .ambient-orbs {
   display: block !important;
 }
-/* Soft Stripe/Apple-style animated silk aurora mesh (zero-cost radial gradients, no blur shader!) */
+/* Cinematic studio key-light, fill-light, slate rim & sweeping diagonal beam (zero blur shaders!) */
 .ambient-orbs {
   position: fixed;
-  inset: -15%;
+  inset: -12%;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
@@ -1956,36 +1956,42 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   opacity: 1;
 }
 :root:not([data-theme="sharingan"]) .orb-a {
-  width: min(68vw, 900px);
-  height: min(68vw, 900px);
-  top: -18%;
-  left: -12%;
-  background: radial-gradient(circle at center, rgba(56, 189, 248, 0.26) 0%, rgba(56, 189, 248, 0.11) 34%, rgba(56, 189, 248, 0.03) 56%, rgba(56, 189, 248, 0) 74%);
-  animation: auroraA 24s ease-in-out infinite alternate;
+  width: min(74vw, 980px);
+  height: min(74vw, 980px);
+  top: -22%;
+  left: -14%;
+  background: radial-gradient(circle at center, rgba(14, 165, 233, 0.32) 0%, rgba(56, 189, 248, 0.14) 34%, rgba(14, 165, 233, 0.04) 56%, rgba(14, 165, 233, 0) 74%);
+  animation: auroraA 20s ease-in-out infinite alternate;
 }
 :root:not([data-theme="sharingan"]) .orb-b {
-  width: min(66vw, 880px);
-  height: min(66vw, 880px);
-  top: -12%;
-  right: -14%;
-  background: radial-gradient(circle at center, rgba(96, 165, 250, 0.24) 0%, rgba(34, 211, 238, 0.10) 36%, rgba(96, 165, 250, 0.025) 58%, rgba(96, 165, 250, 0) 75%);
-  animation: auroraB 28s ease-in-out infinite alternate;
+  width: min(70vw, 940px);
+  height: min(70vw, 940px);
+  top: -10%;
+  right: -16%;
+  background: radial-gradient(circle at center, rgba(37, 99, 235, 0.25) 0%, rgba(96, 165, 250, 0.11) 36%, rgba(37, 99, 235, 0.03) 58%, rgba(37, 99, 235, 0) 75%);
+  animation: auroraB 24s ease-in-out infinite alternate;
 }
 :root:not([data-theme="sharingan"]) .orb-c {
-  width: min(64vw, 840px);
-  height: min(64vw, 840px);
-  bottom: -18%;
-  left: 6%;
-  background: radial-gradient(circle at center, rgba(165, 180, 252, 0.22) 0%, rgba(186, 230, 253, 0.10) 38%, rgba(165, 180, 252, 0.02) 58%, rgba(165, 180, 252, 0) 75%);
-  animation: auroraC 30s ease-in-out infinite alternate;
+  width: min(76vw, 1020px);
+  height: min(58vw, 760px);
+  bottom: -22%;
+  left: 10%;
+  background: radial-gradient(ellipse at center, rgba(51, 65, 85, 0.18) 0%, rgba(100, 116, 139, 0.09) 42%, rgba(100, 116, 139, 0) 74%);
+  animation: auroraC 26s ease-in-out infinite alternate;
 }
 :root:not([data-theme="sharingan"]) .orb-d {
-  width: min(60vw, 800px);
-  height: min(60vw, 800px);
-  bottom: -14%;
-  right: -10%;
-  background: radial-gradient(circle at center, rgba(125, 211, 252, 0.24) 0%, rgba(191, 219, 254, 0.09) 38%, rgba(125, 211, 252, 0.02) 58%, rgba(125, 211, 252, 0) 75%);
-  animation: auroraD 26s ease-in-out infinite alternate;
+  width: 140%;
+  height: 140%;
+  top: -20%;
+  left: -20%;
+  border-radius: 0;
+  background: linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, 0.62) 48%, rgba(186, 230, 253, 0.30) 53%, transparent 66%);
+  animation: cinemaSweep 16s ease-in-out infinite alternate;
+}
+@keyframes cinemaSweep {
+  0%   { transform: translate3d(-24%, -4%, 0); opacity: 0.72; }
+  50%  { transform: translate3d(0%, 2%, 0); opacity: 0.95; }
+  100% { transform: translate3d(24%, -2%, 0); opacity: 0.78; }
 }
 @keyframes auroraA {
   0%   { transform: translate3d(0%, 0%, 0) scale(1); }
@@ -2026,29 +2032,30 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   color: #101316 !important;
   border-right-color: rgba(16, 19, 22, 0.12);
 }
-:root:not([data-theme="sharingan"]) .pill-brand .volt { color: #101316; }
+:root:not([data-theme="sharingan"]) .pill-brand .volt { color: #0284c7; }
 :root:not([data-theme="sharingan"]) .brand-mark {
-  background: #101316;
-  box-shadow: 0 0 0 3px #c9f54b;
+  background: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
 }
 :root:not([data-theme="sharingan"]) .theme-btn {
   background: #ffffff;
-  color: #101316;
-  border: 1px solid rgba(16, 19, 22, 0.12);
+  color: #0e1726;
+  border: 1px solid rgba(14, 23, 38, 0.12);
 }
 :root:not([data-theme="sharingan"]) .theme-dot {
-  background: #ff3b3f;
-  box-shadow: 0 0 8px rgba(255, 59, 63, 0.55);
+  background: #e62e35;
+  box-shadow: 0 0 8px rgba(230, 46, 53, 0.55);
 }
 :root:not([data-theme="sharingan"]) .btn-pill-cta {
-  background: #eff1f0;
-  border: 1px solid rgba(16, 19, 22, 0.1);
-  color: #101316;
+  background: #e6eff8;
+  border: 1px solid rgba(14, 23, 38, 0.09);
+  color: #0e1726;
 }
 :root:not([data-theme="sharingan"]) .btn-pill-cta:hover {
-  background: #c9f54b;
-  border-color: #c9f54b;
-  color: #101316;
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(14, 165, 233, 0.28);
 }
 :root:not([data-theme="sharingan"]) .menu-btn {
   color: #101316;
@@ -2057,9 +2064,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 
 /* Sapforce Hero Card: pure white top + soft off-white bottom, ZERO overlap on NEXUS AI. */
 :root:not([data-theme="sharingan"]) .sf-hero {
-  background: #f1f3f2;
-  border: 1px solid rgba(16, 19, 22, 0.08);
-  box-shadow: 0 28px 80px rgba(16, 19, 22, 0.08);
+  background: rgba(242, 247, 252, 0.78);
+  border: 1px solid rgba(14, 23, 38, 0.08);
+  box-shadow: 0 28px 80px rgba(14, 23, 38, 0.10);
   min-height: auto;
 }
 :root:not([data-theme="sharingan"]) .sf-top {
@@ -2141,22 +2148,25 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 :root:not([data-theme="sharingan"]) .sf-stat-text strong { color: #101316; }
 :root:not([data-theme="sharingan"]) .sf-stat-text span { color: #5b656d; }
 :root:not([data-theme="sharingan"]) .sf-index { color: #5b656d; }
-:root:not([data-theme="sharingan"]) .sf-index b { color: #101316; }
-:root:not([data-theme="sharingan"]) .sf-copy p { color: #101316; }
+:root:not([data-theme="sharingan"]) .sf-dot {
+  -webkit-text-fill-color: #0ea5e9;
+  color: #0ea5e9;
+}
+:root:not([data-theme="sharingan"]) .sf-index b { color: #0284c7; }
 :root:not([data-theme="sharingan"]) .sf-dots {
-  background-image: radial-gradient(circle, #101316 1.25px, transparent 1.45px);
-  opacity: 0.42;
+  background-image: radial-gradient(circle, #0284c7 1.25px, transparent 1.45px);
+  opacity: 0.36;
 }
 .sf-btn-dark {
-  background: #101316;
+  background: #0e1726;
   color: #ffffff;
-  border-color: #101316;
+  border-color: #0e1726;
 }
 .sf-btn-dark:hover {
-  background: #c9f54b;
-  color: #101316;
-  border-color: #c9f54b;
-  box-shadow: 0 10px 24px rgba(185, 232, 48, 0.35);
+  background: #0ea5e9;
+  color: #ffffff;
+  border-color: #0ea5e9;
+  box-shadow: 0 10px 24px rgba(14, 165, 233, 0.32);
 }
 .sf-btn-ghost {
   background: #ffffff;
@@ -2178,68 +2188,76 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 }
 
 :root:not([data-theme="sharingan"]) .sf-circle-cta {
-  background: #d2ff4f;
-  color: #101316;
-  box-shadow: 0 16px 40px rgba(185, 232, 48, 0.38);
+  background: linear-gradient(135deg, #1ea7fd 0%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow: 0 16px 40px rgba(14, 165, 233, 0.36);
 }
 :root:not([data-theme="sharingan"]) .sf-circle-cta:hover {
-  background: #c2f532;
-  box-shadow: 0 22px 52px rgba(175, 225, 30, 0.5);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  box-shadow: 0 22px 52px rgba(2, 132, 199, 0.46);
 }
 
-/* Harmonized Sapforce light theme for all sections below hero */
-:root:not([data-theme="sharingan"]) .volt { color: #547300; }
+/* Harmonized Sapforce light-blue theme for all sections below hero */
+:root:not([data-theme="sharingan"]) .volt { color: #0284c7; }
 :root:not([data-theme="sharingan"]) .tag {
-  background: #e7f6b8;
-  color: #101316;
-  border-color: rgba(16, 19, 22, 0.1);
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: rgba(14, 165, 233, 0.22);
 }
 :root:not([data-theme="sharingan"]) .tag-volt {
-  background: #d2ff4f;
-  color: #101316;
-  border-color: rgba(16, 19, 22, 0.08);
+  background: #0ea5e9;
+  color: #ffffff;
+  border-color: #0ea5e9;
 }
 :root:not([data-theme="sharingan"]) .band-dark {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.80);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border-top: 1px solid rgba(16, 19, 22, 0.07);
-  border-bottom: 1px solid rgba(16, 19, 22, 0.07);
+  border-top: 1px solid rgba(14, 23, 38, 0.07);
+  border-bottom: 1px solid rgba(14, 23, 38, 0.07);
 }
 :root:not([data-theme="sharingan"]) .pipe-step,
 :root:not([data-theme="sharingan"]) .card,
 :root:not([data-theme="sharingan"]) .spotlight,
 :root:not([data-theme="sharingan"]) .contact-card,
 :root:not([data-theme="sharingan"]) .form-card {
-  background: #ffffff;
-  border-color: rgba(16, 19, 22, 0.09);
-  box-shadow: 0 14px 36px rgba(16, 19, 22, 0.045);
-  color: #101316;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(14, 23, 38, 0.09);
+  box-shadow: 0 14px 36px rgba(14, 23, 38, 0.05);
+  color: #0e1726;
 }
 :root:not([data-theme="sharingan"]) .card-accent {
-  background: linear-gradient(155deg, #f9ffe5 0%, #ffffff 70%);
-  border-color: rgba(155, 200, 30, 0.45);
+  background: linear-gradient(155deg, #eef8ff 0%, #ffffff 70%);
+  border-color: rgba(14, 165, 233, 0.34);
 }
 :root:not([data-theme="sharingan"]) .card-dark {
-  background: #101316;
-  color: #f4f6f5;
-  border-color: #101316;
+  background: #0e1726;
+  color: #f1f6fb;
+  border-color: #0e1726;
 }
 :root:not([data-theme="sharingan"]) .card-dark h3 { color: #ffffff; }
-:root:not([data-theme="sharingan"]) .card-dark p { color: #b7c0c7; }
+:root:not([data-theme="sharingan"]) .card-dark p { color: #b7c8da; }
 :root:not([data-theme="sharingan"]) .card-volt {
-  background: #d2ff4f;
-  border-color: #c2f532;
-  box-shadow: 0 14px 36px rgba(185, 232, 48, 0.25);
+  background: linear-gradient(145deg, #0ea5e9 0%, #0369a1 100%);
+  color: #ffffff;
+  border-color: #0284c7;
+  box-shadow: 0 14px 36px rgba(14, 165, 233, 0.28);
+}
+:root:not([data-theme="sharingan"]) .card-volt .card-k { color: rgba(255, 255, 255, 0.85); }
+:root:not([data-theme="sharingan"]) .card-volt h3,
+:root:not([data-theme="sharingan"]) .card-volt p { color: #ffffff; }
+:root:not([data-theme="sharingan"]) .card-volt code {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 :root:not([data-theme="sharingan"]) .card code,
 :root:not([data-theme="sharingan"]) .pipe-step code {
-  background: rgba(16, 19, 22, 0.07);
-  color: #101316;
+  background: rgba(14, 165, 233, 0.10);
+  color: #0369a1;
 }
 :root:not([data-theme="sharingan"]) .card-dark code {
-  background: rgba(201, 245, 75, 0.16);
-  color: #d2ff4f;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
 }
 :root:not([data-theme="sharingan"]) .pill-list li {
   background: #f1f3f2;
@@ -2284,41 +2302,41 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   border-color: rgba(16, 19, 22, 0.12);
 }
 :root:not([data-theme="sharingan"]) .stage-tab.active {
-  background: #101316;
-  color: #d2ff4f;
-  border-color: #101316;
+  background: #0e1726;
+  color: #38bdf8;
+  border-color: #0e1726;
 }
-:root:not([data-theme="sharingan"]) .card-k { color: #5b656d; }
-:root:not([data-theme="sharingan"]) .card-dark .card-k { color: #d2ff4f; }
+:root:not([data-theme="sharingan"]) .card-k { color: #465569; }
+:root:not([data-theme="sharingan"]) .card-dark .card-k { color: #7dd3fc; }
 :root:not([data-theme="sharingan"]) .mini-code { color: #e8eef2; }
-:root:not([data-theme="sharingan"]) .contact-item { border-color: rgba(16, 19, 22, 0.1); }
+:root:not([data-theme="sharingan"]) .contact-item { border-color: rgba(14, 23, 38, 0.1); }
 :root:not([data-theme="sharingan"]) .field input,
 :root:not([data-theme="sharingan"]) .field select,
 :root:not([data-theme="sharingan"]) .field textarea {
-  background: #f4f6f5;
-  color: #101316;
-  border-color: rgba(16, 19, 22, 0.14);
+  background: #f1f6fb;
+  color: #0e1726;
+  border-color: rgba(14, 23, 38, 0.14);
 }
 :root:not([data-theme="sharingan"]) .interest {
-  background: #f4f6f5;
-  color: #101316;
-  border-color: rgba(16, 19, 22, 0.12);
+  background: #f1f6fb;
+  color: #0e1726;
+  border-color: rgba(14, 23, 38, 0.12);
 }
 :root:not([data-theme="sharingan"]) .interest.active {
-  background: #101316;
-  color: #d2ff4f;
-  border-color: #101316;
+  background: #0ea5e9;
+  color: #ffffff;
+  border-color: #0ea5e9;
 }
 :root:not([data-theme="sharingan"]) .btn-volt {
-  background: #101316;
-  color: #d2ff4f;
-  border-color: #101316;
+  background: #0e1726;
+  color: #ffffff;
+  border-color: #0e1726;
   box-shadow: none;
 }
 :root:not([data-theme="sharingan"]) .btn-volt:hover {
-  background: #d2ff4f;
-  color: #101316;
-  border-color: #c2f532;
+  background: #0ea5e9;
+  color: #ffffff;
+  border-color: #0ea5e9;
 }
 :root:not([data-theme="sharingan"]) .footer {
   background: rgba(255, 255, 255, 0.88);
@@ -2357,7 +2375,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
    Matches default Sapforce aesthetic — zero dark box, zero busy bg3d.
    ===================================================================== */
 [data-theme="sharingan"] body {
-  background: #fbf6f6;
+  background: linear-gradient(160deg, #fcf8f8 0%, #f5ebeb 52%, #efe3e3 100%);
   color: #170e0f;
 }
 [data-theme="sharingan"] .grain,
@@ -2367,38 +2385,39 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 [data-theme="sharingan"] .ambient-orbs {
   display: block !important;
 }
-/* Soft Stripe/Apple-style animated silk aurora mesh (Sharingan Crimson mode, zero blur shader!) */
+/* Cinematic studio key-light, fill-light, charcoal rim & sweeping diagonal beam (Sharingan Crimson) */
 [data-theme="sharingan"] .orb-a {
-  width: min(68vw, 900px);
-  height: min(68vw, 900px);
-  top: -18%;
-  left: -12%;
-  background: radial-gradient(circle at center, rgba(251, 113, 133, 0.24) 0%, rgba(251, 113, 133, 0.10) 34%, rgba(251, 113, 133, 0.025) 56%, rgba(251, 113, 133, 0) 74%);
-  animation: auroraA 24s ease-in-out infinite alternate;
+  width: min(74vw, 980px);
+  height: min(74vw, 980px);
+  top: -22%;
+  left: -14%;
+  background: radial-gradient(circle at center, rgba(220, 38, 38, 0.28) 0%, rgba(244, 63, 94, 0.12) 34%, rgba(220, 38, 38, 0.03) 56%, rgba(220, 38, 38, 0) 74%);
+  animation: auroraA 20s ease-in-out infinite alternate;
 }
 [data-theme="sharingan"] .orb-b {
-  width: min(66vw, 880px);
-  height: min(66vw, 880px);
-  top: -12%;
-  right: -14%;
-  background: radial-gradient(circle at center, rgba(239, 68, 68, 0.19) 0%, rgba(254, 205, 211, 0.11) 36%, rgba(239, 68, 68, 0.025) 58%, rgba(239, 68, 68, 0) 75%);
-  animation: auroraB 28s ease-in-out infinite alternate;
+  width: min(70vw, 940px);
+  height: min(70vw, 940px);
+  top: -10%;
+  right: -16%;
+  background: radial-gradient(circle at center, rgba(230, 46, 53, 0.22) 0%, rgba(251, 113, 133, 0.10) 36%, rgba(230, 46, 53, 0.025) 58%, rgba(230, 46, 53, 0) 75%);
+  animation: auroraB 24s ease-in-out infinite alternate;
 }
 [data-theme="sharingan"] .orb-c {
-  width: min(64vw, 840px);
-  height: min(64vw, 840px);
-  bottom: -18%;
-  left: 6%;
-  background: radial-gradient(circle at center, rgba(254, 205, 211, 0.34) 0%, rgba(253, 164, 175, 0.13) 38%, rgba(254, 205, 211, 0.025) 58%, rgba(254, 205, 211, 0) 75%);
-  animation: auroraC 30s ease-in-out infinite alternate;
+  width: min(76vw, 1020px);
+  height: min(58vw, 760px);
+  bottom: -22%;
+  left: 10%;
+  background: radial-gradient(ellipse at center, rgba(68, 42, 46, 0.18) 0%, rgba(120, 90, 94, 0.09) 42%, rgba(120, 90, 94, 0) 74%);
+  animation: auroraC 26s ease-in-out infinite alternate;
 }
 [data-theme="sharingan"] .orb-d {
-  width: min(60vw, 800px);
-  height: min(60vw, 800px);
-  bottom: -14%;
-  right: -10%;
-  background: radial-gradient(circle at center, rgba(252, 165, 165, 0.22) 0%, rgba(254, 202, 202, 0.10) 38%, rgba(252, 165, 165, 0.02) 58%, rgba(252, 165, 165, 0) 75%);
-  animation: auroraD 26s ease-in-out infinite alternate;
+  width: 140%;
+  height: 140%;
+  top: -20%;
+  left: -20%;
+  border-radius: 0;
+  background: linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, 0.62) 48%, rgba(254, 205, 211, 0.30) 53%, transparent 66%);
+  animation: cinemaSweep 16s ease-in-out infinite alternate;
 }
 
 /* Crisp light floating pill navbar (zero backdrop-filter lag) */

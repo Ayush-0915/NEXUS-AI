@@ -185,7 +185,7 @@ function applyTheme(mode, syncShot = false) {
   if (isRed) document.documentElement.setAttribute("data-theme", "sharingan");
   else document.documentElement.removeAttribute("data-theme");
   if (themeLabel) themeLabel.textContent = isRed ? "Nexus Blue" : "Sharingan";
-  if (themeColorMeta) themeColorMeta.setAttribute("content", isRed ? "#f8f5f5" : "#f3f5f4");
+  if (themeColorMeta) themeColorMeta.setAttribute("content", isRed ? "#f5ebeb" : "#edf3f9");
   if (sfSculpt) {
     sfSculpt.src = isRed ? SCULPT_URLS.sharingan : SCULPT_URLS.blue;
     sfSculpt.alt = isRed
