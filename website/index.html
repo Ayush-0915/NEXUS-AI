@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070a0f" />
+  <meta name="theme-color" content="#f3f5f4" />
   <title>Nexus AI — Your Windows PC, Finally Listening | by Ayushh</title>
   <meta name="description" content="Nexus AI is a local-first Windows AI assistant built by Ayushh. Talk in English, Hindi, or Hinglish, read college PDFs, write and debug code, and control your PC." />
   <link rel="icon" href="assets/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20270101h" />
+  <link rel="stylesheet" href="styles.css?v=20270101i" />
 </head>
 <body>
   <canvas id="bg3d" aria-hidden="true"></canvas>
@@ -47,46 +47,17 @@
   </header>
 
   <main id="top">
-    <!-- Sapforce-Inspired Editorial 3D Hero -->
+    <!-- Sapforce-Style Light Editorial Hero + Studio 3D Sculpture -->
     <section class="sf-hero-wrap container">
       <div class="sf-hero">
-        <!-- Upper band: giant full-width wordmark -->
+        <!-- Upper pure-white band: full unobstructed wordmark -->
         <div class="sf-top">
-          <h1 class="sf-wordmark" aria-label="Nexus AI">NEXUS AI<span class="volt">.</span></h1>
+          <h1 class="sf-wordmark" aria-label="Nexus AI">NEXUS AI<span class="sf-dot">.</span></h1>
         </div>
 
-        <!-- Overlapping Gen-Z Modern Glassmorphism Centerpiece -->
-        <div class="sf-glass-stage">
-          <div class="gz-float gz-chip-1" aria-hidden="true"><span>🎙️</span> EN · HI · Hinglish</div>
-          <div class="gz-float gz-chip-2" aria-hidden="true"><span>⚡</span> &lt; 30 ms local</div>
-          <div class="gz-float gz-chip-3" aria-hidden="true"><span>🔒</span> 0 Telemetry</div>
-
-          <div class="gz-core" id="gzCore" aria-label="Nexus AI glassmorphic voice core">
-            <div class="gz-core-top">
-              <span class="gz-live"><i class="pulse"></i> LIVE</span>
-              <span class="gz-ver">v0.4.0</span>
-            </div>
-
-            <div class="gz-eye" aria-hidden="true">
-              <div class="gz-ring r1"></div>
-              <div class="gz-ring r2"></div>
-              <div class="gz-ring r3"></div>
-              <div class="gz-iris">
-                <div class="gz-wave">
-                  <i></i><i></i><i></i><i></i><i></i>
-                </div>
-              </div>
-            </div>
-
-            <div class="gz-core-foot">
-              <span>Say <strong>“Hey Nexus”</strong></span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Lower split-tone frosted band -->
+        <!-- Lower off-white band: sculpture centered cleanly BELOW the text (zero overlap!) -->
         <div class="sf-bottom">
-          <div class="sf-mid-row">
+          <div class="sf-grid-mid">
             <div class="sf-stat">
               <div class="sf-avatars" aria-hidden="true">
                 <span>🎙️</span>
@@ -97,6 +68,11 @@
                 <strong>v0.4.0</strong>
                 <span>Local-first · 0 telemetry</span>
               </div>
+            </div>
+
+            <!-- Studio-rendered 3D liquid-chrome & neon-lime sculpture -->
+            <div class="sf-sculpt-wrap" id="sfSculptWrap">
+              <img class="sf-sculpt" id="sfSculpt" src="assets/nexus-sculpture.jpg?v=20270101i" alt="Nexus AI sculptural 3D chrome and neon-lime glass sphere" />
             </div>
 
             <div class="sf-index" aria-label="Core capabilities">
@@ -113,8 +89,8 @@
               </p>
               <div class="sf-dots" aria-hidden="true"></div>
               <div class="sf-actions">
-                <a href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer" class="btn btn-volt btn-sm">Download v0.4.0 ↗</a>
-                <a href="#early-access" class="btn btn-outline btn-sm">Early Access</a>
+                <a href="https://github.com/Ayush-0915/NEXUS-AI/releases/latest" target="_blank" rel="noreferrer" class="btn sf-btn-dark btn-sm">Download v0.4.0 ↗</a>
+                <a href="#early-access" class="btn sf-btn-ghost btn-sm">Early Access</a>
               </div>
             </div>
 
@@ -712,6 +688,6 @@ bash scripts/get-models.sh small
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=20270101h"></script>
+  <script src="script.js?v=20270101i"></script>
 </body>
 </html>

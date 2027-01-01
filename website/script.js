@@ -856,23 +856,19 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
 })();
 
 // =====================================================================
-// Gen-Z Glassmorphism Centerpiece Tilt (#gzCore) — zero CDN, silky 60 FPS
+// Subtle 3D Mouse Parallax Tilt on the Studio Sculpture (#sfSculpt)
 // =====================================================================
-(function initGlassCore() {
-  const core = document.getElementById("gzCore");
-  if (!core || !window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const stage = core.closest(".sf-hero") || document;
-  stage.addEventListener("pointermove", (e) => {
-    const r = core.getBoundingClientRect();
-    const px = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(r.width, 1)));
-    const py = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(r.height, 1)));
-    const rx = (0.5 - py) * 18;
-    const ry = (px - 0.5) * 18;
-    core.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
-    core.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
-    core.style.transform = `perspective(950px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(12px)`;
+(function initSculptTilt() {
+  const img = document.getElementById("sfSculpt");
+  if (!img || !window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const hero = img.closest(".sf-hero") || document;
+  hero.addEventListener("pointermove", (e) => {
+    const r = hero.getBoundingClientRect();
+    const px = (e.clientX - r.left) / Math.max(r.width, 1) - 0.5;
+    const py = (e.clientY - r.top) / Math.max(r.height, 1) - 0.5;
+    img.style.transform = `perspective(1000px) translate3d(${(px * 18).toFixed(1)}px, ${(py * 12).toFixed(1)}px, 0) rotateY(${(px * 9).toFixed(2)}deg) rotateX(${(-py * 7).toFixed(2)}deg)`;
   }, { passive: true });
-  stage.addEventListener("pointerleave", () => {
-    core.style.transform = "";
+  hero.addEventListener("pointerleave", () => {
+    img.style.transform = "";
   });
 })();
