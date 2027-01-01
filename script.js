@@ -638,26 +638,35 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
 })();
 
 // =====================================================================
-// Interactive 3D Pointer Tilt + Specular Glare on Cards (desktop only)
+// Lightweight rAF-throttled 3D Pointer Tilt on Cards (desktop only)
 // =====================================================================
 (function initTilt3D() {
   if (!window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const targets = document.querySelectorAll(".card, .pipe-step, .contact-card, .form-card, .spot-media .spot-img-btn, .code-showcase");
   targets.forEach((el) => {
     el.classList.add("tilt-3d");
-    const strength = el.classList.contains("card") || el.classList.contains("pipe-step") ? 6.5 : 4.0;
+    const strength = el.classList.contains("card") || el.classList.contains("pipe-step") ? 5.0 : 3.0;
+    let raf = 0, lastE = null;
     el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      const rx = (0.5 - py) * strength * 2;
-      const ry = (px - 0.5) * strength * 2;
-      el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-      el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-      el.style.setProperty("--glare", "1");
-      el.style.transform = `perspective(920px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(6px)`;
-    });
+      lastE = e;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (!lastE) return;
+        const r = el.getBoundingClientRect();
+        const px = (lastE.clientX - r.left) / Math.max(r.width, 1);
+        const py = (lastE.clientY - r.top) / Math.max(r.height, 1);
+        const rx = (0.5 - py) * strength * 2;
+        const ry = (px - 0.5) * strength * 2;
+        el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+        el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+        el.style.setProperty("--glare", "1");
+        el.style.transform = `perspective(920px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+    }, { passive: true });
     el.addEventListener("pointerleave", () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      lastE = null;
       el.style.setProperty("--glare", "0");
       el.style.transform = "";
     });
@@ -665,19 +674,28 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
 })();
 
 // =====================================================================
-// Subtle 3D Mouse Parallax Tilt on the Studio Sculpture (#sfSculpt)
+// rAF-throttled Subtle 3D Mouse Parallax on the Studio Sculpture (#sfSculpt)
 // =====================================================================
 (function initSculptTilt() {
   const img = document.getElementById("sfSculpt");
   if (!img || !window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const hero = img.closest(".sf-hero") || document;
+  let raf = 0, lastE = null;
   hero.addEventListener("pointermove", (e) => {
-    const r = hero.getBoundingClientRect();
-    const px = (e.clientX - r.left) / Math.max(r.width, 1) - 0.5;
-    const py = (e.clientY - r.top) / Math.max(r.height, 1) - 0.5;
-    img.style.transform = `perspective(1000px) translate3d(${(px * 18).toFixed(1)}px, ${(py * 12).toFixed(1)}px, 0) rotateY(${(px * 9).toFixed(2)}deg) rotateX(${(-py * 7).toFixed(2)}deg)`;
+    lastE = e;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (!lastE) return;
+      const r = hero.getBoundingClientRect();
+      const px = (lastE.clientX - r.left) / Math.max(r.width, 1) - 0.5;
+      const py = (lastE.clientY - r.top) / Math.max(r.height, 1) - 0.5;
+      img.style.transform = `perspective(1000px) translate3d(${(px * 16).toFixed(1)}px, ${(py * 10).toFixed(1)}px, 0) rotateY(${(px * 8).toFixed(2)}deg) rotateX(${(-py * 6).toFixed(2)}deg)`;
+    });
   }, { passive: true });
   hero.addEventListener("pointerleave", () => {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    lastE = null;
     img.style.transform = "";
   });
 })();
