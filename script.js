@@ -98,6 +98,79 @@ function playModeSound(mode) {
   }
 }
 
+// Mode-switch live capture preview (real Nexus AI recordings with synced built-in audio)
+const MODE_VIDEO_URLS = {
+  sharingan: "assets/videos/to-sharingan.mp4?v=20270101b",
+  blue: "assets/videos/to-normal.mp4?v=20270101b",
+};
+const modePreview = document.getElementById("modePreview");
+const modePreviewTag = document.getElementById("modePreviewTag");
+const modePreviewVideo = document.getElementById("modePreviewVideo");
+const modePreviewSkip = document.getElementById("modePreviewSkip");
+let previewHideTimer = null;
+
+function closeModePreview() {
+  if (!modePreview || modePreview.hidden) return;
+  clearTimeout(previewHideTimer);
+  modePreview.classList.remove("show");
+  stopAllModeAudio();
+  if (modePreviewVideo) {
+    try { modePreviewVideo.pause(); } catch {}
+  }
+  previewHideTimer = setTimeout(() => {
+    modePreview.hidden = true;
+  }, 220);
+}
+
+function playModePreview(mode) {
+  if (!modePreview || !modePreviewVideo) {
+    playModeSound(mode);
+    return;
+  }
+  clearTimeout(previewHideTimer);
+  stopAllModeAudio();
+  const url = MODE_VIDEO_URLS[mode];
+  if (modePreviewTag) {
+    modePreviewTag.textContent = mode === "sharingan"
+      ? "MANGEKYŌ SHARINGAN // LIVE CAPTURE"
+      : "NEXUS BLUE // LIVE CAPTURE";
+  }
+  modePreview.hidden = false;
+  requestAnimationFrame(() => modePreview.classList.add("show"));
+
+  modePreviewVideo.muted = false;
+  modePreviewVideo.volume = 0.95;
+  if (modePreviewVideo.getAttribute("src") !== url) {
+    modePreviewVideo.setAttribute("src", url);
+    modePreviewVideo.load();
+  } else {
+    try { modePreviewVideo.currentTime = 0; } catch {}
+  }
+  const p = modePreviewVideo.play();
+  if (p && typeof p.catch === "function") {
+    p.catch((err) => {
+      // Fallback: play muted video + Web Audio SFX if unmuted video play was blocked.
+      console.warn("Unmuted mode preview blocked, using audio fallback:", err);
+      modePreviewVideo.muted = true;
+      modePreviewVideo.play()?.catch(() => {});
+      playModeSound(mode);
+    });
+  }
+}
+
+modePreviewVideo?.addEventListener("ended", closeModePreview);
+modePreviewVideo?.addEventListener("error", () => {
+  console.warn("Mode preview video failed to load; falling back to audio only.");
+  closeModePreview();
+});
+modePreviewSkip?.addEventListener("click", closeModePreview);
+modePreview?.addEventListener("click", (e) => {
+  if (e.target === modePreview) closeModePreview();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modePreview && !modePreview.hidden) closeModePreview();
+});
+
 // Live Nexus Blue / Mangekyō Sharingan theme toggle
 const themeBtn = document.getElementById("themeToggle");
 const themeLabel = document.getElementById("themeLabel");
@@ -118,7 +191,7 @@ if (savedTheme === "sharingan") applyTheme("sharingan", false);
 themeBtn?.addEventListener("click", () => {
   const next = document.documentElement.getAttribute("data-theme") === "sharingan" ? "blue" : "sharingan";
   applyTheme(next, true);
-  playModeSound(next);
+  playModePreview(next);
   showToast(next === "sharingan" ? "MANGEKYŌ SHARINGAN" : "NEXUS BLUE MODE");
 });
 

@@ -1194,3 +1194,69 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   .cs-body { font-size: 0.68rem; }
   .card, .contact-card, .form-card, .setup-side, .spotlight { padding: 1rem; }
 }
+
+/* Mode Transition Live Capture Preview */
+.mode-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: rgba(3, 6, 12, 0.86);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.mode-preview.show { opacity: 1; }
+.mode-preview[hidden] { display: none; }
+.mode-preview-box {
+  width: min(92vw, 960px);
+  border-radius: 14px;
+  border: 1px solid var(--accent-line, rgba(128, 219, 237, 0.55));
+  background: #05080d;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72), 0 0 42px rgba(128, 219, 237, 0.2);
+}
+[data-theme="sharingan"] .mode-preview-box {
+  border-color: rgba(255, 71, 71, 0.65);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 48px rgba(255, 45, 55, 0.28);
+}
+.mode-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 12, 20, 0.95);
+}
+.mode-preview-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mode-preview-skip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.28rem 0.68rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.mode-preview-skip:hover { background: rgba(255, 255, 255, 0.16); }
+.mode-preview video {
+  display: block;
+  width: 100%;
+  max-height: 76dvh;
+  background: #000;
+}
