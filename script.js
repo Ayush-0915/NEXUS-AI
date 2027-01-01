@@ -3,6 +3,24 @@
 const PRE_REG_ENDPOINT = "https://formsubmit.co/ajax/ayushofficaluse@gmail.com";
 const OWNER_EMAIL = "ayushofficaluse@gmail.com";
 
+// Mode-switch audio (same built-in sounds as Nexus AI: advanced.wav & relax.wav)
+const modeSounds = {
+  sharingan: new Audio("assets/sounds/sharingan.wav"),
+  blue: new Audio("assets/sounds/normal.wav"),
+};
+Object.values(modeSounds).forEach((a) => {
+  a.preload = "auto";
+  a.volume = 0.85;
+});
+function playModeSound(mode) {
+  Object.values(modeSounds).forEach((a) => {
+    try { a.pause(); a.currentTime = 0; } catch {}
+  });
+  const clip = modeSounds[mode];
+  if (!clip) return;
+  try { clip.play()?.catch(() => {}); } catch {}
+}
+
 // Live Nexus Blue / Mangekyō Sharingan theme toggle
 const themeBtn = document.getElementById("themeToggle");
 const themeLabel = document.getElementById("themeLabel");
@@ -23,6 +41,7 @@ if (savedTheme === "sharingan") applyTheme("sharingan", false);
 themeBtn?.addEventListener("click", () => {
   const next = document.documentElement.getAttribute("data-theme") === "sharingan" ? "blue" : "sharingan";
   applyTheme(next, true);
+  playModeSound(next);
   showToast(next === "sharingan" ? "MANGEKYŌ SHARINGAN" : "NEXUS BLUE MODE");
 });
 
