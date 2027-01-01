@@ -2580,6 +2580,87 @@ body.preview-open .sf-sculpt {
 }
 
 /* =====================================================================
+   SLEEK FLOATING CUSTOM CURSOR (desktop fine-pointer only, zero lag)
+   Auto-syncs with Nexus Blue (#0ea5e9) & Sharingan Crimson (#e62e35).
+   ===================================================================== */
+.cursor-dot, .cursor-ring { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor,
+  body.custom-cursor a,
+  body.custom-cursor button,
+  body.custom-cursor [role="tab"],
+  body.custom-cursor .chip,
+  body.custom-cursor .interest,
+  body.custom-cursor .stage-img-btn,
+  body.custom-cursor .spot-img-btn {
+    cursor: none !important;
+  }
+  body.custom-cursor input,
+  body.custom-cursor textarea,
+  body.custom-cursor select {
+    cursor: text !important;
+  }
+  .cursor-dot,
+  .cursor-ring {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 2000;
+    opacity: 0;
+    border-radius: 50%;
+    transition: opacity 0.18s ease, width 0.2s cubic-bezier(0.22, 1, 0.36, 1), height 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .cursor-dot {
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    background: #0ea5e9;
+    box-shadow: 0 0 10px rgba(14, 165, 233, 0.55);
+  }
+  .cursor-ring {
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 1.5px solid rgba(14, 165, 233, 0.65);
+    background: rgba(14, 165, 233, 0.06);
+  }
+  [data-theme="sharingan"] .cursor-dot {
+    background: #e62e35;
+    box-shadow: 0 0 10px rgba(230, 46, 53, 0.55);
+  }
+  [data-theme="sharingan"] .cursor-ring {
+    border-color: rgba(230, 46, 53, 0.68);
+    background: rgba(230, 46, 53, 0.06);
+  }
+  .cursor-dot.visible,
+  .cursor-ring.visible { opacity: 1; }
+  .cursor-dot.on-text,
+  .cursor-ring.on-text { opacity: 0; }
+  .cursor-ring.is-hover {
+    width: 54px;
+    height: 54px;
+    margin: -27px 0 0 -27px;
+    border-width: 1.75px;
+    background: rgba(14, 165, 233, 0.14);
+  }
+  [data-theme="sharingan"] .cursor-ring.is-hover {
+    background: rgba(230, 46, 53, 0.14);
+  }
+  .cursor-dot.is-hover { opacity: 0.45; }
+  .cursor-ring.is-down {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor-dot, .cursor-ring { display: none !important; }
+  body.custom-cursor, body.custom-cursor a, body.custom-cursor button { cursor: auto !important; }
+}
+
+/* =====================================================================
    SHARINGAN LIGHT EDITORIAL THEME (Rose-Alabaster + Charcoal + Crimson)
    Matches default Sapforce aesthetic — zero dark box, zero busy bg3d.
    ===================================================================== */
