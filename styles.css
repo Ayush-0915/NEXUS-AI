@@ -2100,7 +2100,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
 .sf-sculpt-wrap {
   display: grid;
   place-items: center;
-  padding: 0.25rem 0;
+  padding: 0.45rem 0;
 }
 .sf-sculpt {
   width: 100%;
@@ -2109,8 +2109,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   display: block;
   mix-blend-mode: multiply;
   filter: brightness(1.06) contrast(1.05);
-  animation: sfSculptFloat 6.5s ease-in-out infinite;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, translate;
+  translate: var(--sx, 0px) var(--sy, 0px);
+  transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sfSculptFloat 7.2s ease-in-out infinite;
   user-select: none;
   pointer-events: none;
 }
@@ -2121,8 +2123,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   box-shadow: none;
 }
 @keyframes sfSculptFloat {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -10px; }
+  0%   { transform: perspective(1000px) translate3d(0, 0, 0) rotateY(-12deg) rotateX(4deg) rotateZ(-3deg) scale(1); }
+  25%  { transform: perspective(1000px) translate3d(10px, -14px, 0) rotateY(4deg) rotateX(-4deg) rotateZ(2deg) scale(1.03); }
+  50%  { transform: perspective(1000px) translate3d(0, -20px, 0) rotateY(14deg) rotateX(-6deg) rotateZ(4.5deg) scale(1.045); }
+  75%  { transform: perspective(1000px) translate3d(-10px, -9px, 0) rotateY(-2deg) rotateX(5deg) rotateZ(-1.5deg) scale(1.015); }
+  100% { transform: perspective(1000px) translate3d(0, 0, 0) rotateY(-12deg) rotateX(4deg) rotateZ(-3deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-sculpt { animation: none; translate: 0 0; }
 }
 
 :root:not([data-theme="sharingan"]) .sf-avatars span {

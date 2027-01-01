@@ -674,7 +674,10 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
 })();
 
 // =====================================================================
-// rAF-throttled Subtle 3D Mouse Parallax on the Studio Sculpture (#sfSculpt)
+// rAF-throttled Subtle Mouse Parallax on the Studio Sculpture (#sfSculpt)
+// Uses CSS custom properties (--sx / --sy) composed with individual `translate`
+// so it never collides with the continuous 3D `transform` keyframe animation
+// or breaks `mix-blend-mode: multiply`.
 // =====================================================================
 (function initSculptTilt() {
   const img = document.getElementById("sfSculpt");
@@ -690,12 +693,14 @@ document.querySelectorAll('a[href^="#"]').forEach((a) =>
       const r = hero.getBoundingClientRect();
       const px = (lastE.clientX - r.left) / Math.max(r.width, 1) - 0.5;
       const py = (lastE.clientY - r.top) / Math.max(r.height, 1) - 0.5;
-      img.style.transform = `perspective(1000px) translate3d(${(px * 16).toFixed(1)}px, ${(py * 10).toFixed(1)}px, 0) rotateY(${(px * 8).toFixed(2)}deg) rotateX(${(-py * 6).toFixed(2)}deg)`;
+      img.style.setProperty("--sx", `${(px * 26).toFixed(1)}px`);
+      img.style.setProperty("--sy", `${(py * 18).toFixed(1)}px`);
     });
   }, { passive: true });
   hero.addEventListener("pointerleave", () => {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     lastE = null;
-    img.style.transform = "";
+    img.style.setProperty("--sx", "0px");
+    img.style.setProperty("--sy", "0px");
   });
 })();
