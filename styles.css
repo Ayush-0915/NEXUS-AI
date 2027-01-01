@@ -1260,3 +1260,58 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--v
   max-height: 76dvh;
   background: #000;
 }
+
+/* Showcase Live Task Video Reel */
+.video-reel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 3.2rem;
+}
+.reel-card {
+  min-width: 0;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(11, 18, 28, 0.92), rgba(5, 8, 13, 0.98));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.reel-card:hover {
+  border-color: var(--accent-line, rgba(128, 219, 237, 0.55));
+  transform: translateY(-2px);
+}
+.reel-frame {
+  background: #04070b;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-bottom: 1px solid var(--line-dim);
+}
+.reel-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #04070b;
+}
+.reel-meta {
+  padding: 1rem 1.15rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.reel-meta h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.28;
+}
+.reel-meta p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+@media (max-width: 820px) {
+  .video-reel { grid-template-columns: 1fr; }
+}
