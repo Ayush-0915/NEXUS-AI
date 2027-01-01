@@ -12,7 +12,7 @@
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-3CC8FF?style=flat-square&labelColor=0D1117)
 ![.NET 10](https://img.shields.io/badge/.NET-10-80DBED?style=flat-square&labelColor=0D1117)
 
-**[Download v0.3.0 Installer](https://github.com/Ayush-0915/NEXUS-AI/releases/latest)** · **[Features](#what-nexus-ai-can-do)** · **[Setup](#install)** · **[Shortcuts](#keyboard-shortcuts)** · **[Website](website/)** · **[Contact](#contact)**
+**[Download v0.4.0 Installer](https://github.com/Ayush-0915/NEXUS-AI/releases/latest)** · **[Live Website](https://ayush-0915.github.io/NEXUS-AI/)** · **[Features](#what-nexus-ai-can-do)** · **[Setup](#install)** · **[Shortcuts](#keyboard-shortcuts)** · **[Agensi Skill](https://agensi.io/skills/build-a-windows-voice-ai-assistant)** · **[Contact](#contact)**
 
 <br />
 
@@ -42,7 +42,18 @@ It is **free, open source, and has zero telemetry**. You bring your own AI key (
 
 ## What Nexus AI Can Do
 
+### ✨ Siri-Style Windows Experience (`v0.4.0`)
+- **Ambient edge glow + compact status pill:** When the full cockpit is closed, listening/thinking/speaking pulses softly around all 4 monitor edges (Ice Cyan or Sharingan Crimson) with a non-blocking top-right status pill.
+- **On-screen selection actions (+ inline replace):** Highlight text in any app and say **“explain this”**, **“summarize this”**, **“fix this”**, **“translate this to Hindi”**, or **“fix this and replace”**. Restores your previous clipboard text afterward and blocks secrets automatically.
+- **Focus modes:** **“study mode”**, **“coding mode”**, **“chill mode”**, **“focus mode”** (custom durations like *“for 30 minutes”*) adjust brightness, volume, Do Not Disturb, VS Code, GitHub streak, and timers in one phrase. Say **“normal mode”** to restore.
+- **Explain Screen Error (OCR):** **“what's the error on my screen?”** scans the active window offline via Windows OCR, extracts error/stack-trace lines, blocks secrets, and pinpoints the root cause & fix.
+- **Active Web Page Summarizer:** **“summarize this page”** grabs the active browser tab URL (SSRF-protected, with offline OCR fallback) and returns a crisp summary.
+- **Screenshot OCR Search:** **“find my screenshot with error code”** searches recent images in `Pictures\Screenshots\` using offline Windows OCR cached in SQLite (`shot_ocr`) for instant repeat lookups.
+- **Multi-turn follow-ups & chaining:** **“copy that”**, **“save that answer”**, **“repeat that”**, **“say that in Hindi”**, plus chained commands like *“dim the screen and check my github streak”*.
+- **Instant offline & live utilities:** Exact **math**, **unit conversions** (*“15 km in miles”*, *“convert 72 F to C”*, *“2.5 gb to mb”*), **world clock** (*“time in Tokyo”*), and **live currency converter** (*“50 USD in INR”*, 6-hour local cache).
+
 ### 🎙️ Hands-Free Voice Automation
+- **Strict English / Hindi / Hinglish lock:** Prevents Gemini Live from drifting into unrelated languages on short/noisy clips and filters foreign mis-transcriptions out of recent context.
 - **Wake up by name or word:** Offline `sherpa-onnx` keyword spotting listens locally on your PC for **“Hey Nexus”**, **“Nexus”**, or **“listen”**. Zero audio leaves your PC before a trigger.
 - **Pause with “wait”:** Say **“wait”**, **“wait a second”**, **“hold on”**, **“pause listening”**, or **“mute mic”** (also Hindi/Hinglish like *“thoda ruko”*, *“ek second”*, *“माइक म्यूट करो”*). Nexus immediately stops cloud streaming and waits locally until you say **“listen”**, **“Hey Nexus”**, or **“Nexus”** (or closes the mic completely if wake word is off).
 - **Automate Windows without touching the mouse:** Open desktop apps, search YouTube directly, snap/minimize/close windows, adjust volume, skip media, inspect screen elements and click buttons, set timers/reminders, and answer live **battery, RAM, CPU, GPU temp/VRAM, disk storage, and exact local time** questions.
@@ -75,8 +86,10 @@ It is **free, open source, and has zero telemetry**. You bring your own AI key (
   - **`Attach file`** uploads PDFs, notes, or source code files straight into the conversation and automatically runs study/bug-check prompts.
   - **`Voice: On / Off`** toggle for silent reading or spoken replies.
 
-### 🔗 Connected Daily Apps, Memory & Quiet Boot
-- **Integrations:** Connect **Gmail**, **Google Calendar**, **Google Drive**, **YouTube**, and **GitHub** (plus optional **Google Sheets** and **Phone** sync).
+### 🔗 Connected Daily Apps, PC Controls & In-App Updates
+- **PC controls with Undo:** Laptop **screen brightness** (WMI, with undo), **per-app volume mixer** (*“mute Chrome”*, *“set Spotify volume to 25”*), **Windows Dark / Light mode toggle** + quick `ms-settings:` opens (Wi-Fi, Bluetooth, Night Light, Display, Sound, Battery), **empty Recycle Bin** (item count & MB freed), and **smart clipboard** with secret guard (blocks API keys, passwords & card numbers).
+- **Integrations:** Connect **Gmail**, **Google Calendar**, **Google Drive**, **YouTube**, and **GitHub** (including exact live **GitHub streak** via GraphQL + private commits and public HTML fallback), plus optional **Google Sheets** and **Phone** sync.
+- **In-app HUD updater:** Click **`Updates`** on the bottom dock to check GitHub Releases, verify **`SHA256.txt`**, and install new versions silently right inside the app.
 - **Persistent memory & past-chat recall:** Remembers lasting facts across English, Hindi (Devanagari), and Hinglish spellings, and searches past turns with `conversation_search`.
 - **Quiet Windows auto-start:** Starts neatly on sign-in with `--quiet-start --rest` (toggle in **Settings → Behaviour → Start with Windows**).
 - **Dual HUD modes:** Switch live between **Nexus Ice Blue**, **Mangekyō Sharingan** (crimson), and **Deep Focus** (original MIT-licensed gold eye).
@@ -85,11 +98,11 @@ It is **free, open source, and has zero telemetry**. You bring your own AI key (
 
 ## Install
 
-1. Download **`NexusAI-Setup-0.3.0.exe`** (or the portable **`NexusAI-0.3.0-win-x64.zip`**) from the [latest GitHub release](https://github.com/Ayush-0915/NEXUS-AI/releases/latest).
+1. Download **`NexusAI-Setup-0.4.0.exe`** (or the portable **`NexusAI-0.4.0-win-x64.zip`**) from the [latest GitHub release](https://github.com/Ayush-0915/NEXUS-AI/releases/latest).
    - Requires **64-bit Windows 10 (2004+) or Windows 11**, ~300 MB disk space, no administrator rights needed.
 2. Because the installer isn't EV code-signed, Windows SmartScreen may show *"Windows protected your PC"*. Verify the SHA-256 against `SHA256.txt` on the release page first, then click **More info → Run anyway**:
    ```powershell
-   Get-FileHash .\NexusAI-Setup-0.3.0.exe
+   Get-FileHash .\NexusAI-Setup-0.4.0.exe
    ```
 3. Launch Nexus AI and paste one AI key on the first screen (see below).
 
@@ -133,13 +146,18 @@ Keys are encrypted with **Windows DPAPI** for your account only. Never share key
 
 ### Things to Try
 - *"Hey Nexus, what's my RAM, battery, and storage right now?"*
+- *"Study mode"* → brightness 55%, volume 20%, DND, 45m timer · *"Normal mode"* to restore
+- *"Explain this"* / *"Fix this and replace"* (with text highlighted in any app)
+- *"What's the error on my screen?"* · *"Summarize this page"*
+- *"Find my screenshot with error code"*
+- *"50 USD in INR"* · *"15 km in miles"* · *"Time in Tokyo"*
+- *"Mute Chrome"* · *"Set brightness to 60"* · *"Turn on dark mode"*
+- *"Empty my recycle bin"* · *"Check my GitHub streak"*
+- *"Read my clipboard"* (blocks secrets automatically!)
 - *"Wait"* → pauses locally · *"Listen"* → wakes right back up
-- *"Open YouTube and search lofi beats"*
-- *"Write a Python calculator program and save it as calc.py"*
 - *"Check calc.py and find the bug"* (or attach any code file in **Chat**)
 - *"Teach me unit-3-notes.pdf step by step and quiz me"*
-- *"Explain black holes visually"*
-- *"Remember that I film on Sundays"*
+- *"Copy that"* · *"Say that in Hindi"*
 
 ---
 
@@ -153,12 +171,17 @@ Keys are encrypted with **Windows DPAPI** for your account only. Never share key
 
 ## Showcase Website
 
-A standalone Gen-Z **Nexus AI HUD showcase website** (matching the app's obsidian-black + Ice Cyan theme with a live **Sharingan** toggle, real screenshots, interactive command preview, setup guide, contact card, and early-access pre-registration form) lives in [`website/`](website/).
+Live at **[ayush-0915.github.io/NEXUS-AI](https://ayush-0915.github.io/NEXUS-AI/)** (source in [`website/`](website/)) — featuring the obsidian-black + Ice Cyan HUD theme, a live **Sharingan / Nexus Blue** mode toggle with real pure-black recorded transition clips & synced audio, interactive command preview, setup guide, contact card, and early-access pre-registration form.
 
 ```powershell
 cd website
 python -m http.server 8080
 ```
+
+## Agensi Marketplace Skill
+
+Build your own private Windows voice AI assistant with our published, security-approved agent skill:
+**[Build a Windows Voice AI Assistant](https://agensi.io/skills/build-a-windows-voice-ai-assistant)** on Agensi.
 
 ---
 
@@ -203,6 +226,8 @@ More docs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/INTEGRATIONS.md
 - **Developer:** Ayush Singh (**Ayushh**)
 - **GitHub:** [@Ayush-0915](https://github.com/Ayush-0915)
 - **Email:** [ayushofficaluse@gmail.com](mailto:ayushofficaluse@gmail.com)
+- **Website:** [ayush-0915.github.io/NEXUS-AI](https://ayush-0915.github.io/NEXUS-AI/)
+- **Agensi Skill:** [Build a Windows Voice AI Assistant](https://agensi.io/skills/build-a-windows-voice-ai-assistant)
 - **Releases:** [github.com/Ayush-0915/NEXUS-AI/releases/latest](https://github.com/Ayush-0915/NEXUS-AI/releases/latest)
 
 Security issues can be reported privately via [`.github/SECURITY.md`](.github/SECURITY.md).
