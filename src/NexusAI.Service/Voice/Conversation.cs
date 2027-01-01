@@ -258,7 +258,7 @@ public sealed class Conversation : IVoice, IDisposable
 
     async Task Live()
     {
-        foreach (var model in new[] { k.Settings.Get("voice.model", "gemini-4-live"), k.Settings.Get("voice.model2", "gemini-live-1") })
+        foreach (var model in new[] { k.Settings.Get("voice.model", "gemini-live-1"), k.Settings.Get("voice.model2", "gemini-4-live") })
         {
             var l = new LiveSession(k.Secrets, k.Settings, k.Usage, model, _thread, _endpoint); _run = new(); string? ask = null; var tools = Tools.For(k, k.Assistant, "spoken request", "en", _run, (id, s) => ask = id, s => k.Show(s));
             // Known commands take the same fast path as typing. It is offered to the model as one tool so nothing is duplicated.

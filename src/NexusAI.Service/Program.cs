@@ -17,7 +17,9 @@ public static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Info("FATAL " + e.ExceptionObject); TaskScheduler.UnobservedTaskException += (_, e) => { Log.Error("background", e.Exception); e.SetObserved(); };
         // Only the owner's own Nexus AI may touch the PC's power. A trial copy runs on borrowed data or another pipe.
         NexusAI.Hands.HandsService.InputArmed = true; NexusAI.Hands.HandsService.PowerArmed = Environment.GetEnvironmentVariable("NEXUS_DATA") == null && Environment.GetEnvironmentVariable("NEXUS_PIPE") == null;
-        try { var k = new Kernel(Paths.Data); if (Environment.GetEnvironmentVariable("NEXUS_NO_VOICE") == null) { var v = new Voice.Conversation(k); k.Voice = v; v.Arm(); } using var host = new Host(k); await host.Run(); return 0; } catch (Exception e) { Log.Error("start", e); return 1; }
+        var errFlag = Paths.In("logs", "startup-error.txt");
+        try { if (File.Exists(errFlag)) File.Delete(errFlag); var k = new Kernel(Paths.Data); if (Environment.GetEnvironmentVariable("NEXUS_NO_VOICE") == null) { var v = new Voice.Conversation(k); k.Voice = v; v.Arm(); } using var host = new Host(k); await host.Run(); return 0; }
+        catch (Exception e) { Log.Error("start", e); try { File.WriteAllText(errFlag, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {e.GetType().Name}: {e.Message}"); } catch { } return 1; }
     }
 }
 
@@ -68,6 +70,33 @@ public sealed class Host : IDisposable
         // Which AI thinks, and the pieces that work without the internet.
         k.On("ai", _ => Task.FromResult<object?>(new { chosen = k.Cloud.Chosen.Id, on = k.Settings.Flag("mind.cloud"), ready = k.Cortex.Available(), local = k.Local.Available, loaded = k.Local.Running, voice = k.Secrets.Has("gemini") ? "gemini" : "local", providers = Provider.All.Select(p => new { p.Id, p.Name, p.KeyPage, p.Cost, key = k.Secrets.Has(p.Secret), model = k.Cloud.Model(p), ready = k.Cloud.Ready(p) }) }));
         k.On("ai.models", async a => await k.Cloud.Models(a.Str("id") ?? "", _stop.Token)); k.On("ai.try", async a => await k.Cloud.Try(a.Str("id") ?? "", _stop.Token));
+        k.On("net.check", async _ =>
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+            async Task<object> Probe(string name, string url)
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                try { using var req = new HttpRequestMessage(HttpMethod.Get, url); req.Headers.TryAddWithoutValidation("User-Agent", "NexusAI/0.4.1"); using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, _stop.Token); return new { name, ok = true, status = (int)res.StatusCode, ms = sw.ElapsedMilliseconds }; }
+                catch (Exception ex) { return new { name, ok = false, status = 0, ms = sw.ElapsedMilliseconds, error = ex.Message }; }
+            }
+            var checks = await Task.WhenAll(Probe("Gemini", "https://generativelanguage.googleapis.com"), Probe("Groq", "https://api.groq.com"), Probe("GitHub", "https://api.github.com"));
+            return new { checks };
+        });
+        k.On("diag", _ =>
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"Nexus AI Diagnostic Report ({DateTime.Now:yyyy-MM-dd HH:mm:ss})");
+            sb.AppendLine($"App version: {typeof(Host).Assembly.GetName().Version?.ToString(3) ?? "unknown"}");
+            sb.AppendLine($"OS: {Environment.OSVersion} (64-bit: {Environment.Is64BitOperatingSystem})");
+            sb.AppendLine($"CPUs: {Environment.ProcessorCount}");
+            sb.AppendLine($"Data dir: {Paths.Data}");
+            sb.AppendLine($"Provider: {k.Cloud.Chosen.Id} | mind.cloud: {k.Settings.Flag("mind.cloud")} | Model: {k.Cloud.Model(k.Cloud.Chosen)}");
+            sb.AppendLine($"Keys present (values never included): gemini={k.Secrets.Has("gemini")}, groq={k.Secrets.Has("ai.groq")}, openai={k.Secrets.Has("ai.openai")}, anthropic={k.Secrets.Has("ai.anthropic")}, openrouter={k.Secrets.Has("ai.openrouter")}");
+            sb.AppendLine($"Local model available: {k.Local.Available} | Voice: {(k.Voice as Voice.Conversation)?.Provider ?? "off"} | Edge TTS ready: {new Voice.EdgeVoice(k.Settings).Available}");
+            if (k.Cloud.LastError is { Length: > 0 } le) sb.AppendLine($"Last cloud error: {le}");
+            try { var log = Paths.In("logs", "core.log"); if (File.Exists(log)) { sb.AppendLine("--- Last 30 core.log lines ---"); foreach (var line in File.ReadLines(log).TakeLast(30)) sb.AppendLine(line); } } catch { }
+            return Task.FromResult<object?>(new { text = sb.ToString() });
+        });
         k.On("parts", _ => Task.FromResult<object?>(k.Parts.Report())); k.On("parts.get", a => { _ = k.Parts.Get(a.Str("id") ?? ""); return Done; }); k.On("parts.stop", _ => { k.Parts.Stop(); return Done; });
         k.On("parts.remove", async a => { k.Local.Reload(); k.Voice?.Release(); await Task.Run(() => k.Parts.Remove(a.Str("id") ?? "")); return k.Parts.Report(); });
         k.On("parts.folder", a =>

@@ -28,9 +28,9 @@ sealed partial class Window_
         var ai = await Call("ai"); var ready = ai.Bool("ready") == true; var voice = ai.Str("voice") == "gemini";
         Put(Text("Welcome. Three short steps and I'm ready.", 19, Mist));
         Put(Head("1.  Something to think with"));
-        if (ready) Put(Row("Ready", ai.Bool("on") == true ? $"I think with {ai.GetProperty("providers").EnumerateArray().First(p => p.Str("id") == ai.Str("chosen")).Str("name")}." : "I think on this PC.", Do("Change", () => Go("AI"))));
+        if (ready) Put(Row("Ready", ai.Bool("on") == true ? $"I think with {ai.GetProperty("providers").EnumerateArray().First(p => p.Str("id") == ai.Str("chosen")).Str("name")}." : "I think on this PC.", Side(Do("Test it", async () => { Say?.Invoke("Testing connection…"); var cid = ai.Str("chosen") ?? "gemini"; var r = await Call("ai.try", new { id = cid }); Say?.Invoke(r.Bool("tools") == true ? $"OK: {r.Str("model")} answered in {r.Num("ms") / 1000:0.0}s and can use tools." : $"{r.Str("model")} answered, but didn't use tools. Try another model."); }), Do("Change", () => Go("AI")))));
         else Put(Row("The quickest way: a free Gemini key", "Sign in with a Google account, press Create API key, copy it and paste it here. The same key gives me my natural voice. On the free tier Google may use what you say and write to improve its products.", Link("Get a free key", "https://aistudio.google.com/apikey")),
-            Row("Paste the key", "Press Enter. It is encrypted for your Windows account and never leaves this PC except to reach Google.", Secret("gemini", async () => { Say?.Invoke("Checking the key."); await Use("gemini"); await Go("Start"); Say?.Invoke("The key works. Try me: press Ctrl+Alt+V and say hello."); })),
+            Row("Paste the key", "Press Enter or click Save. It is encrypted for your Windows account and never leaves this PC except to reach Google.", Secret("gemini", async () => { Say?.Invoke("Checking the key."); await Use("gemini"); await Go("Start"); Say?.Invoke("The key works. Try me: press Ctrl+Alt+V and say hello."); })),
             Row("Or another way", "ChatGPT, Claude, OpenRouter, Groq, or a server of your own.", Do("Choose another AI", () => Go("AI"))), Row("Or without the internet", "Needs a strong NVIDIA graphics card and a large download.", Do("Run it on this PC", () => Go("Offline"))));
         if (ready && !voice) Put(Row("Natural voice", "Without a Gemini key I speak and listen with what is on this PC.", Do("Set up the voice", () => Go("Voice"))));
         Put(Head("2.  About you")); You_(true);
@@ -54,7 +54,14 @@ sealed partial class Window_
     /// <summary>Checks the key, takes the suggested model if none was chosen, and switches this service on.</summary>
     async Task Use(string id)
     {
-        var r = await Call("ai.models", new { id }); if (V("cloud.model." + id, "").Length == 0) { var best = r.Str("suggested") ?? throw new InvalidOperationException("The key works, but no suitable model is offered. Type a model name yourself."); await Call("settings.set", new { key = "cloud.model." + id, value = best }); }
+        var r = await Call("ai.models", new { id });
+        var cur = V("cloud.model." + id, "");
+        var valid = cur.Length > 0 && r.TryGetProperty("models", out var ml) && ml.ValueKind == JsonValueKind.Array && ml.EnumerateArray().Any(m => m.ToString() == cur);
+        if (!valid)
+        {
+            var best = r.Str("suggested") ?? throw new InvalidOperationException("The key works, but no suitable model is offered. Type a model name yourself.");
+            await Call("settings.set", new { key = "cloud.model." + id, value = best });
+        }
         await Call("settings.set", new { key = "cloud.provider", value = id }); await Call("settings.set", new { key = "mind.cloud", value = "true" });
     }
 
@@ -71,7 +78,7 @@ sealed partial class Window_
             Put(Row(name, p.Str("cost"), Side(Text(mine && on && p.Bool("ready") == true ? "In use" : key ? "Key saved" : "", 16, mine && on ? Good : Mist), Do(open ? "Close" : "Set up", async () => { _open = open ? "" : id; await Go("AI"); })), mine ? Ice : null)); if (!open) continue;
             var inside = new StackPanel { Margin = new(28, 0, 0, 14) }; Put(inside); void In(params UIElement[] e) { foreach (var x in e) inside.Children.Add(x); }
             if (id == "custom") In(Row("Address", "For Ollama: http://localhost:11434/v1   For LM Studio: http://localhost:1234/v1", Field("Address", V("cloud.url", ""), Keep("cloud.url"), 320)));
-            In(Row(id == "custom" ? "Key, if it needs one" : "Key", key ? "A key is saved. Paste a new one to replace it. Press Enter." : "Paste it and press Enter. It is encrypted for your Windows account and never shown again.", p.Str("keyPage") is { Length: > 0 } page ? Side(Secret(p.Str("id") == "gemini" ? "gemini" : "ai." + id, async () => { Say?.Invoke("Checking the key."); await Use(id); _open = id; await Go("AI"); Say?.Invoke("The key works, and this service is in use."); }), Link("Get a key", page)) : Secret("ai." + id, () => Go("AI"))));
+            In(Row(id == "custom" ? "Key, if it needs one" : "Key", key ? "A key is saved. Paste a new one to replace it, then press Enter or click Save." : "Paste it and press Enter or click Save. It is encrypted for your Windows account and never shown again.", p.Str("keyPage") is { Length: > 0 } page ? Side(Secret(p.Str("id") == "gemini" ? "gemini" : "ai." + id, async () => { Say?.Invoke("Checking the key."); await Use(id); _open = id; await Go("AI"); Say?.Invoke("The key works, and this service is in use."); }), Link("Get a key", page)) : Secret("ai." + id, () => Go("AI"))));
             var list = new StackPanel(); In(Row("Model", "Press “Show models” to pick from what your key offers.", Side(Field("Model", p.Str("model") ?? "", Keep("cloud.model." + id), 260), Do("Show models", async () => { Say?.Invoke("Asking for the list."); var r = await Call("ai.models", new { id }); Say?.Invoke("The key works."); Offer(list, r.GetProperty("models").EnumerateArray().Select(m => (m.ToString(), m.ToString())).ToArray(), p.Str("model"), async v => { await Keep("cloud.model." + id)(v); _open = id; await Go("AI"); Say?.Invoke("Saved."); }); }))), list);
             var acts = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(0, 12, 0, 0) }; if (!mine || !on) acts.Children.Add(Do("Use this one", async () => { Say?.Invoke("Checking."); await Use(id); _open = id; await Go("AI"); Say?.Invoke($"{name} is in use."); }).Gap(r: 26));
             acts.Children.Add(Do("Test it", async () => { Say?.Invoke("Asking it one question."); var r = await Call("ai.try", new { id }); Say?.Invoke(r.Bool("tools") == true ? $"{r.Str("model")} answered in {r.Num("ms") / 1000:0.0} seconds and can use my tools." : $"{r.Str("model")} answers, but it didn't use a tool when asked. It can talk, but not do things. Choose another model."); }).Gap(r: 26));
@@ -110,7 +117,26 @@ sealed partial class Window_
 
     Task About()
     {
-        Put(Row("Nexus AI", "A personal assistant for Windows. Free and open source under the MIT licence.", Text(typeof(Window_).Assembly.GetName().Version!.ToString(3), 16, Mist)), Row("Your data", "Memory, tasks, keys and logs. It stays on this PC.", Do("Open the folder", () => { Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { Paths.Data }, UseShellExecute = false })?.Dispose(); return Task.CompletedTask; })), Row("Connecting accounts", "Google, GitHub, your phone.", Do("Open the guide", () => { Guide("INTEGRATIONS.md"); return Task.CompletedTask; })), Row("Security", "What I may do, and what leaves this PC.", Do("Open the guide", () => { Guide("SECURITY.md"); return Task.CompletedTask; })), Row("Licences", "The other people's work I'm built on.", Do("Open the list", () => { Guide("THIRD_PARTY_LICENSES.md"); return Task.CompletedTask; })));
+        Put(
+            Row("Nexus AI", "A personal assistant for Windows. Free and open source under the MIT licence.", Text(typeof(Window_).Assembly.GetName().Version!.ToString(3), 16, Mist)),
+            Row("Network check", "Tests HTTPS reachability to Gemini, Groq, and GitHub (no keys sent).", Do("Check now", async () =>
+            {
+                Say?.Invoke("Checking network…");
+                var r = await Call("net.check");
+                var parts = r.GetProperty("checks").EnumerateArray().Select(c => $"{c.Str("name")}: {(c.Bool("ok") == true ? $"OK ({c.Num("ms"):0} ms)" : "BLOCKED/FAILED")}");
+                Say?.Invoke(string.Join("  ·  ", parts));
+            })),
+            Row("Diagnostic report", "Copies OS, version, provider/model, and last 30 log lines. Never includes API keys.", Do("Copy report", async () =>
+            {
+                var r = await Call("diag");
+                Clipboard.SetText(r.Str("text") ?? "");
+                Say?.Invoke("Diagnostic report copied to clipboard.");
+            })),
+            Row("Your data", "Memory, tasks, keys and logs. It stays on this PC.", Do("Open the folder", () => { Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { Paths.Data }, UseShellExecute = false })?.Dispose(); return Task.CompletedTask; })),
+            Row("Connecting accounts", "Google, GitHub, your phone.", Do("Open the guide", () => { Guide("INTEGRATIONS.md"); return Task.CompletedTask; })),
+            Row("Security", "What I may do, and what leaves this PC.", Do("Open the guide", () => { Guide("SECURITY.md"); return Task.CompletedTask; })),
+            Row("Licences", "The other people's work I'm built on.", Do("Open the list", () => { Guide("THIRD_PARTY_LICENSES.md"); return Task.CompletedTask; }))
+        );
         Put(Text("This is a fan-named project. It is not connected with, or approved by, the makers of any anime, film or game.", 15, Mist).Gap(t: 24)); return Task.CompletedTask;
     }
 }

@@ -34,7 +34,21 @@ sealed partial class Window_ : Window
         var g = new Grid { Margin = new(48, 36, 32, 22) }; g.ColumnDefinitions.Add(new() { Width = new(168) }); g.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star) }); g.RowDefinitions.Add(new() { Height = new(1, GridUnitType.Star) }); g.RowDefinitions.Add(new() { Height = GridLength.Auto });
         g.Children.Add(_nav); Grid.SetColumn(_scroll, 1); g.Children.Add(_scroll); Grid.SetRow(_say, 1); Grid.SetColumn(_say, 1); _say.Margin = new(0, 12, 0, 0); _say.MinHeight = 24; AutomationProperties.SetLiveSetting(_say, AutomationLiveSetting.Polite); g.Children.Add(_say); Content = g;
         Say = s => Dispatcher.Invoke(() => { _say.Text = s; }); SourceInitialized += (_, _) => { var h = new WindowInteropHelper(this).Handle; int on = 1, ground = 0x110F0D; DwmSetWindowAttribute(h, 20, ref on, 4); DwmSetWindowAttribute(h, 35, ref ground, 4); DwmSetWindowAttribute(h, 34, ref ground, 4); };
-        Loaded += async (_, _) => { try { await _core.Connect(4000); await Go(_pages.Any(p => p.Name == first) ? first : "AI"); } catch (Exception e) when (e is TimeoutException or IOException) { _page.Children.Add(Text("Nexus AI isn't running. Start it, then open this window again.", 20).Gap(t: 60)); } }; Closed += (_, _) => _core.Dispose();
+        Loaded += async (_, _) =>
+        {
+            Exception? lastErr = null;
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                try { await _core.Connect(4000); lastErr = null; break; }
+                catch (Exception e) when (e is TimeoutException or IOException) { lastErr = e; await Task.Delay(500); }
+            }
+            if (lastErr == null) { await Go(_pages.Any(p => p.Name == first) ? first : "AI"); return; }
+            var startupErr = "";
+            try { var p = Paths.In("logs", "startup-error.txt"); if (File.Exists(p)) startupErr = File.ReadAllText(p).Trim(); } catch { }
+            _page.Children.Add(Text("Nexus AI isn't running. Start it, then open this window again.", 20).Gap(t: 60));
+            if (startupErr.Length > 0) _page.Children.Add(Text("Last startup error:\n" + startupErr, 15, Amber).Gap(t: 14));
+        };
+        Closed += (_, _) => _core.Dispose();
     }
 
     async Task Go(string name)

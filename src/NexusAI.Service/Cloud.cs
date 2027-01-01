@@ -29,6 +29,7 @@ public sealed record Provider(string Id, string Name, string Base, string KeyPag
 public sealed class CloudMind(Settings settings, Secrets secrets, Usage usage) : IMind
 {
     readonly HttpClient _http = new(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(5) }) { Timeout = TimeSpan.FromMinutes(2) }; DateTime _rest; readonly HashSet<string> _without = [];
+    public string? LastError { get; private set; }
     public Provider Chosen => Provider.Of(settings.Get("cloud.provider", "gemini")) ?? Provider.All[0];
     public string Id => Chosen.Id;
     string Base(Provider p) => (p.Id == "custom" ? settings.Get("cloud.url", "") : p.Base).TrimEnd('/');
@@ -38,7 +39,7 @@ public sealed class CloudMind(Settings settings, Secrets secrets, Usage usage) :
     public static bool Away(Settings s) => s.Flag("mind.cloud") && !s.Flag("cloud.private") && !(s.Get("cloud.provider", "gemini") == "custom" && Here(s.Get("cloud.url", "")));
     /// <summary>May it see mail, chats and memory? Only if it runs on this PC, or the owner said so in settings.</summary>
     public bool Private => settings.Flag("cloud.private") || Chosen.Id == "custom" && Here(Base(Chosen));
-    public string Model(Provider p) => settings.Get("cloud.model." + p.Id) is { Length: > 0 } m ? m : p.Id == "gemini" ? settings.Get("gemini.model", "gemini-flash-latest") : "";
+    public string Model(Provider p) => settings.Get("cloud.model." + p.Id) is { Length: > 0 } m ? m : p.Id == "gemini" ? settings.Get("gemini.model", "gemini-2.5-flash") : "";
     public bool Ready(Provider p) => Base(p).Length > 0 && (p.Id == "custom" || secrets.Has(p.Secret)) && Model(p).Length > 0;
     long Today => Provider.All.Sum(p => usage.Requests(p.Id));
     public bool Available => settings.Flag("mind.cloud") && Ready(Chosen) && DateTime.UtcNow > _rest && Today < settings.Number("cloud.day", settings.Number("gemini.day", 200));
@@ -54,9 +55,9 @@ public sealed class CloudMind(Settings settings, Secrets secrets, Usage usage) :
     public Task<JsonElement> Chat(JsonArray messages, JsonArray? tools, bool deep, int maxTokens, JsonNode? schema, CancellationToken c) => Chat(Chosen, messages, tools, deep, maxTokens, schema, false, c);
     public Task<JsonElement> Must(JsonArray messages, JsonArray tools, bool deep, int maxTokens, CancellationToken c) => Chat(Chosen, messages, tools, deep, maxTokens, null, true, c);
 
-    async Task<JsonElement> Chat(Provider p, JsonArray messages, JsonArray? tools, bool deep, int maxTokens, JsonNode? schema, bool must, CancellationToken c)
+    async Task<JsonElement> Chat(Provider p, JsonArray messages, JsonArray? tools, bool deep, int maxTokens, JsonNode? schema, bool must, CancellationToken c, string? overrideModel = null)
     {
-        var model = Model(p); if (model.Length == 0) throw new InvalidOperationException($"No model is chosen for {p.Name}. Open settings, AI.");
+        var model = overrideModel ?? Model(p); if (model.Length == 0) throw new InvalidOperationException($"No model is chosen for {p.Name}. Open settings, AI.");
         // Services differ in which options they accept. What one refuses is left out from then on, for that model.
         for (int i = 0; ; i++)
         {
@@ -72,11 +73,30 @@ public sealed class CloudMind(Settings settings, Secrets secrets, Usage usage) :
             if (r.IsSuccessStatusCode)
             {
                 var d = await r.Content.ReadFromJsonAsync<JsonElement>(c); if (!d.TryGetProperty("choices", out var ch) || ch.ValueKind != JsonValueKind.Array || ch.GetArrayLength() == 0) throw new HttpRequestException($"{p.Name} sent no answer."); var u = d.TryGetProperty("usage", out var x) ? x : default;
-                usage.Add(p.Id, (long)(u.Num("prompt_tokens") ?? 0), (long)(u.Num("completion_tokens") ?? 0)); return d;
+                usage.Add(p.Id, (long)(u.Num("prompt_tokens") ?? 0), (long)(u.Num("completion_tokens") ?? 0)); LastError = null; return d;
             }
             var why = await r.Content.ReadAsStringAsync(c); var refused = (int)r.StatusCode is 400 or 422 && i < 4 ? new[] { "reasoning_effort", "response_format", "tool_choice", "max_tokens" }.FirstOrDefault(o => body.ContainsKey(o) && (why.Contains(o) || o == "response_format" && why.Contains("schema"))) : null;
             if (refused != null) { lock (_without) _without.Add($"{p.Id}/{model}/{refused}"); continue; }
-            if ((int)r.StatusCode is 429 or >= 500) _rest = DateTime.UtcNow.AddMinutes(2); throw new HttpRequestException(Explain(p, (int)r.StatusCode, why));
+            var msg = Explain(p, (int)r.StatusCode, why);
+            // If a Gemini model is missing (404) or rate-limited (429), automatically try one alternative flash model once.
+            if (p.Id == "gemini" && overrideModel == null && (int)r.StatusCode is 404 or 429)
+            {
+                try
+                {
+                    using var qm = Ask(p, HttpMethod.Get, "/models");
+                    using var rm = await _http.SendAsync(qm, c);
+                    if (rm.IsSuccessStatusCode)
+                    {
+                        var (all, _) = Pick(p.Id, await rm.Content.ReadAsStringAsync(c));
+                        var alt = all.FirstOrDefault(m => !m.Equals(model, StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(m, "^gemini-2\\.5-flash|^gemini-2\\.0-flash|^gemini-flash-latest|flash", RegexOptions.IgnoreCase));
+                        if (alt != null) { Log.Info($"gemini {model} returned {(int)r.StatusCode}; retrying with {alt}"); return await Chat(p, messages, tools, deep, maxTokens, schema, must, c, alt); }
+                    }
+                }
+                catch { }
+            }
+            LastError = msg;
+            if ((int)r.StatusCode is 429 or >= 500) _rest = DateTime.UtcNow.AddSeconds((int)r.StatusCode == 429 ? 30 : 60);
+            throw new HttpRequestException(msg);
         }
     }
 
@@ -97,7 +117,7 @@ public sealed class CloudMind(Settings settings, Secrets secrets, Usage usage) :
         try
         {
             if (p.Id == "openrouter") await Read("/key"); // it shows its models to anyone, so the key is asked about first
-            var (all, best) = Pick(p.Id, await Read(p.Id == "anthropic" ? "/models?limit=100" : "/models")); var now = Model(p); return new { models = all, suggested = now.Length > 0 && (all.Contains(now) || p.Id == "gemini") ? now : best };
+            var (all, best) = Pick(p.Id, await Read(p.Id == "anthropic" ? "/models?limit=100" : "/models")); var now = Model(p); return new { models = all, suggested = now.Length > 0 && all.Contains(now) ? now : best ?? now };
         }
         catch (OperationCanceledException) when (!c.IsCancellationRequested) { throw new InvalidOperationException($"{p.Name} didn't answer in time."); }
         catch (HttpRequestException) { throw new InvalidOperationException(p.Id == "custom" ? "Nothing answers at that address. Is the server running?" : $"I can't reach {p.Name}. Check the internet connection."); }
@@ -112,7 +132,7 @@ public sealed class CloudMind(Settings settings, Secrets secrets, Usage usage) :
         if (provider == "openrouter") of = [.. of.Where(m => m.TryGetProperty("supported_parameters", out var s) && s.ValueKind == JsonValueKind.Array && s.EnumerateArray().Any(x => x.ToString() == "tools"))]; // without tools it can't act
         var ids = of.Select(m => m.Str("id")!).Select(i => i.StartsWith("models/") ? i[7..] : i).Where(i => provider == "custom" || !Regex.IsMatch(i, "embed|whisper|tts|audio|image|imagen|veo|lyria|dall-e|moderation|realtime|transcri|-live|guard|sora|babbage|davinci|-search|computer-use|robotics|aqa", RegexOptions.IgnoreCase)).Distinct().ToList();
         string? First(string like) => ids.FirstOrDefault(i => Regex.IsMatch(i, like, RegexOptions.IgnoreCase));
-        return (ids, provider switch { "gemini" => First("^gemini-flash-latest$") ?? First("flash"), "openai" => First(@"^gpt-[\d.]+-mini$") ?? First(@"^gpt-\d"), "anthropic" => First("sonnet") ?? First("claude"), "openrouter" => First(":free$"), "groq" => First("gpt-oss-120b") ?? First("llama.*70b"), _ => null } ?? ids.FirstOrDefault());
+        return (ids, provider switch { "gemini" => First("^gemini-2\\.5-flash$") ?? First("^gemini-flash-latest$") ?? First("flash"), "openai" => First(@"^gpt-[\d.]+-mini$") ?? First(@"^gpt-\d"), "anthropic" => First("sonnet") ?? First("claude"), "openrouter" => First(":free$"), "groq" => First("gpt-oss-120b") ?? First("llama.*70b"), _ => null } ?? ids.FirstOrDefault());
     }
 
     /// <summary>One real question to the chosen model, with a tool, because a model that can't use tools can't do anything here.</summary>

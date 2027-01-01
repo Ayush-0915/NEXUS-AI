@@ -46,7 +46,7 @@ public class LiveVoiceTests : IDisposable
 
     [Fact] public async Task It_connects_with_the_documented_setup_and_streams_microphone_audio()
     {
-        await v.Listen(); Assert.Equal("gemini-live", v.Provider); Assert.Equal("test-key", g.Key); var s = g.Got[0].GetProperty("setup"); Assert.Equal("models/gemini-4-live", s.Str("model")); Assert.Equal("AUDIO", s.GetProperty("generationConfig").GetProperty("responseModalities")[0].GetString()); Assert.Contains(s.GetProperty("tools")[0].GetProperty("functionDeclarations").EnumerateArray(), f => f.Str("name") == "task_add"); Assert.DoesNotContain("test-key", g.Got[0].GetRawText());
+        await v.Listen(); Assert.Equal("gemini-live", v.Provider); Assert.Equal("test-key", g.Key); var s = g.Got[0].GetProperty("setup"); Assert.Equal("models/gemini-live-1", s.Str("model")); Assert.Equal("AUDIO", s.GetProperty("generationConfig").GetProperty("responseModalities")[0].GetString()); Assert.Contains(s.GetProperty("tools")[0].GetProperty("functionDeclarations").EnumerateArray(), f => f.Str("name") == "task_add"); Assert.DoesNotContain("test-key", g.Got[0].GetRawText());
         _mic.Feed(new float[512]); await Until(() => g.Any(m => m.TryGetProperty("realtimeInput", out var r) && r.TryGetProperty("audio", out var a) && a.Str("mimeType") == "audio/pcm;rate=16000" && Convert.FromBase64String(a.Str("data")!).Length == 1024), "audio arrives");
     }
 

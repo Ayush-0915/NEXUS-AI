@@ -434,7 +434,36 @@ public sealed partial class Assistant(Kernel k)
 
     async Task<Reply> Deep(string text, string lang, CancellationToken c, bool privateMemory = false, bool tainted = false)
     {
-        if (!k.Cortex.Available()) return new(L(lang, "That needs my thinking model, and none is available right now. You can set one up in settings, under AI. Direct commands still work.", "Iske liye thinking model chahiye, jo abhi available nahi hai. Seedhe commands chalenge.", "इसके लिए सोचने वाला मॉडल चाहिए, जो अभी उपलब्ध नहीं है।"), null, lang);
+        if (!k.Cortex.Available())
+        {
+            var chosen = k.Cloud.Chosen;
+            string whyEn, whyHi, whyDv;
+            if (!k.Secrets.Has(chosen.Secret) && chosen.Id != "custom")
+            {
+                whyEn = $"No API key is saved for {chosen.Name} yet. Open Settings → AI, paste your key, and press Enter or click Save. Direct PC commands still work.";
+                whyHi = $"{chosen.Name} ki API key abhi save nahi hui hai. Settings → AI mein key paste karke Enter dabao ya Save par click karo.";
+                whyDv = $"{chosen.Name} की API की अभी सेव नहीं हुई है। Settings → AI में जाकर की पेस्ट करें और Enter दबाएँ या Save पर क्लिक करें।";
+            }
+            else if (!k.Settings.Flag("mind.cloud"))
+            {
+                whyEn = "Online AI is switched off. Open Settings → AI and turn on “Use an online AI”. Direct PC commands still work.";
+                whyHi = "Online AI band hai. Settings → AI mein jaakar “Use an online AI” on karo.";
+                whyDv = "ऑनलाइन AI बंद है। Settings → AI में जाकर “Use an online AI” चालू करें।";
+            }
+            else if (k.Cloud.LastError is { Length: > 0 } err)
+            {
+                whyEn = $"{chosen.Name} couldn't answer: {err} Direct PC commands still work.";
+                whyHi = $"{chosen.Name} se jawab nahi aaya: {err}";
+                whyDv = $"{chosen.Name} से जवाब नहीं मिला: {err}";
+            }
+            else
+            {
+                whyEn = "That needs my thinking model, and none is available right now. You can set one up in settings, under AI. Direct commands still work.";
+                whyHi = "Iske liye thinking model chahiye, jo abhi available nahi hai. Seedhe commands chalenge.";
+                whyDv = "इसके लिए सोचने वाला मॉडल चाहिए, जो अभी उपलब्ध नहीं है।";
+            }
+            return new(L(lang, whyEn, whyHi, whyDv), null, lang);
+        }
         if (!tainted && Regex.IsMatch(text, @"\b(research|deep dive|investigate)\b", RegexOptions.IgnoreCase) && NeedsDepth(text + " research")) return await Research.Topic(k, text, lang, c);
         var deep = Mangekyo || NeedsDepth(text); var run = new Run { Words = text, Private = privateMemory, Tainted = tainted, Foreign = tainted }; run.Seen(text); if (deep) k.Core("deep", "Thinking it through"); var opened = deep; string? ask = null; Scene? shown = null;
         var did = new List<string>(); var head = Title(text.Length > 64 ? text[..62].TrimEnd() + "…" : text); var tools = Tools.For(k, this, text, lang, run, (id, s) => { ask = id; shown = s; }, s => shown = s); var talk = Talk();

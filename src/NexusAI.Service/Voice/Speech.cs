@@ -216,7 +216,32 @@ public sealed class EdgeVoice(Settings settings) : ITalk
             return null;
         }
     }
-    static string? PythonPath => Root is { } r && Path.Combine(r, ".venv", "Scripts", "python.exe") is var p && File.Exists(p) ? p : null;
+    static string? _sysPy; static bool _checkedSysPy;
+    static string? FindSystemPython()
+    {
+        if (_checkedSysPy) return _sysPy;
+        _checkedSysPy = true;
+        foreach (var cand in new[] { "python", "py" })
+        {
+            try
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo(cand) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                if (cand == "py") psi.ArgumentList.Add("-3");
+                psi.ArgumentList.Add("-c"); psi.ArgumentList.Add("import edge_tts, sys; print(sys.executable)");
+                using var p = System.Diagnostics.Process.Start(psi);
+                if (p == null) continue;
+                if (!p.WaitForExit(4000)) { try { p.Kill(true); } catch { } continue; }
+                if (p.ExitCode == 0)
+                {
+                    var exe = p.StandardOutput.ReadToEnd().Trim();
+                    if (exe.Length > 0 && File.Exists(exe)) { _sysPy = exe; break; }
+                }
+            }
+            catch { }
+        }
+        return _sysPy;
+    }
+    static string? PythonPath => Root is { } r && Path.Combine(r, ".venv", "Scripts", "python.exe") is var p && File.Exists(p) ? p : FindSystemPython();
     static string? ScriptPath => Root is { } r && Path.Combine(r, "scripts", "edge_speak.py") is var s && File.Exists(s) ? s : null;
     public string Id => "edge";
     public bool Available => settings.Get("voice.edge", "true") != "false" && PythonPath != null && ScriptPath != null;
