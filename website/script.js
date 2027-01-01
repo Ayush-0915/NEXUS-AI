@@ -178,8 +178,8 @@ const themeLabel = document.getElementById("themeLabel");
 const sfSculpt = document.getElementById("sfSculpt");
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const SCULPT_URLS = {
-  blue: "assets/nexus-sculpture.jpg?v=20270101k",
-  sharingan: "assets/nexus-sculpture-sharingan.jpg?v=20270101k",
+  blue: "assets/nexus-sculpture.jpg?v=20270101s",
+  sharingan: "assets/nexus-sculpture-sharingan.jpg?v=20270101s",
 };
 function applyTheme(mode, syncShot = false) {
   const isRed = mode === "sharingan";
