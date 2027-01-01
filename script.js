@@ -113,13 +113,14 @@ function closeModePreview() {
   if (!modePreview || modePreview.hidden) return;
   clearTimeout(previewHideTimer);
   modePreview.classList.remove("show");
+  document.body.classList.remove("preview-open");
   stopAllModeAudio();
   if (modePreviewVideo) {
     try { modePreviewVideo.pause(); } catch {}
   }
   previewHideTimer = setTimeout(() => {
     modePreview.hidden = true;
-  }, 220);
+  }, 170);
 }
 
 function playModePreview(mode) {
@@ -129,6 +130,7 @@ function playModePreview(mode) {
   }
   clearTimeout(previewHideTimer);
   stopAllModeAudio();
+  document.body.classList.add("preview-open");
   const url = MODE_VIDEO_URLS[mode];
   if (modePreviewTag) {
     modePreviewTag.textContent = mode === "sharingan"
@@ -149,7 +151,6 @@ function playModePreview(mode) {
   const p = modePreviewVideo.play();
   if (p && typeof p.catch === "function") {
     p.catch((err) => {
-      // Fallback: play muted video + Web Audio SFX if unmuted video play was blocked.
       console.warn("Unmuted mode preview blocked, using audio fallback:", err);
       modePreviewVideo.muted = true;
       modePreviewVideo.play()?.catch(() => {});
@@ -201,10 +202,40 @@ function applyTheme(mode, syncShot = false) {
 }
 const savedTheme = (() => { try { return localStorage.getItem("nexus_site_theme"); } catch { return null; } })();
 if (savedTheme === "sharingan") applyTheme("sharingan", false);
+
+// Preload alternate-mode sculptures & screenshots quietly during idle time so switching is 0 ms
+const prewarmAssets = () => {
+  [SCULPT_URLS.blue, SCULPT_URLS.sharingan, "assets/sharingan.jpg", "assets/cockpit.jpg"].forEach((src) => {
+    const im = new Image();
+    im.decoding = "async";
+    im.src = src;
+    if (im.decode) im.decode().catch(() => {});
+  });
+};
+if ("requestIdleCallback" in window) requestIdleCallback(prewarmAssets, { timeout: 2000 });
+else setTimeout(prewarmAssets, 900);
+
+// Pre-warm the next mode video on first hover/touch of the toggle button
+let warmedVideo = false;
+const warmNextVideo = () => {
+  if (warmedVideo || !modePreviewVideo) return;
+  warmedVideo = true;
+  const next = document.documentElement.getAttribute("data-theme") === "sharingan" ? "blue" : "sharingan";
+  if (!modePreviewVideo.getAttribute("src")) {
+    modePreviewVideo.setAttribute("src", MODE_VIDEO_URLS[next]);
+    modePreviewVideo.preload = "auto";
+    modePreviewVideo.load();
+  }
+};
+themeBtn?.addEventListener("pointerenter", warmNextVideo, { once: true, passive: true });
+themeBtn?.addEventListener("touchstart", warmNextVideo, { once: true, passive: true });
+
 themeBtn?.addEventListener("click", () => {
   const next = document.documentElement.getAttribute("data-theme") === "sharingan" ? "blue" : "sharingan";
-  applyTheme(next, true);
+  // Pause heavy animations & open preview first, then flip theme cleanly next frame to prevent drops
+  document.body.classList.add("preview-open");
   playModePreview(next);
+  requestAnimationFrame(() => applyTheme(next, true));
   showToast(next === "sharingan" ? "MANGEKYŌ SHARINGAN" : "NEXUS BLUE MODE");
 });
 
