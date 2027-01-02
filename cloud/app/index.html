@@ -21,5 +21,16 @@
   <div><input id="text" autocomplete="off" enterkeyhint="send" maxlength="300"><button>Add</button></div>
   <fieldset><legend>Kind</legend><label><input type="radio" name="kind" value="task" checked>Task</label><label><input type="radio" name="kind" value="note">Remember</label></fieldset>
 </form>
+<button id="nxGlobe" type="button" aria-label="Nexus AI status globe" aria-expanded="false" class="online">
+  <span class="nx-halo"></span>
+  <span class="nx-ring"></span>
+  <span class="nx-core"></span>
+  <span class="nx-dot"></span>
+</button>
+<aside id="nxPop" hidden aria-live="polite">
+  <div class="nx-pop-head"><span class="nx-pop-dot"></span><strong id="nxPopTitle">Nexus AI</strong></div>
+  <p id="nxPopState"></p>
+  <small>Drag globe to any corner. Web app stays inside the browser — a native Android APK is needed to float over other apps and see their screens.</small>
+</aside>
 <script type="module" src="app.js"></script>
 </html>

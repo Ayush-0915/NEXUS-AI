@@ -67,7 +67,7 @@ public sealed class LocalMind(Settings settings) : IMind, IDisposable
             var l = new TcpListener(System.Net.IPAddress.Loopback, 0); l.Start(); _port = ((System.Net.IPEndPoint)l.LocalEndpoint).Port; l.Stop(); var w = Stopwatch.StartNew();
             var i = new ProcessStartInfo(Exe) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(Exe)!, RedirectStandardError = true, RedirectStandardOutput = true };
             var isTiny = Model.EndsWith(Path.GetFileName(Parts.Tiny), StringComparison.OrdinalIgnoreCase);
-            var ctx = (int)settings.Number("mind.context", isTiny ? 4096 : 16384);
+            var ctx = (int)settings.Number("mind.context", isTiny ? 6144 : 16384);
             var ngl = Parts.IsNvidia || Parts.GpuGb >= 2 ? "99" : "0";
             foreach (var a in new[] { "-m", Model, "-ngl", ngl, "-c", ctx.ToString(), "-fa", "auto", "-ctk", "q8_0", "-ctv", "q8_0", "-np", "1", "--cache-ram", "0", "--sleep-idle-seconds", ((int)Profile.Sleep(settings)).ToString(), "--host", "127.0.0.1", "--port", _port.ToString(), "--jinja", "--no-webui" }) i.ArgumentList.Add(a);
             i.Environment["LLAMA_API_KEY"] = _key; // other programs on this PC can't use it
@@ -155,7 +155,7 @@ public sealed partial class Cortex(IEnumerable<IMind> minds, Settings settings, 
                             catch (Exception e) { result = "Failed: " + e.Message; }
                             if (taints?.Invoke(name) == true) tainted = true;
                         }
-                        msgs.Add(new JsonObject { ["role"] = "tool", ["tool_call_id"] = call.Str("id") ?? "", ["content"] = Cut(result, 7000) });
+                        msgs.Add(new JsonObject { ["role"] = "tool", ["tool_call_id"] = call.Str("id") ?? "", ["content"] = Cut(result, m.Id == "local" ? 4500 : 7000) });
                     }
                 }
             }

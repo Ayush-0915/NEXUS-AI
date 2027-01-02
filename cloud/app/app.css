@@ -23,3 +23,75 @@ form div { display: flex; gap: 1rem; align-items: baseline }
 fieldset { border: 0; display: flex; gap: 1.5rem; margin-top: .5rem } legend { position: absolute; clip-path: inset(50%); width: 1px }
 fieldset label { color: var(--mist); min-height: 2.75rem; display: flex; align-items: center } fieldset input { position: absolute; opacity: 0 } fieldset label:has(:checked) { color: var(--signal) } fieldset label:has(:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px }
 [hidden] { display: none }
+
+/* Floating corner Nexus status globe (draggable to any corner) */
+#nxGlobe {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(112px, calc(108px + env(safe-area-inset-bottom)));
+  width: 54px;
+  height: 54px;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #152b3b 0%, #091119 72%, #05080c 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(128, 219, 237, 0.32), inset 0 0 14px rgba(56, 189, 248, 0.25);
+  z-index: 60;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  transition: left .24s cubic-bezier(.22,1,.36,1), right .24s cubic-bezier(.22,1,.36,1), top .24s cubic-bezier(.22,1,.36,1), bottom .24s cubic-bezier(.22,1,.36,1), transform .18s ease;
+}
+#nxGlobe.dragging { transition: none; transform: scale(1.08) }
+#nxGlobe .nx-halo {
+  position: absolute; inset: -6px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, transparent 70%);
+  animation: nxPulse 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+#nxGlobe .nx-ring {
+  position: absolute; inset: 6px; border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: #80dbed;
+  border-right-color: rgba(56, 189, 248, 0.35);
+  animation: nxSpin 3.8s linear infinite;
+  pointer-events: none;
+}
+#nxGlobe .nx-core {
+  position: relative; width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #e0f7ff 0%, #56ccf2 48%, #0284c7 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+  pointer-events: none;
+}
+#nxGlobe .nx-dot {
+  position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; border-radius: 50%;
+  background: #5cd698; border: 2px solid #0d0f11; pointer-events: none;
+}
+#nxGlobe.offline { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(245, 184, 92, 0.45), inset 0 0 14px rgba(245, 184, 92, 0.2) }
+#nxGlobe.offline .nx-halo { background: radial-gradient(circle, rgba(245, 184, 92, 0.28) 0%, transparent 70%) }
+#nxGlobe.offline .nx-ring { border-top-color: #f5b85c; border-right-color: rgba(245, 184, 92, 0.35); animation-duration: 7s }
+#nxGlobe.offline .nx-core { background: radial-gradient(circle at 35% 32%, #fff3d6 0%, #f5b85c 55%, #b4690e 100%); box-shadow: 0 0 12px rgba(245, 184, 92, 0.7) }
+#nxGlobe.offline .nx-dot { background: #f5b85c }
+#nxPop {
+  position: fixed;
+  left: 16px; right: 16px;
+  bottom: max(180px, calc(176px + env(safe-area-inset-bottom)));
+  max-width: 290px;
+  margin-left: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(15, 21, 29, 0.96);
+  border: 1px solid rgba(128, 219, 237, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+  z-index: 59;
+  font-size: .875rem;
+}
+.nx-pop-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px }
+.nx-pop-dot { width: 8px; height: 8px; border-radius: 50%; background: #5cd698 }
+#nxPop.offline .nx-pop-dot { background: #f5b85c }
+#nxPopState { color: var(--ice); margin-bottom: 6px }
+#nxPop small { display: block; color: var(--mist); font-size: .75rem; line-height: 1.35 }
+@keyframes nxSpin { to { transform: rotate(360deg) } }
+@keyframes nxPulse { 0%, 100% { transform: scale(.92); opacity: .7 } 50% { transform: scale(1.12); opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { #nxGlobe .nx-halo, #nxGlobe .nx-ring { animation: none } }

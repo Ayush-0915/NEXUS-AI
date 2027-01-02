@@ -77,7 +77,7 @@ sealed partial class Window_
 
         Put(Head("3.  About you & shortcuts")); You_(true);
         Put(Keys("Ctrl+Alt+V", "Talk to me. Press it again to stop."), Keys("Ctrl+Alt+Space", "Type to me (fallback: Ctrl+Alt+I)."), Keys("Ctrl+Alt+H", "Open or close the main HUD."), Keys("Ctrl+Alt+X", "Close everything and stop speaking."), Keys("Ctrl+Alt+Y  or  N", "Approve or deny a permission request."), Keys("Ctrl+Alt+End", "Emergency stop, until you type “resume”."));
-        Put(Row("Call me by name", "Listens locally for “Hey Nexus”, “Nexus”, or “listen”.", Switch("Call me by name", On("voice.wake"), Keep("voice.wake"))), Row("Start with Windows", null, Switch("Start with Windows", Startup.On, v => { Startup.Set(v == "true"); Say?.Invoke("Saved."); return Task.CompletedTask; })));
+        Put(Row("Call me by name", "Listens locally for “Hey Nexus”, “Nexus”, or “listen”.", Switch("Call me by name", On("voice.wake"), Keep("voice.wake"))), Row("Remember my facts & chats with AI key", "Allows your online AI key to recall saved memory, earlier chats, and study notes. Leave off to keep private context strictly on this PC (offline AI always has it).", Switch("Let the online AI see private things", On("cloud.private"), Keep("cloud.private"))), Row("Start with Windows", null, Switch("Start with Windows", Startup.On, v => { Startup.Set(v == "true"); Say?.Invoke("Saved."); return Task.CompletedTask; })));
         Put(Text("Everything here can be changed later. Type “settings” anytime to reopen this page.", 15, Mist).Gap(t: 22),
             Side(
                 Do("Check & Launch HUD", async () =>

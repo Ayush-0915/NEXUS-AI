@@ -128,14 +128,16 @@ public static class Ocr
     /// <summary>The words on a PDF's first page, read here on this PC. Empty when it is locked or unreadable.</summary>
     public static async Task<string> FirstPage(string path, CancellationToken c = default) => (await ReadPdf(path, 1, 1, c)).Text;
 
+    static OcrEngine? TryEngine() => OcrEngine.TryCreateFromUserProfileLanguages() ?? (OcrEngine.AvailableRecognizerLanguages.OrderByDescending(l => l.LanguageTag.StartsWith("en", StringComparison.OrdinalIgnoreCase)).FirstOrDefault() is { } lang ? OcrEngine.TryCreateFromLanguage(lang) : null);
+
     /// <summary>Reads text from a range of pages of a PDF on this PC using Windows PDF rendering and OCR (works for scanned PDFs too).</summary>
     public static async Task<(int TotalPages, int From, int To, string Text, string? Error)> ReadPdf(string path, int fromPage = 1, int maxPages = 5, CancellationToken c = default)
     {
         try
         {
             if (!File.Exists(path)) return (0, 0, 0, "", "File not found.");
-            var engine = OcrEngine.TryCreateFromUserProfileLanguages();
-            if (engine == null) return (0, 0, 0, "", "Windows has no text-recognition language installed.");
+            var engine = TryEngine();
+            if (engine == null) return (0, 0, 0, "", "Windows has no text-recognition language installed. Add English (US/India) in Windows Settings → Time & language → Language & region.");
             var file = await Windows.Storage.StorageFile.GetFileFromPathAsync(path).AsTask(c);
             var pdf = await Windows.Data.Pdf.PdfDocument.LoadFromFileAsync(file).AsTask(c);
             var total = (int)pdf.PageCount;
@@ -169,7 +171,7 @@ public static class Ocr
         try
         {
             if (!File.Exists(path)) return "";
-            var engine = OcrEngine.TryCreateFromUserProfileLanguages();
+            var engine = TryEngine();
             if (engine == null) return "";
             var file = await Windows.Storage.StorageFile.GetFileFromPathAsync(path).AsTask(c);
             using var stream = await file.OpenReadAsync().AsTask(c);
@@ -184,7 +186,7 @@ public static class Ocr
 
     public static async Task<List<Word>> Read(Box b, byte[]? picture = null)
     {
-        var engine = OcrEngine.TryCreateFromUserProfileLanguages() ?? throw new InvalidOperationException("Windows has no text-recognition language installed.");
+        var engine = TryEngine() ?? throw new InvalidOperationException("Windows has no text-recognition language installed.");
         int w = Math.Min(b.W, (int)OcrEngine.MaxImageDimension), h = Math.Min(b.H, (int)OcrEngine.MaxImageDimension); if (w < 8 || h < 8) return [];
         using var bmp = SoftwareBitmap.CreateCopyFromBuffer(System.Runtime.InteropServices.WindowsRuntime.WindowsRuntimeBufferExtensions.AsBuffer(picture ?? Grab(b.Left, b.Top, w, h)), BitmapPixelFormat.Bgra8, w, h, BitmapAlphaMode.Ignore);
         var r = await engine.RecognizeAsync(bmp);

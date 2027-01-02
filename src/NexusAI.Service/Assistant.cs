@@ -286,7 +286,7 @@ public sealed partial class Assistant(Kernel k)
             case "knowledge":
             {
                 var t = Regex.Replace(i["topic"]!, @"^(the|a|an)\s+", "", RegexOptions.IgnoreCase); var own = k.Memory.Find(t); if (own != null && k.Memory.About(own.Id).Count > 0) return Recall(t, g);
-                if (t.Any(ch => ch is >= 'ऀ' and <= 'ॿ') && k.Db.Scalar("SELECT 1 FROM facts WHERE replaced_by IS NULL LIMIT 1") != null) return await Deep(text, g, c, privateMemory: true);
+                if (t.Any(ch => ch is >= 'ऀ' and <= 'ॿ') && k.Db.Scalar("SELECT 1 FROM facts WHERE replaced_by IS NULL LIMIT 1") != null) return await Deep(text, g, c, privateMemory: k.Cortex.Available(privateOnly: true));
                 if (Regex.IsMatch(t, @"\b(my|me|i|you|your|this|that|mera|meri|best way|difference)\b", RegexOptions.IgnoreCase) || t.Split(' ').Length > 7) return await Deep(text, g, c);
                 var a = await Knowledge.Look(t, g, c); if (a == null) return await Deep(text, g, c); var said = Knowledge.Sentences(a.Extract, 2, 340);
                 if (g == "hinglish" && k.Cortex.Available()) { try { said = (await k.Cortex.Think("Rewrite the text in natural Hinglish written in Latin letters, at most two sentences. Change no facts.", [("user", said)], [], false, false, null, c)).Text; } catch (InvalidOperationException) { } }
