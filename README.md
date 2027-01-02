@@ -12,7 +12,7 @@ English · Hindi · Hinglish
 ![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-blue?style=flat-square)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square)
 
-[**Download**](https://github.com/Ayush-0915/NEXUS-AI/releases/latest) · [**Website**](https://ayush-0915.github.io/NEXUS-AI/) · [Features](#features) · [Architecture](#architecture) · [Build](#build-from-source)
+[**Download**](https://github.com/Ayush-0915/NEXUS-AI/releases/latest) · [**Website**](https://ayush-0915.github.io/NEXUS-AI/) · [Features](#features) · [Workflow](#workflow) · [Architecture](#architecture) · [Build](#build-from-source)
 
 <img src="docs/images/cockpit.jpg" alt="Nexus AI cockpit" width="100%" />
 
@@ -90,18 +90,59 @@ Try saying:
 - "Check calc.py and find the bug"
 - "Teach me unit-3-notes.pdf and quiz me"
 
+## Workflow
+
+### 1. End-to-end request flow
+
+```mermaid
+flowchart TD
+    A["Voice, typed text, phone or timer"] --> B["Router: split multiple requests"]
+    B --> C{"Known command or saved workflow?"}
+    C -->|Yes| D["Fast path, no model needed"]
+    C -->|No| E["Local or cloud model picks tools"]
+    D --> F{"Guardian check"}
+    E --> F
+    F -->|Allow| H["Run the action"]
+    F -->|Ask| G["You approve or decline"]
+    F -->|Deny| K["Explain why"]
+    G -->|Approve| H
+    G -->|Decline| K
+    H --> I["Log and verify the result"]
+    I --> J["Show and speak the answer"]
+    K --> J
+```
+
+### 2. Voice flow
+
+```mermaid
+flowchart TD
+    A["Wake word or Ctrl+Alt+V"] --> B{"Gemini Live available?"}
+    B -->|Yes| C["Real-time conversation with Gemini Live"]
+    B -->|No| D["Speech to text: local Whisper, else Groq Whisper"]
+    D --> E["Assistant handles the request"]
+    E --> F["Text to speech: Edge, then Kokoro, then Windows voice"]
+    C --> G["Reply, then keep listening"]
+    F --> G
+```
+
+Both paths use the same tools and the same permission rules.
+
+### 3. Permission flow
+
+| Risk level | Examples | What happens |
+|---|---|---|
+| Read | Read mail, calendar or screen | Allowed |
+| Reversible | Open an app, change volume | Allowed, unless observer mode requires approval |
+| Consequential | Click in an app, change the calendar | Needs approval, unless you asked directly or gave standing permission |
+| Irreversible | Send email, delete files, run a command | Needs approval every time |
+
+- Text from emails, web pages or screenshots cannot trigger changes by itself.
+- An approval covers only the exact action shown, works once and expires after 10 minutes.
+- `Ctrl+Alt+End` stops running actions and cancels pending approvals.
+
 ## Architecture
 
 Separate Windows processes communicate over a named pipe restricted to your account.
-
-```mermaid
-flowchart LR
-    I[Voice · Text · Phone · Timer] --> R{Router}
-    R -->|Known command| G[Guardian]
-    R -->|Everything else| M[Local or cloud model] --> G
-    G -->|Allow or ask| A[Action] --> V[Verify result] --> O[Show and speak]
-    G -->|Refuse| O
-```
 
 | Component | Role |
 |---|---|
